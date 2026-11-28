@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { SITE_COPY } from "@/lib/constants/site-copy";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 import {
   GraduationCap,
   Menu,
@@ -124,6 +125,7 @@ export function Navbar() {
 
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2.5">
+          <ThemeToggle />
           {pathname === "/" ? (
             <div className="flex items-center gap-2">
               <Link
@@ -205,8 +207,9 @@ export function Navbar() {
           )}
         </div>
 
-        {/* Mobile Actions: Prominent Sign In + Hamburger */}
-        <div className="md:hidden flex items-center gap-2">
+        {/* Mobile Actions: Theme Toggle + Prominent Sign In + Hamburger */}
+        <div className="md:hidden flex items-center gap-1.5">
+          <ThemeToggle className="h-8 w-8" />
           {!authenticatedUser ? (
             <Link
               href="/sign-in"

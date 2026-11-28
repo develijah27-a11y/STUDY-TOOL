@@ -211,20 +211,20 @@ export default function StudentLibraryPage() {
       ) : loading ? (
         <div className="p-12 text-center text-xs text-slate-500">Loading your study library...</div>
       ) : activeOrders.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-4">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-4">
           <BookOpen className="h-10 w-10 text-slate-400 mx-auto" />
           <div className="space-y-1">
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               No Unlocked Publications Yet
             </h2>
-            <p className="text-xs text-slate-600 max-w-md mx-auto">
+            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
               Explore course materials, past papers, and lecture notes in the catalogue. When you unlock materials with your UGX balance or Mobile Money, they will appear here in your permanent study library.
             </p>
           </div>
           <div className="flex justify-center gap-3 pt-2">
             <Link
               href="/catalogue"
-              className="rounded-xl bg-[#142B45] px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800 transition shadow-sm"
+              className="rounded-xl bg-orange-500 hover:bg-orange-600 px-5 py-2.5 text-xs font-bold text-white transition shadow-xs"
             >
               Browse Full Catalogue
             </Link>
@@ -242,21 +242,21 @@ export default function StudentLibraryPage() {
             return (
               <div
                 key={ord.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col justify-between space-y-4 hover:border-slate-300 transition"
+                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs flex flex-col justify-between space-y-4 hover:border-sky-300 dark:hover:border-sky-700 transition"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 font-bold text-emerald-800 inline-flex items-center gap-1">
+                    <span className="rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 font-bold text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>Entitled Version v{ord.documentVersion}.0</span>
                     </span>
-                    <span className="font-mono text-[11px] text-slate-500 inline-flex items-center gap-1">
+                    <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 inline-flex items-center gap-1">
                       <Receipt className="h-3 w-3" />
                       <span>{ord.receiptReference}</span>
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
                     {doc?.title || `Document ${ord.documentId}`}
                   </h3>
 

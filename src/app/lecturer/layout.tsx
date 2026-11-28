@@ -21,6 +21,7 @@ import {
   User,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
+import { ThemeToggle } from "@/components/common/theme-toggle";
 
 function LecturerLayoutContent({
   children,
@@ -184,20 +185,21 @@ function LecturerLayoutContent({
       {/* Desktop Sidebar (Matches App Sky Blue & Radiant Orange Palette) */}
       <aside className="hidden md:flex flex-col w-64 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 shrink-0 h-full max-h-full overflow-hidden">
         {/* Brand Header */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
-          <Link href="/lecturer/dashboard" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs">
+        <div className="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center justify-between gap-2">
+          <Link href="/lecturer/dashboard" className="flex items-center gap-3 min-w-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs shrink-0">
               <GraduationCap className="h-5 w-5" />
             </div>
-            <div>
+            <div className="truncate">
               <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                 Soma<span className="text-orange-500">UG</span>
               </span>
-              <span className="block text-[11px] font-bold text-sky-600 dark:text-sky-400">
+              <span className="block text-[11px] font-bold text-sky-600 dark:text-sky-400 truncate">
                 Lecturer Workspace
               </span>
             </div>
           </Link>
+          <ThemeToggle className="h-8 w-8 shrink-0" />
         </div>
 
         {/* Quick Earnings Balance Card */}
@@ -294,7 +296,8 @@ function LecturerLayoutContent({
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          <ThemeToggle className="h-8 w-8" />
           <Link
             href="/lecturer/dashboard?tab=earnings"
             className="px-2.5 py-1 rounded-lg bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 text-[11px] font-bold text-orange-600 dark:text-orange-400"
