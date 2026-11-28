@@ -28,7 +28,7 @@ export default function RefundsPage() {
         </div>
 
         {/* Page Header */}
-        <div className="rounded-3xl bg-[#142B45] text-white p-8 md:p-10 shadow-lg mb-8">
+        <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-8 md:p-10 shadow-sm mb-8 border border-sky-500/30">
           <div className="inline-flex items-center gap-2 rounded-xl bg-teal-500/20 px-3 py-1 text-xs font-bold text-teal-300 mb-4 border border-teal-500/30">
             <Clock className="h-4 w-4" />
             <span>24-Hour Purchase Protection</span>

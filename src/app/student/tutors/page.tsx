@@ -119,16 +119,16 @@ export default function FindTutorPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl space-y-8">
       {/* Header */}
-      <div className="rounded-3xl bg-[#142B45] text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-slate-800">
+      <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/20 text-teal-300 px-3 py-0.5 text-xs font-bold border border-teal-500/30">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 text-orange-200 px-3 py-0.5 text-xs font-bold border border-orange-300/30">
             <GraduationCap className="h-3.5 w-3.5" />
             <span>Verified Peer &amp; Faculty Tutoring</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Find an Academic Tutor
           </h1>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-sky-100">
             Book 1-on-1 revision sessions with subject tutors.
           </p>
         </div>

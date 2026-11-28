@@ -89,7 +89,7 @@ export default function CataloguePage() {
           setPrioritizeAcademicProfile(true);
         }
       }
-    } catch {}
+    } catch { }
 
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -201,36 +201,36 @@ export default function CataloguePage() {
   return (
     <div className="container mx-auto px-4 py-8 space-y-8">
       {/* Hero Header */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0B192C] via-[#162942] to-[#1E3E62] text-white p-6 md:p-10 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/20 border border-amber-400/30 px-3.5 py-1 text-xs font-bold text-amber-300">
+          <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/20 border border-orange-300/30 px-3.5 py-1 text-xs font-bold text-orange-200">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Course Notes &amp; Revision Guides</span>
           </div>
           <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight">
             Browse Study Materials in UGX.
           </h1>
-          <p className="text-xs md:text-sm text-slate-300 leading-relaxed">
+          <p className="text-xs md:text-sm text-sky-100 leading-relaxed">
             Lecture notes, summaries, and revision guides from educators and tutors. Preview sample pages before paying with mobile money.
           </p>
         </div>
 
         {/* Academic Profile Priority Pill (ONLY for logged-in students with saved profile) */}
         {studentSession && studentSession.courseUnits && studentSession.courseUnits.length > 0 && (
-          <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 sm:p-5 flex items-center justify-between gap-4 max-w-md">
+          <div className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 p-4 sm:p-5 flex items-center justify-between gap-4 max-w-md">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white">
                 <GraduationCap className="h-5 w-5" />
               </div>
               <div className="text-xs">
                 <span className="block font-bold text-white">Your Course Units</span>
-                <span className="text-slate-300">
+                <span className="text-sky-100">
                   {studentSession.institutionName || "Saved Institute"} •{" "}
                   {studentSession.courseUnits.join(", ")}
                 </span>
               </div>
             </div>
-            <label className="flex items-center gap-1.5 text-xs font-bold text-amber-300 cursor-pointer bg-white/10 px-3 py-1.5 rounded-lg border border-white/10">
+            <label className="flex items-center gap-1.5 text-xs font-bold text-orange-200 cursor-pointer bg-white/10 px-3 py-1.5 rounded-lg border border-white/15">
               <input
                 type="checkbox"
                 checked={prioritizeAcademicProfile}
@@ -369,11 +369,10 @@ export default function CataloguePage() {
           <button
             type="button"
             onClick={() => setViewMode("cards")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-              viewMode === "cards"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${viewMode === "cards"
                 ? "bg-[#142B45] text-white shadow-sm"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-            }`}
+              }`}
           >
             <BookOpen className="h-4 w-4" />
             <span>All Study Materials ({filteredDocs.length})</span>
@@ -381,11 +380,10 @@ export default function CataloguePage() {
           <button
             type="button"
             onClick={() => setViewMode("directory")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${
-              viewMode === "directory"
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${viewMode === "directory"
                 ? "bg-[#142B45] text-white shadow-sm"
                 : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-            }`}
+              }`}
           >
             <GraduationCap className="h-4 w-4" />
             <span>Course Unit Directory</span>
@@ -510,9 +508,8 @@ export default function CataloguePage() {
             return (
               <div
                 key={doc.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-4 ${
-                  isMatch ? "border-[#E9B949] ring-2 ring-[#E9B949]/20" : "border-slate-200"
-                }`}
+                className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-4 ${isMatch ? "border-[#E9B949] ring-2 ring-[#E9B949]/20" : "border-slate-200"
+                  }`}
               >
                 <div className="space-y-3">
                   {/* Top Row: Subject Badge & Prominent Price */}
@@ -597,9 +594,9 @@ export default function CataloguePage() {
                 <div className="pt-3 border-t border-slate-100">
                   <Link
                     href={`/catalogue/${doc.id}`}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#142B45] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#1A3859] active:scale-[0.99] transition"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-700 active:scale-[0.99] transition"
                   >
-                    <FileText className="h-3.5 w-3.5 text-[#E9B949]" />
+                    <FileText className="h-3.5 w-3.5 text-orange-300" />
                     <span>Preview &amp; Buy</span>
                   </Link>
                 </div>

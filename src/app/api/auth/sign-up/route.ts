@@ -48,20 +48,20 @@ export async function POST(req: NextRequest) {
     const parsedUnits = Array.isArray(activeCourseUnits)
       ? activeCourseUnits.map((u: string) => String(u).trim()).filter(Boolean)
       : typeof activeCourseUnits === "string"
-      ? activeCourseUnits
+        ? activeCourseUnits
           .split(",")
           .map((u) => u.trim())
           .filter(Boolean)
-      : undefined;
+        : undefined;
 
     const parsedCoursesTaught = Array.isArray(coursesTaught)
       ? coursesTaught.map((c: string) => String(c).trim()).filter(Boolean)
       : typeof coursesTaught === "string"
-      ? coursesTaught
+        ? coursesTaught
           .split(",")
           .map((c) => c.trim().toUpperCase())
           .filter(Boolean)
-      : undefined;
+        : undefined;
 
     if (!email || !password || !fullName) {
       return NextResponse.json(

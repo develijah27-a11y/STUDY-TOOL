@@ -115,16 +115,16 @@ export default function StudentCommunityPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-5xl space-y-8">
       {/* Header */}
-      <div className="rounded-3xl bg-[#142B45] text-white p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-slate-800">
+      <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-2 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/20 text-teal-300 px-3 py-0.5 text-xs font-bold border border-teal-500/30">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 text-orange-200 px-3 py-0.5 text-xs font-bold border border-orange-300/30">
             <Users className="h-3.5 w-3.5" />
             <span>Academic Discussion Community</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Course Study Groups &amp; Q&amp;A
           </h1>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-sky-100">
             Course questions and discussions with peers and tutors.
           </p>
         </div>
@@ -132,9 +132,9 @@ export default function StudentCommunityPage() {
         <button
           type="button"
           onClick={() => setShowNewThreadModal(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#147D78] hover:bg-[#116965] px-5 py-2.5 text-xs font-bold text-white shadow-md transition shrink-0"
+          className="inline-flex items-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 px-5 py-2.5 text-xs font-bold text-white shadow-xs transition shrink-0"
         >
-          <PlusCircle className="h-4 w-4 text-[#E9B949]" />
+          <PlusCircle className="h-4 w-4 text-white" />
           <span>Ask Question / Start Thread</span>
         </button>
       </div>

@@ -536,10 +536,10 @@ function LecturerDashboardContent() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl space-y-8">
       {/* 1. Header Workspace Bar */}
-      <div className="rounded-3xl bg-[#142B45] text-white p-6 md:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6 border border-slate-800">
+      <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/20 text-teal-300 px-3 py-0.5 text-xs font-bold border border-teal-500/30">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 text-orange-200 px-3 py-0.5 text-xs font-bold border border-orange-300/30">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>
                 {currentUser.verificationStatus === "verified"

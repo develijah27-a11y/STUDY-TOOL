@@ -49,7 +49,7 @@ export default function CopyrightPage() {
         </div>
 
         {/* Page Header */}
-        <div className="rounded-3xl bg-[#142B45] text-white p-8 md:p-10 shadow-lg mb-8">
+        <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-8 md:p-10 shadow-sm mb-8 border border-sky-500/30">
           <div className="inline-flex items-center gap-2 rounded-xl bg-amber-400/20 px-3 py-1 text-xs font-bold text-amber-300 mb-4 border border-amber-400/30">
             <Clock className="h-4 w-4" />
             <span>48-Hour Takedown Commitment</span>

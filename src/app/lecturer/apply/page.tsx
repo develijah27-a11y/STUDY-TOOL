@@ -69,23 +69,23 @@ export default function LecturerVerificationApplyPage() {
   return (
     <div className="container mx-auto px-4 py-8 space-y-8 max-w-4xl">
       {/* Header Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0B192C] via-[#162942] to-[#1E3E62] text-white p-6 md:p-8 shadow-lg">
+      <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-8 shadow-sm border border-sky-500/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-500/20 border border-teal-400/40 px-3 py-1 text-xs font-bold text-teal-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 border border-orange-300/40 px-3 py-1 text-xs font-bold text-orange-200">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>Independent Lecturer Publishing Portal</span>
             </span>
             <h1 className="text-2xl md:text-3xl font-extrabold">
               Apply to Publish on SomaUG
             </h1>
-            <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
+            <p className="text-xs text-sky-100 max-w-2xl leading-relaxed">
               Every lecturer application is reviewed by SomaUG before publishing. Distribute your course materials directly to students and withdraw earnings directly to your mobile money number.
             </p>
           </div>
           <Link
             href="/lecturer/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-xs font-bold text-white shrink-0 transition shadow-xs"
           >
             <span>Lecturer Desk</span>
             <ArrowRight className="h-4 w-4" />

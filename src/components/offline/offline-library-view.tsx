@@ -347,9 +347,8 @@ export default function OfflineLibraryView({
                     className="rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition"
                   >
                     <RefreshCw
-                      className={`inline h-3 w-3 mr-1 text-slate-400 ${
-                        renewingDocId === item.documentId ? "animate-spin" : ""
-                      }`}
+                      className={`inline h-3 w-3 mr-1 text-slate-400 ${renewingDocId === item.documentId ? "animate-spin" : ""
+                        }`}
                     />
                     <span>Renew</span>
                   </button>
