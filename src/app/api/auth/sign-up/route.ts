@@ -42,19 +42,20 @@ export async function POST(req: NextRequest) {
       coursesTaught,
       payoutMobileNumber,
       payoutMobileNetwork,
+      avatarUrl,
     } = body;
 
     const parsedUnits = Array.isArray(activeCourseUnits)
-      ? activeCourseUnits.map((u: string) => String(u).trim().toUpperCase()).filter(Boolean)
+      ? activeCourseUnits.map((u: string) => String(u).trim()).filter(Boolean)
       : typeof activeCourseUnits === "string"
       ? activeCourseUnits
           .split(",")
-          .map((u) => u.trim().toUpperCase())
+          .map((u) => u.trim())
           .filter(Boolean)
       : undefined;
 
     const parsedCoursesTaught = Array.isArray(coursesTaught)
-      ? coursesTaught.map((c: string) => String(c).trim().toUpperCase()).filter(Boolean)
+      ? coursesTaught.map((c: string) => String(c).trim()).filter(Boolean)
       : typeof coursesTaught === "string"
       ? coursesTaught
           .split(",")
@@ -102,6 +103,7 @@ export async function POST(req: NextRequest) {
       coursesTaught: parsedCoursesTaught,
       payoutMobileNumber: payoutMobileNumber?.trim(),
       payoutMobileNetwork: payoutMobileNetwork === "AIRTEL" ? "AIRTEL" : "MTN",
+      avatarUrl: typeof avatarUrl === "string" ? avatarUrl : undefined,
     });
 
     const userId = localUser.id;
@@ -208,6 +210,7 @@ export async function POST(req: NextRequest) {
         coursesTaught: localUser.coursesTaught || [],
         payoutMobileNumber: localUser.payoutMobileNumber,
         payoutMobileNetwork: localUser.payoutMobileNetwork,
+        avatarUrl: localUser.avatarUrl,
       },
       token: sessionToken,
       message:

@@ -190,11 +190,6 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Content Column */}
             <div className="lg:col-span-7 space-y-4 text-center lg:text-left reveal-element revealed">
-              <div className="inline-flex items-center gap-2 rounded-full bg-sky-100/90 dark:bg-sky-950/60 border border-sky-300 dark:border-sky-800 px-3.5 py-1 text-xs font-bold text-sky-900 dark:text-sky-300 shadow-xs">
-                <Sparkles className="h-4 w-4 text-orange-500 shrink-0" />
-                <span>Uganda Higher Education Academic Exchange</span>
-              </div>
-
               {/* Bold Headline */}
               <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-tight sm:leading-[1.12]">
                 Authentic university notes, directly from your{" "}

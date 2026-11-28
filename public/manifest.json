@@ -33,6 +33,10 @@
       "type": "image/svg+xml"
     }
   ],
-  "categories": ["education", "books", "productivity"],
+  "categories": [
+    "education",
+    "books",
+    "productivity"
+  ],
   "lang": "en-UG"
 }

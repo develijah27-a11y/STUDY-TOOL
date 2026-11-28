@@ -283,7 +283,7 @@ export default function OfflineLibraryView({
                     {item.title}
                   </h4>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {item.institutionName} • {item.courseCode} • {item.lecturerName}
+                    {item.institutionName} • {item.lecturerName}
                   </p>
                 </div>
 

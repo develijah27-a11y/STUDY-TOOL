@@ -901,8 +901,20 @@ export default function AdminDashboardPage() {
                         .map((u) => (
                           <tr key={u.id} className="hover:bg-[#172438]/50 transition">
                             <td className="p-3.5">
-                              <div className="font-bold text-white">{u.fullName}</div>
-                              <div className="text-slate-400 font-mono text-[11px]">{u.email}</div>
+                              <div className="flex items-center gap-3">
+                                <div className="h-9 w-9 rounded-full bg-sky-500/20 border border-sky-500/40 flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-sky-300">
+                                  {u.avatarUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img src={u.avatarUrl} alt={u.fullName} className="h-full w-full object-cover" />
+                                  ) : (
+                                    <span>{u.fullName?.charAt(0)?.toUpperCase() || "U"}</span>
+                                  )}
+                                </div>
+                                <div>
+                                  <div className="font-bold text-white">{u.fullName}</div>
+                                  <div className="text-slate-400 font-mono text-[11px]">{u.email}</div>
+                                </div>
+                              </div>
                             </td>
                             <td className="p-3.5">
                               <span

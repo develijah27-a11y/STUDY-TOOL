@@ -67,6 +67,7 @@ export async function GET(req: NextRequest) {
         activeCourseUnits: authoritativeUser.activeCourseUnits || [],
         selectedCourses: authoritativeUser.activeCourseUnits || [],
         verificationStatus: authoritativeUser.verificationStatus,
+        avatarUrl: authoritativeUser.avatarUrl,
       },
     });
   } catch (err: unknown) {
@@ -114,12 +115,13 @@ export async function PATCH(req: NextRequest) {
       academicYear,
       semester,
       activeCourseUnits,
+      avatarUrl,
     } = body;
 
     const parsedUnits = Array.isArray(activeCourseUnits)
-      ? activeCourseUnits.map((u: string) => String(u).trim().toUpperCase()).filter(Boolean)
+      ? activeCourseUnits.map((u: string) => String(u).trim()).filter(Boolean)
       : typeof activeCourseUnits === "string"
-        ? activeCourseUnits.split(",").map((u) => u.trim().toUpperCase()).filter(Boolean)
+        ? activeCourseUnits.split(",").map((u) => u.trim()).filter(Boolean)
         : undefined;
 
     // 1. Update in authoritative user store
@@ -132,6 +134,7 @@ export async function PATCH(req: NextRequest) {
       academicYear: academicYear !== undefined ? Number(academicYear) : undefined,
       semester: semester !== undefined ? Number(semester) : undefined,
       activeCourseUnits: parsedUnits,
+      avatarUrl: avatarUrl !== undefined ? String(avatarUrl) : undefined,
     });
 
     if (!updatedUser) {
@@ -198,6 +201,7 @@ export async function PATCH(req: NextRequest) {
         semester: updatedUser.semester,
         activeCourseUnits: updatedUser.activeCourseUnits || [],
         selectedCourses: updatedUser.activeCourseUnits || [],
+        avatarUrl: updatedUser.avatarUrl,
       },
     });
 

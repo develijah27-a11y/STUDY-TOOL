@@ -111,21 +111,21 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden border border-slate-200/80 bg-white shadow-2xl">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
+      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
         
         {/* Left Side: Scholarly Visual Brand Hero (5 cols) */}
-        <div className="md:col-span-5 bg-gradient-to-br from-[#0B192C] via-[#162942] to-[#1E3E62] text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-5 bg-sky-600 dark:bg-sky-800 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
           <div className="relative z-10 space-y-6">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 backdrop-blur border border-white/20 text-amber-400 shadow-sm">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-orange-300 shadow-sm">
                 <GraduationCap className="h-6 w-6" />
               </div>
               <div>
                 <span className="block text-base font-extrabold tracking-tight">
-                  Soma<span className="text-amber-400">UG</span>
+                  Soma<span className="text-orange-300">UG</span>
                 </span>
-                <span className="block text-[11px] font-medium text-slate-300">
+                <span className="block text-[11px] font-medium text-sky-100">
                   Academic Marketplace
                 </span>
               </div>
@@ -135,29 +135,29 @@ export default function SignInPage() {
               <h1 className="text-2xl font-extrabold leading-snug">
                 Welcome back to your study workspace.
               </h1>
-              <p className="text-xs text-slate-300 leading-relaxed font-normal">
+              <p className="text-xs text-sky-100 leading-relaxed font-normal">
                 Log in to access your purchased study materials, library highlights, or manage your lecturer publications.
               </p>
             </div>
 
             {/* Feature Highlights */}
-            <div className="space-y-3 pt-4 border-t border-white/10 text-xs text-slate-200">
+            <div className="space-y-3 pt-4 border-t border-white/15 text-xs text-sky-50">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-orange-300 shrink-0" />
                 <span>Access your offline downloads and study notes</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-orange-300 shrink-0" />
                 <span>Highlighter tools and personal study revision desk</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="h-4 w-4 text-orange-300 shrink-0" />
                 <span>Mobile money receipts and purchase history</span>
               </div>
             </div>
           </div>
 
-          <div className="relative z-10 pt-6 mt-6 border-t border-white/10 text-[11px] text-slate-400">
+          <div className="relative z-10 pt-6 mt-6 border-t border-white/15 text-[11px] text-sky-100/80">
             Independent educational platform · Pay per document with mobile money
           </div>
         </div>
@@ -167,17 +167,17 @@ export default function SignInPage() {
           <div>
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
                   Sign in to your account
                 </h2>
-                <p className="text-xs text-slate-500 mt-1 font-medium">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
                   Enter your email address and password to continue
                 </p>
               </div>
             </div>
 
             {errorMsg && (
-              <div className="mt-4 rounded-2xl bg-red-50 border border-red-200 p-4 text-xs font-semibold text-red-800 flex items-start gap-2.5">
+              <div className="mt-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-4 text-xs font-semibold text-red-800 dark:text-red-300 flex items-start gap-2.5">
                 <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{errorMsg}</span>
               </div>
@@ -185,17 +185,17 @@ export default function SignInPage() {
 
             <form onSubmit={handleSignIn} className="mt-6 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@mak.ac.ug or personal email"
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 outline-none transition"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
                     required
                   />
                 </div>
@@ -203,7 +203,7 @@ export default function SignInPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                     Password
                   </label>
                   <a
@@ -212,25 +212,25 @@ export default function SignInPage() {
                       e.preventDefault();
                       alert("Password reset instructions have been dispatched to your email address.");
                     }}
-                    className="text-[11px] font-bold text-amber-700 hover:underline"
+                    className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline"
                   >
                     Forgot password?
                   </a>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-sky-600 dark:text-sky-400" />
                   <input
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-10 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 outline-none transition"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-10 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600"
+                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -240,7 +240,7 @@ export default function SignInPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B192C] px-5 py-3 text-xs font-black text-white hover:bg-slate-800 disabled:opacity-50 transition shadow-lg"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 px-5 py-3 text-xs font-black text-white disabled:opacity-50 transition shadow-xs"
               >
                 {loading ? (
                   <>
@@ -250,20 +250,20 @@ export default function SignInPage() {
                 ) : (
                   <>
                     <span>Sign In to Dashboard</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-amber-400" />
+                    <ArrowRight className="h-3.5 w-3.5 text-white" />
                   </>
                 )}
               </button>
             </form>
           </div>
 
-          <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between text-xs gap-3">
-            <span className="text-slate-500 font-medium">
+          <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs gap-3">
+            <span className="text-slate-500 dark:text-slate-400 font-medium">
               Don&apos;t have an account yet?
             </span>
             <Link
               href="/sign-up"
-              className="font-black text-amber-700 hover:underline flex items-center gap-1"
+              className="font-black text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1"
             >
               <span>Create an account</span>
               <ArrowRight className="h-3 w-3" />

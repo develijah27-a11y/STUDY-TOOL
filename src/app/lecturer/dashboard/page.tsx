@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { formatUGX, formatDate } from "@/lib/utils";
+import { formatUGX, formatDate, compressProfileImage } from "@/lib/utils";
 import {
   LayoutDashboard,
   UploadCloud,
@@ -33,6 +33,8 @@ import {
   MessageSquare,
   ChevronRight,
   SlidersHorizontal,
+  Camera,
+  User,
 } from "lucide-react";
 
 interface PayoutItem {
@@ -90,6 +92,7 @@ function LecturerDashboardContent() {
     department?: string;
     teachingRole?: string;
     verificationStatus?: string;
+    avatarUrl?: string;
   }>({
     id: "lecturer",
     fullName: "Lecturer",
@@ -99,6 +102,30 @@ function LecturerDashboardContent() {
     teachingRole: "Lecturer",
     verificationStatus: "pending_verification",
   });
+  const [avatarSaving, setAvatarSaving] = useState(false);
+
+  const handleLecturerAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarSaving(true);
+    try {
+      const compressed = await compressProfileImage(file);
+      setCurrentUser((prev) => ({ ...prev, avatarUrl: compressed }));
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatarUrl: compressed }),
+      });
+      if (res.ok) {
+        const cached = JSON.parse(localStorage.getItem("somaug_user_session") || "{}");
+        localStorage.setItem("somaug_user_session", JSON.stringify({ ...cached, avatarUrl: compressed }));
+      }
+    } catch {
+      // ignore
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
 
   const [activeTab, setActiveTab] = useState<LecturerTab>("overview");
   const [walletBalance, setWalletBalance] = useState(0);
@@ -232,7 +259,6 @@ function LecturerDashboardContent() {
   const [publishStep, setPublishStep] = useState(1);
   const [pubInstitution, setPubInstitution] = useState("inst-mak");
   const [pubDepartment, setPubDepartment] = useState("");
-  const [pubCourseCode, setPubCourseCode] = useState("");
   const [pubCourseName, setPubCourseName] = useState("");
   const [pubDocType, setPubDocType] = useState("lecture_notes");
   const [pubTitle, setPubTitle] = useState("");
@@ -240,6 +266,8 @@ function LecturerDashboardContent() {
   const [pubPriceUGX, setPubPriceUGX] = useState(3000);
   const [pubPageCount, setPubPageCount] = useState(25);
   const [pubTopics, setPubTopics] = useState("");
+  const [pubPdfFile, setPubPdfFile] = useState<File | null>(null);
+  const [pubPdfName, setPubPdfName] = useState<string>("");
   const [pubOwnershipConfirmed, setPubOwnershipConfirmed] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [publishSuccessMsg, setPublishSuccessMsg] = useState<string | null>(null);
@@ -295,10 +323,13 @@ function LecturerDashboardContent() {
           title: pubTitle,
           description: pubDescription,
           institutionId: pubInstitution,
-          courseUnitId: "course-csc2101",
+          courseUnitId: pubCourseName || "Academic Studies",
+          courseName: pubCourseName,
           documentType: pubDocType,
           priceUGX: Number(pubPriceUGX),
           pageCount: Number(pubPageCount),
+          fileName: pubPdfName || undefined,
+          fileSizeBytes: pubPdfFile?.size || undefined,
           topics: pubTopics.split(",").map((t) => t.trim()).filter(Boolean),
           ownershipConfirmed: pubOwnershipConfirmed,
         }),
@@ -317,8 +348,9 @@ function LecturerDashboardContent() {
       setPublishStep(1);
       setPubTitle("");
       setPubDescription("");
-      setPubCourseCode("");
       setPubCourseName("");
+      setPubPdfFile(null);
+      setPubPdfName("");
     } catch {
       setPublishError("Network interruption while publishing.");
     } finally {
@@ -938,13 +970,13 @@ function LecturerDashboardContent() {
 
       {/* 4. TAB: PUBLISH MATERIAL (Guided Wizard) */}
       {activeTab === "publish" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-extrabold text-[#142B45]">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Publish New Study Material
             </h2>
             <p className="text-xs text-slate-500">
-              Upload syllabus notes, guides, or solutions.
+              Upload PDF lecture notes, guides, or solved past papers.
             </p>
           </div>
 
@@ -952,24 +984,24 @@ function LecturerDashboardContent() {
           <div className="grid grid-cols-3 gap-2 text-xs font-bold">
             <div
               className={`p-3 rounded-xl border text-center ${publishStep === 1
-                ? "bg-[#142B45] text-white border-[#142B45]"
-                : "bg-slate-50 text-slate-500 border-slate-200"
+                ? "bg-sky-600 text-white border-sky-600"
+                : "bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
                 }`}
             >
               1. Course Unit
             </div>
             <div
               className={`p-3 rounded-xl border text-center ${publishStep === 2
-                ? "bg-[#142B45] text-white border-[#142B45]"
-                : "bg-slate-50 text-slate-500 border-slate-200"
+                ? "bg-sky-600 text-white border-sky-600"
+                : "bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
                 }`}
             >
-              2. Content &amp; Pricing
+              2. PDF Upload &amp; Pricing
             </div>
             <div
               className={`p-3 rounded-xl border text-center ${publishStep === 3
-                ? "bg-[#142B45] text-white border-[#142B45]"
-                : "bg-slate-50 text-slate-500 border-slate-200"
+                ? "bg-sky-600 text-white border-sky-600"
+                : "bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700"
                 }`}
             >
               3. Author Declaration
@@ -977,8 +1009,8 @@ function LecturerDashboardContent() {
           </div>
 
           {publishSuccessMsg && (
-            <div className="rounded-2xl bg-teal-50 border border-teal-200 p-4 text-xs font-bold text-teal-900 flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-teal-600 shrink-0" />
+            <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-bold text-emerald-900 flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
               <span>{publishSuccessMsg}</span>
             </div>
           )}
@@ -996,13 +1028,13 @@ function LecturerDashboardContent() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Institution *
                     </label>
                     <select
                       value={pubInstitution}
                       onChange={(e) => setPubInstitution(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none"
                     >
                       <option value="inst-mak">Makerere University (MAK)</option>
                       <option value="inst-kyu">Kyambogo University (KYU)</option>
@@ -1015,65 +1047,98 @@ function LecturerDashboardContent() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
-                      Course Unit Code *
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Course Unit / Subject Name *
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. CSC 2101 or LAW 1101"
+                      placeholder="e.g. Data Structures & Algorithms"
                       required
-                      value={pubCourseCode}
-                      onChange={(e) => setPubCourseCode(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 font-mono font-bold"
+                      value={pubCourseName}
+                      onChange={(e) => setPubCourseName(e.target.value)}
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:border-sky-500"
                     />
                   </div>
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Course Unit Title *
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Data Structures & Algorithms"
-                    required
-                    value={pubCourseName}
-                    onChange={(e) => setPubCourseName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900"
-                  />
                 </div>
 
                 <div className="pt-2 flex justify-end">
                   <button
                     type="button"
                     onClick={() => {
-                      if (!pubCourseCode || !pubCourseName) {
-                        setPublishError("Please fill in course code and title.");
+                      if (!pubCourseName.trim()) {
+                        setPublishError("Please enter the course unit name.");
                         return;
                       }
                       setPublishError(null);
                       setPublishStep(2);
                     }}
-                    className="rounded-xl bg-[#142B45] text-white px-6 py-2.5 font-bold hover:bg-[#1A3859]"
+                    className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-6 py-2.5 font-bold transition shadow-xs"
                   >
-                    Next: Content &amp; Pricing →
+                    Next: PDF Upload &amp; Pricing →
                   </button>
                 </div>
               </div>
             )}
 
-            {/* Step 2: Content & Pricing */}
+            {/* Step 2: PDF Upload, Content & Pricing */}
             {publishStep === 2 && (
               <div className="space-y-4">
+                {/* PDF File Upload Dropzone */}
+                <div className="rounded-2xl border-2 border-dashed border-sky-300 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-5 text-center space-y-2">
+                  <input
+                    id="pub-pdf-upload"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setPubPdfFile(file);
+                        setPubPdfName(file.name);
+                        if (!pubTitle) {
+                          setPubTitle(file.name.replace(/\.pdf$/i, ""));
+                        }
+                      }
+                    }}
+                    className="hidden"
+                  />
+                  <UploadCloud className="h-8 w-8 text-sky-600 mx-auto" />
+                  {pubPdfName ? (
+                    <div className="space-y-1">
+                      <p className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                        Selected PDF: {pubPdfName} ({pubPdfFile ? (pubPdfFile.size / (1024 * 1024)).toFixed(2) : "0"} MB)
+                      </p>
+                      <label
+                        htmlFor="pub-pdf-upload"
+                        className="inline-block cursor-pointer text-xs font-bold text-sky-600 hover:underline"
+                      >
+                        Change PDF File
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-bold text-slate-900 dark:text-white">
+                        Upload Course Material (PDF) *
+                      </p>
+                      <label
+                        htmlFor="pub-pdf-upload"
+                        className="inline-flex items-center gap-1.5 cursor-pointer rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 text-xs font-bold shadow-xs transition"
+                      >
+                        <UploadCloud className="h-4 w-4" />
+                        <span>Choose PDF Document</span>
+                      </label>
+                    </div>
+                  )}
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Material Type *
                     </label>
                     <select
                       value={pubDocType}
                       onChange={(e) => setPubDocType(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
                     >
                       <option value="lecture_notes">Complete Lecture Notes</option>
                       <option value="past_paper_solution">Solved Exam Solutions &amp; Marking Guide</option>
@@ -1084,7 +1149,7 @@ function LecturerDashboardContent() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Student Price in UGX *
                     </label>
                     <input
@@ -1094,27 +1159,27 @@ function LecturerDashboardContent() {
                       required
                       value={pubPriceUGX}
                       onChange={(e) => setPubPriceUGX(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono font-bold text-slate-900"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 font-mono font-bold text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Document Title *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. CSC 2101: Semester 1 Complete Study Pack & Worked Solutions"
+                    placeholder="e.g. Data Structures Complete Study Pack & Worked Solutions"
                     value={pubTitle}
                     onChange={(e) => setPubTitle(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Syllabus Coverage / Description *
                   </label>
                   <textarea
@@ -1123,13 +1188,13 @@ function LecturerDashboardContent() {
                     placeholder="Describe what chapters, topics, or tutorial problems this study material covers..."
                     value={pubDescription}
                     onChange={(e) => setPubDescription(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Page Count *
                     </label>
                     <input
@@ -1138,12 +1203,12 @@ function LecturerDashboardContent() {
                       required
                       value={pubPageCount}
                       onChange={(e) => setPubPageCount(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-slate-700 mb-1">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                       Key Topics (Comma separated)
                     </label>
                     <input
@@ -1151,7 +1216,7 @@ function LecturerDashboardContent() {
                       placeholder="e.g. Asymptotics, Trees, Graphs, Sorting"
                       value={pubTopics}
                       onChange={(e) => setPubTopics(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white"
                     />
                   </div>
                 </div>
@@ -1160,13 +1225,17 @@ function LecturerDashboardContent() {
                   <button
                     type="button"
                     onClick={() => setPublishStep(1)}
-                    className="rounded-xl border border-slate-300 px-5 py-2.5 font-bold text-slate-700"
+                    className="rounded-xl border border-slate-300 dark:border-slate-700 px-5 py-2.5 font-bold text-slate-700 dark:text-slate-300"
                   >
                     ← Back
                   </button>
                   <button
                     type="button"
                     onClick={() => {
+                      if (!pubPdfName) {
+                        setPublishError("Please select a PDF document to upload.");
+                        return;
+                      }
                       if (!pubTitle || !pubDescription) {
                         setPublishError("Please complete title and description.");
                         return;
@@ -1174,7 +1243,7 @@ function LecturerDashboardContent() {
                       setPublishError(null);
                       setPublishStep(3);
                     }}
-                    className="rounded-xl bg-[#142B45] text-white px-6 py-2.5 font-bold hover:bg-[#1A3859]"
+                    className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-6 py-2.5 font-bold transition shadow-xs"
                   >
                     Next: Author Declaration →
                   </button>
@@ -1659,7 +1728,7 @@ function LecturerDashboardContent() {
                   >
                     <div>
                       <span className="font-bold text-slate-900 block">
-                        Student Purchase: {doc.courseCode}
+                        Student Purchase
                       </span>
                       <span className="text-xs text-slate-500">
                         {doc.title}
@@ -1681,14 +1750,45 @@ function LecturerDashboardContent() {
 
       {/* 9. TAB: PROFILE */}
       {activeTab === "profile" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6 max-w-2xl">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-extrabold text-[#142B45]">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6 max-w-2xl">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Academic Profile &amp; Verification
             </h2>
             <p className="text-xs text-slate-500">
-              Your registered academic credentials and institutional affiliation.
+              Your profile photo, registered academic credentials, and institutional affiliation.
             </p>
+          </div>
+
+          {/* Lecturer Profile Photo Upload */}
+          <div className="flex items-center gap-4 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+            <input
+              id="lecturer-avatar-input"
+              type="file"
+              accept="image/*"
+              onChange={handleLecturerAvatarUpload}
+              className="hidden"
+            />
+            <div className="h-16 w-16 rounded-full bg-sky-100 dark:bg-sky-900 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden shrink-0">
+              {currentUser.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={currentUser.avatarUrl} alt={currentUser.fullName} className="h-full w-full object-cover" />
+              ) : (
+                <User className="h-8 w-8 text-sky-600 dark:text-sky-400" />
+              )}
+            </div>
+            <div className="space-y-1">
+              <span className="block text-xs font-bold text-slate-900 dark:text-white">
+                Profile Photo (Visible to Students &amp; Admin)
+              </span>
+              <label
+                htmlFor="lecturer-avatar-input"
+                className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-xs"
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>{avatarSaving ? "Saving..." : currentUser.avatarUrl ? "Change Photo" : "Upload Photo"}</span>
+              </label>
+            </div>
           </div>
 
           <div className="space-y-4 text-xs">

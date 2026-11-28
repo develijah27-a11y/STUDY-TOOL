@@ -18,7 +18,7 @@ export default function StudentOfflinePage() {
         if (u.id) currentId = u.id;
         if (u.fullName) setStudentName(u.fullName);
       }
-    } catch {}
+    } catch { }
 
     if (!currentId) {
       fetch("/api/auth/session")

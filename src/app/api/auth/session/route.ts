@@ -34,6 +34,7 @@ export async function GET(req: NextRequest) {
             payoutMobileNumber: user.payoutMobileNumber,
             payoutMobileNetwork: user.payoutMobileNetwork,
             verificationStatus: user.verificationStatus,
+            avatarUrl: user.avatarUrl,
           },
         });
       }

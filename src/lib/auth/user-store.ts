@@ -31,6 +31,7 @@ export interface RegisteredUser {
   coursesTaught?: string[];
   payoutMobileNumber?: string;
   payoutMobileNetwork?: "MTN" | "AIRTEL";
+  avatarUrl?: string;
   createdAt: string;
 }
 
@@ -210,6 +211,7 @@ export function registerUser(data: {
   coursesTaught?: string[];
   payoutMobileNumber?: string;
   payoutMobileNetwork?: "MTN" | "AIRTEL";
+  avatarUrl?: string;
 }): RegisteredUser {
   loadUsers();
   const normalizedEmail = data.email.trim().toLowerCase();
@@ -238,6 +240,7 @@ export function registerUser(data: {
       existing.programmeId = data.programmeId;
       existing.programme = getProgrammeName(data.programmeId);
     }
+    if (data.avatarUrl) existing.avatarUrl = data.avatarUrl;
     saveUsers();
     return existing;
   }
@@ -272,6 +275,7 @@ export function registerUser(data: {
     coursesTaught: data.coursesTaught,
     payoutMobileNumber: data.payoutMobileNumber?.trim(),
     payoutMobileNetwork: data.payoutMobileNetwork,
+    avatarUrl: data.avatarUrl,
     createdAt: new Date().toISOString(),
   };
 
@@ -306,6 +310,7 @@ export function updateUserProfile(
       if (updates.coursesTaught !== undefined) user.coursesTaught = updates.coursesTaught;
       if (updates.payoutMobileNumber !== undefined) user.payoutMobileNumber = updates.payoutMobileNumber.trim();
       if (updates.payoutMobileNetwork !== undefined) user.payoutMobileNetwork = updates.payoutMobileNetwork;
+      if (updates.avatarUrl !== undefined) user.avatarUrl = updates.avatarUrl;
       saveUsers();
       return user;
     }

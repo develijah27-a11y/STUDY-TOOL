@@ -253,8 +253,8 @@ export default function CataloguePage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title, course unit (e.g. CSC 2101, LAW 2105), or lecturer..."
-              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 outline-none transition"
+              placeholder="Search by title, subject, or lecturer..."
+              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
             />
           </div>
 
@@ -515,12 +515,22 @@ export default function CataloguePage() {
                 }`}
               >
                 <div className="space-y-3">
-                  {/* Top Row: Course Code Badge & Prominent Price */}
+                  {/* Top Row: Subject Badge & Prominent Price */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-mono font-bold text-slate-800">
-                      {doc.courseCode}
+                    <span className="rounded-md bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700 border border-sky-200">
+                      {(() => {
+                        const u = (doc.courseCode || "").toUpperCase();
+                        if (u.includes("CSC") || u.includes("COMP")) return "Computer Science";
+                        if (u.includes("BSSE") || u.includes("SOFT")) return "Software Engineering";
+                        if (u.includes("BIT") || u.includes("INFO")) return "Information Technology";
+                        if (u.includes("BBA") || u.includes("BUS")) return "Business Administration";
+                        if (u.includes("ACC") || u.includes("FIN")) return "Accounting & Finance";
+                        if (u.includes("LAW") || u.includes("LLB")) return "Law & Legal Studies";
+                        if (u.includes("MEC") || u.includes("ENG")) return "Engineering";
+                        return doc.courseCode || doc.title.slice(0, 24);
+                      })()}
                     </span>
-                    <span className="text-base font-bold text-[#142B45]">
+                    <span className="text-base font-bold text-orange-600">
                       {formatUGX(doc.priceUGX)}
                     </span>
                   </div>

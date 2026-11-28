@@ -103,6 +103,7 @@ export async function POST(req: NextRequest) {
           coursesTaught: localUser.coursesTaught || [],
           payoutMobileNumber: localUser.payoutMobileNumber,
           payoutMobileNetwork: localUser.payoutMobileNetwork,
+          avatarUrl: localUser.avatarUrl,
         },
         token: sessionToken,
       });

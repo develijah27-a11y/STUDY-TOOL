@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   GraduationCap,
@@ -12,8 +12,11 @@ import {
   Plus,
   X,
   Trash2,
+  Camera,
+  User,
 } from "lucide-react";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
+import { compressProfileImage } from "@/lib/utils";
 
 export default function StudentAcademicProfilePage() {
   const [studentName, setStudentName] = useState("Student");
@@ -21,13 +24,23 @@ export default function StudentAcademicProfilePage() {
   const [programme, setProgramme] = useState("prog-bsse");
   const [academicYear, setAcademicYear] = useState(2);
   const [semester, setSemester] = useState(1);
-  const [selectedCourses, setSelectedCourses] = useState<string[]>([
-    "Data Structures",
-    "Software Architecture",
-  ]);
+  const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [customCourseInput, setCustomCourseInput] = useState("");
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const compressed = await compressProfileImage(file);
+      setAvatarUrl(compressed);
+    } catch {
+      setSavedMessage("Could not process profile photo.");
+    }
+  };
 
   useEffect(() => {
     // 1. Synchronously populate from cached user session
@@ -40,6 +53,7 @@ export default function StudentAcademicProfilePage() {
         if (u.programmeId) setProgramme(u.programmeId);
         if (u.academicYear) setAcademicYear(Number(u.academicYear));
         if (u.semester) setSemester(Number(u.semester));
+        if (u.avatarUrl) setAvatarUrl(u.avatarUrl);
         if (Array.isArray(u.activeCourseUnits) && u.activeCourseUnits.length > 0) {
           setSelectedCourses(u.activeCourseUnits);
         } else if (Array.isArray(u.selectedCourses) && u.selectedCourses.length > 0) {
@@ -60,7 +74,8 @@ export default function StudentAcademicProfilePage() {
             if (u.programmeId) setProgramme(u.programmeId);
             if (u.academicYear) setAcademicYear(Number(u.academicYear));
             if (u.semester) setSemester(Number(u.semester));
-            if (Array.isArray(u.activeCourseUnits) && u.activeCourseUnits.length > 0) {
+            if (u.avatarUrl) setAvatarUrl(u.avatarUrl);
+            if (Array.isArray(u.activeCourseUnits)) {
               setSelectedCourses(u.activeCourseUnits);
             }
             return;
@@ -75,21 +90,15 @@ export default function StudentAcademicProfilePage() {
   }, []);
 
   const handleAddCourseUnit = () => {
-    const trimmed = customCourseInput.trim().toUpperCase();
+    const trimmed = customCourseInput.trim();
     if (trimmed && !selectedCourses.includes(trimmed)) {
       setSelectedCourses([...selectedCourses, trimmed]);
       setCustomCourseInput("");
     }
   };
 
-  const removeCourse = (code: string) => {
-    setSelectedCourses(selectedCourses.filter((c) => c !== code));
-  };
-
-  const toggleCourse = (code: string) => {
-    setSelectedCourses((prev) =>
-      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
-    );
+  const removeCourse = (unit: string) => {
+    setSelectedCourses(selectedCourses.filter((c) => c !== unit));
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -108,6 +117,7 @@ export default function StudentAcademicProfilePage() {
           academicYear,
           semester,
           activeCourseUnits: selectedCourses,
+          avatarUrl: avatarUrl || undefined,
         }),
       });
 
@@ -131,6 +141,7 @@ export default function StudentAcademicProfilePage() {
         semester,
         selectedCourses,
         activeCourseUnits: selectedCourses,
+        avatarUrl: avatarUrl || current.avatarUrl,
       };
       localStorage.setItem("somaug_user_session", JSON.stringify(updated));
 
@@ -147,39 +158,77 @@ export default function StudentAcademicProfilePage() {
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-8 max-w-4xl">
-      <div className="rounded-2xl bg-gradient-to-r from-[#0B192C] via-[#162942] to-[#1E3E62] text-white p-6 md:p-8 shadow-lg">
+      <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-8 shadow-sm border border-sky-500/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-300">
-              <GraduationCap className="h-3.5 w-3.5" />
-              <span>Student Academic Profile</span>
-            </span>
-            <h1 className="text-2xl md:text-3xl font-extrabold">
-              {studentName} — Academic Profile
-            </h1>
-            <p className="text-xs text-slate-300">
-              Customize your institution, programme, and active course units to prioritize relevant
-              course notes and past papers. You can update your preferences anytime.
-            </p>
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 rounded-full bg-white/15 border-2 border-white/40 flex items-center justify-center overflow-hidden shrink-0">
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt={studentName} className="h-full w-full object-cover" />
+              ) : (
+                <User className="h-8 w-8 text-white" />
+              )}
+            </div>
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 border border-orange-300/40 px-3 py-0.5 text-xs font-bold text-orange-200">
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>Student Profile</span>
+              </span>
+              <h1 className="text-xl md:text-2xl font-black">
+                {studentName}
+              </h1>
+            </div>
           </div>
           <Link
             href="/catalogue"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-400 shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-xs font-bold text-white shrink-0 transition shadow-xs"
           >
-            <span>Explore Matched Catalogue</span>
+            <span>Explore Catalogue</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-        <div className="md:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Building2 className="h-5 w-5 text-amber-600" />
-            <span>Verified Academic Enrolment &amp; Active Course Units</span>
+        <div className="md:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            <Building2 className="h-5 w-5 text-orange-500" />
+            <span>Profile Photo &amp; Academic Details</span>
           </h2>
 
           <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+            {/* Profile Photo Upload */}
+            <div className="flex items-center gap-4 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                className="hidden"
+              />
+              <div
+                onClick={() => avatarInputRef.current?.click()}
+                className="h-14 w-14 rounded-full bg-sky-100 dark:bg-sky-900 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
+              >
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt="Profile preview" className="h-full w-full object-cover" />
+                ) : (
+                  <Camera className="h-6 w-6 text-sky-600 dark:text-sky-400" />
+                )}
+              </div>
+              <div className="space-y-1">
+                <span className="block font-bold text-slate-900 dark:text-white">Profile Photo</span>
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 text-[11px] font-bold transition shadow-xs"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                  <span>{avatarUrl ? "Change Photo" : "Upload Photo"}</span>
+                </button>
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block font-bold text-slate-700 mb-1">
@@ -266,7 +315,7 @@ export default function StudentAcademicProfilePage() {
                   Active Course Units (Enrolled Semester Units)
                 </label>
                 <p className="text-[11px] text-slate-500 mb-2">
-                  Type your current course unit codes to prioritize matching notes, past papers, and compendiums.
+                  Type your current course units in words to prioritize matching notes and past papers.
                 </p>
 
                 {/* Course Unit Input Form */}
@@ -282,13 +331,13 @@ export default function StudentAcademicProfilePage() {
                       }
                     }}
                     placeholder="Type course unit (e.g. Data Structures, Constitutional Law)..."
-                    className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 font-semibold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+                    className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-semibold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
                   />
                   <button
                     type="button"
                     onClick={handleAddCourseUnit}
                     disabled={!customCourseInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#142B45] hover:bg-[#147D78] disabled:opacity-40 text-white px-4 py-2.5 text-xs font-bold transition shadow-sm shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white px-4 py-2.5 text-xs font-bold transition shadow-xs shrink-0"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add Unit</span>
@@ -298,27 +347,27 @@ export default function StudentAcademicProfilePage() {
 
               {/* Active Enrolled Course Unit Badges */}
               <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] font-bold text-slate-600 block">
+                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block">
                   Your Enrolled Course Units ({selectedCourses.length}):
                 </span>
                 {selectedCourses.length === 0 ? (
                   <p className="text-xs text-slate-400 italic">
-                    No course units enrolled yet. Type a course unit above or click suggestions below.
+                    No course units added yet. Type your own course units above.
                   </p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
-                    {selectedCourses.map((code) => (
+                    {selectedCourses.map((unit) => (
                       <span
-                        key={code}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#142B45] text-white px-3 py-1.5 text-xs font-mono font-bold shadow-xs"
+                        key={unit}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 text-white px-3 py-1.5 text-xs font-bold shadow-xs"
                       >
-                        <span>{code}</span>
+                        <span>{unit}</span>
                         <button
                           type="button"
-                          onClick={() => removeCourse(code)}
-                          className="p-0.5 rounded-full hover:bg-white/20 text-slate-300 hover:text-white transition"
-                          title={`Remove ${code}`}
-                          aria-label={`Remove ${code}`}
+                          onClick={() => removeCourse(unit)}
+                          className="p-0.5 rounded-full hover:bg-white/20 text-sky-100 hover:text-white transition"
+                          title={`Remove ${unit}`}
+                          aria-label={`Remove ${unit}`}
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -326,42 +375,6 @@ export default function StudentAcademicProfilePage() {
                     ))}
                   </div>
                 )}
-              </div>
-
-              {/* Quick Faculty Suggestions */}
-              <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                <span className="text-[11px] font-bold text-slate-500 block">
-                  Popular Course Suggestions (Click to Add):
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    "Data Structures",
-                    "Software Architecture",
-                    "Constitutional Law",
-                    "Financial Accounting",
-                    "Structural Analysis",
-                    "Clinical Anatomy",
-                    "Electrical Circuits",
-                    "Computer Networks",
-                    "Thermodynamics",
-                  ].map((code) => {
-                    const active = selectedCourses.includes(code);
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => toggleCourse(code)}
-                        className={`rounded-lg px-2.5 py-1 text-xs font-mono font-bold border transition ${active
-                          ? "bg-teal-50 text-[#147D78] border-[#147D78]"
-                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-                          }`}
-                      >
-                        {active ? "✓ " : "+ "}
-                        {code}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
             </div>
 

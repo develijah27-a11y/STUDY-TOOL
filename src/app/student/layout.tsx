@@ -37,6 +37,7 @@ export default function StudentLayout({
     fullName: string;
     email: string;
     institutionName?: string;
+    avatarUrl?: string;
   }>({
     id: "student",
     fullName: "Student",
@@ -76,6 +77,7 @@ export default function StudentLayout({
           fullName: u.fullName || "Student",
           email: u.email || "",
           institutionName: resolvedInst,
+          avatarUrl: u.avatarUrl,
         });
       }
     } catch { }
@@ -87,12 +89,13 @@ export default function StudentLayout({
           const data = await res.json();
           if (data?.user) {
             const resolvedInst = getInstitutionName(data.user.institutionName || data.user.institutionId);
-            setStudent({
+            setStudent((prev) => ({
               id: data.user.id,
               fullName: data.user.fullName || "Student",
               email: data.user.email || "",
               institutionName: resolvedInst,
-            });
+              avatarUrl: data.user.avatarUrl || prev.avatarUrl,
+            }));
 
             // Merge with existing localStorage without overwriting student details
             try {
@@ -263,19 +266,29 @@ export default function StudentLayout({
 
         {/* Bottom User Card & Sign Out */}
         <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 shrink-0">
-          <div className="flex items-center justify-between">
-            <div className="truncate mr-2">
-              <span className="block text-xs font-bold text-slate-900 dark:text-white truncate">
-                {student.fullName}
-              </span>
-              <span className="block text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                {student.institutionName}
-              </span>
-            </div>
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/student/profile" className="flex items-center gap-2.5 min-w-0 flex-1 group">
+              <div className="h-8 w-8 rounded-full bg-sky-100 dark:bg-sky-900 border border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden shrink-0">
+                {student.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={student.avatarUrl} alt={student.fullName} className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                )}
+              </div>
+              <div className="truncate">
+                <span className="block text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-sky-600">
+                  {student.fullName}
+                </span>
+                <span className="block text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  {student.institutionName}
+                </span>
+              </div>
+            </Link>
             <button
               type="button"
               onClick={handleSignOut}
-              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 transition"
+              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 transition shrink-0"
               title="Sign Out"
               aria-label="Sign Out"
             >
