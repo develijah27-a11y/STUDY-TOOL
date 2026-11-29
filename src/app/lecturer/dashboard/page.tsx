@@ -1814,7 +1814,10 @@ function LecturerDashboardContent() {
                     Phone Number
                   </label>
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
+                    name="momoPhone"
+                    autoComplete="tel"
                     required
                     placeholder="0772 123 456"
                     value={withdrawPhone}
@@ -1831,6 +1834,9 @@ function LecturerDashboardContent() {
                   </label>
                   <input
                     type="password"
+                    inputMode="numeric"
+                    name="walletPin"
+                    autoComplete="one-time-code"
                     maxLength={4}
                     placeholder="••••"
                     value={withdrawPin}

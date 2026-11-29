@@ -603,7 +603,10 @@ export default function SignUpPage() {
                       <div>
                         <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
                         <input
-                          type="text"
+                          type="tel"
+                          inputMode="tel"
+                          name="payoutMobilePhone"
+                          autoComplete="tel"
                           value={payoutMobileNumber}
                           onChange={(e) => setPayoutMobileNumber(e.target.value)}
                           placeholder="e.g. 0772 123 456"

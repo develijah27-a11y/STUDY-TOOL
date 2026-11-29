@@ -482,6 +482,9 @@ export default function StudentWalletPage() {
                 </label>
                 <input
                   type="tel"
+                  inputMode="tel"
+                  name="depositPhone"
+                  autoComplete="tel"
                   required
                   value={depositPhone}
                   onChange={(e) => setDepositPhone(e.target.value)}
@@ -545,6 +548,9 @@ export default function StudentWalletPage() {
                 </label>
                 <input
                   type="tel"
+                  inputMode="tel"
+                  name="withdrawPhone"
+                  autoComplete="tel"
                   required
                   value={withdrawPhone}
                   onChange={(e) => setWithdrawPhone(e.target.value)}
@@ -573,6 +579,9 @@ export default function StudentWalletPage() {
                 </label>
                 <input
                   type="password"
+                  inputMode="numeric"
+                  name="walletPin"
+                  autoComplete="one-time-code"
                   required
                   maxLength={4}
                   value={withdrawPin}
