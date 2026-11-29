@@ -323,12 +323,6 @@ export default function StudentLayout({
 
         <div className="flex items-center gap-1.5">
           <ThemeToggle className="h-8 w-8" />
-          <Link
-            href="/student/wallet"
-            className="px-2 py-0.5 rounded-lg bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 text-[11px] font-bold text-orange-600 dark:text-orange-400"
-          >
-            {formatUGX(walletBalance)}
-          </Link>
           <button
             type="button"
             onClick={handleSignOut}
