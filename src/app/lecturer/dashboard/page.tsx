@@ -1414,19 +1414,26 @@ function LecturerDashboardContent() {
         </div>
       )}
 
-      {/* 6. TAB: ANALYTICS (Real Metrics Only) */}
+      {/* 6. TAB: ANALYTICS (Visual Graphs + Real Metrics) */}
       {activeTab === "analytics" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="border-b border-slate-100 pb-3">
-            <h2 className="text-lg font-extrabold text-[#142B45]">
-              Readership &amp; Sales Analytics
-            </h2>
+        <div className="rounded-3xl glass-card p-6 space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                Readership &amp; Sales Analytics
+              </h2>
+            </div>
+            <span className="text-xs font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40 px-2.5 py-1 rounded-full border border-orange-200 dark:border-orange-800">
+              Live Metrics
+            </span>
           </div>
 
+          {/* KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500">Total Views</span>
-              <div className="text-2xl font-black text-slate-900">{totalViewsCount}</div>
+            <div className="p-4 rounded-2xl glass-card space-y-1">
+              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total Views</span>
+              <div className="text-2xl font-black text-slate-900 dark:text-white">{totalViewsCount}</div>
             </div>
 
             <div className="p-4 rounded-2xl glass-card space-y-1">
@@ -1445,6 +1452,148 @@ function LecturerDashboardContent() {
               <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Conversion Rate</span>
               <div className="text-2xl font-black text-sky-600 dark:text-sky-400">
                 {totalViewsCount > 0 ? ((totalSalesCount / totalViewsCount) * 100).toFixed(1) : "0.0"}%
+              </div>
+            </div>
+          </div>
+
+          {/* Graphs Grid: 1) Views vs Purchases Bar Chart, 2) Revenue Share & Funnel */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Bar Chart: Views vs Purchases by Publication */}
+            <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Views vs. Purchases per Material
+                </h3>
+                <div className="flex items-center gap-3 text-[11px] font-bold">
+                  <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
+                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" />
+                    Views
+                  </span>
+                  <span className="flex items-center gap-1.5 text-orange-600 dark:text-orange-400">
+                    <span className="h-2.5 w-2.5 rounded-xs bg-orange-500" />
+                    Purchases
+                  </span>
+                </div>
+              </div>
+
+              {myDocuments.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400">
+                  Publish materials to view performance charts.
+                </div>
+              ) : (
+                <div className="space-y-3.5 pt-1">
+                  {(() => {
+                    const maxVal = Math.max(
+                      ...myDocuments.map((d) => Math.max(d.viewsCount || 0, d.salesCount || 0)),
+                      1
+                    );
+                    return myDocuments.slice(0, 6).map((d) => {
+                      const viewsPct = Math.max(4, Math.round(((d.viewsCount || 0) / maxVal) * 100));
+                      const salesPct = Math.max(
+                        d.salesCount > 0 ? 4 : 0,
+                        Math.round(((d.salesCount || 0) / maxVal) * 100)
+                      );
+                      return (
+                        <div key={d.id} className="space-y-1.5">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[65%]">
+                              {d.courseName || d.title}
+                            </span>
+                            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                              {d.viewsCount || 0} views • {d.salesCount || 0} sold
+                            </span>
+                          </div>
+                          <div className="space-y-1">
+                            <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                                style={{ width: `${viewsPct}%` }}
+                              />
+                            </div>
+                            <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-orange-500 transition-all duration-500"
+                                style={{ width: `${salesPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
+              )}
+            </div>
+
+            {/* Right 5 cols: Revenue Distribution & Conversion Funnel */}
+            <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-5">
+              <div className="space-y-3">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                  Student Conversion Funnel
+                </h3>
+                {(() => {
+                  const uniqueReaders = myDocuments.reduce((s, d) => s + (d.uniqueReaders || 0), 0);
+                  const readerPct = totalViewsCount > 0 ? Math.min(100, Math.round((uniqueReaders / totalViewsCount) * 100)) : 0;
+                  const buyPct = totalViewsCount > 0 ? Math.min(100, Math.round((totalSalesCount / totalViewsCount) * 100)) : 0;
+
+                  return (
+                    <div className="space-y-3 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
+                          <span>1. Catalogue Views</span>
+                          <span className="font-mono">{totalViewsCount} (100%)</span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-sky-500" />
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
+                          <span>2. Unique Readers</span>
+                          <span className="font-mono">{uniqueReaders} ({readerPct}%)</span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div className="h-full rounded-full bg-sky-400" style={{ width: `${readerPct}%` }} />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
+                          <span>3. Unlocked Purchases</span>
+                          <span className="font-mono text-orange-600 dark:text-orange-400">{totalSalesCount} ({buyPct}%)</span>
+                        </div>
+                        <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                          <div className="h-full rounded-full bg-orange-500" style={{ width: `${buyPct}%` }} />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Revenue Share by Material */}
+              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Gross Sales Volume
+                  </span>
+                  <span className="text-sm font-black text-orange-600 dark:text-orange-400 font-mono">
+                    {formatUGX(totalGrossUGX)}
+                  </span>
+                </div>
+                {myDocuments.slice(0, 3).map((d) => {
+                  const rev = (d.salesCount || 0) * d.priceUGX;
+                  const pct = totalGrossUGX > 0 ? Math.round((rev / totalGrossUGX) * 100) : 0;
+                  return (
+                    <div key={d.id} className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-600 dark:text-slate-400 truncate max-w-[55%]">
+                        {d.title}
+                      </span>
+                      <span className="font-mono font-bold text-slate-900 dark:text-white">
+                        {formatUGX(rev)} ({pct}%)
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
