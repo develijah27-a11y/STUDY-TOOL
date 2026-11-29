@@ -68,3 +68,18 @@ export function compressProfileImage(file: File): Promise<string> {
   });
 }
 
+/**
+ * Deterministic formatted SomaUG Wallet Account Number from userId (e.g., "SOMA-4920-8019").
+ */
+export function formatWalletAccountNumber(userId: string): string {
+  const str = userId || "somaug-user";
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  const part1 = String((hash % 9000) + 1000);
+  const digits = str.replace(/\D/g, "");
+  const part2 = digits.length >= 4 ? digits.slice(-4) : String(((hash >> 4) % 9000) + 1000);
+  return `SOMA-${part1}-${part2}`;
+}
+

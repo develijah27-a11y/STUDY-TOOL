@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { formatUGX, formatDate, compressProfileImage } from "@/lib/utils";
+import { formatUGX, formatDate, compressProfileImage, formatWalletAccountNumber } from "@/lib/utils";
 import {
   LayoutDashboard,
   UploadCloud,
@@ -614,26 +614,26 @@ function LecturerDashboardContent() {
               </span>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl glass-card p-5 space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Student Purchases
               </span>
-              <div className="text-2xl font-black text-[#142B45]">
+              <div className="text-2xl font-black text-slate-900 dark:text-white">
                 {totalSalesCount}
               </div>
-              <span className="text-xs text-slate-500 font-medium block">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                 Across your course units
               </span>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl glass-card p-5 space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Total Withdrawn
               </span>
-              <div className="text-2xl font-black text-slate-900">
+              <div className="text-2xl font-black text-orange-600 dark:text-orange-400">
                 {formatUGX(totalWithdrawn)}
               </div>
-              <span className="text-xs text-slate-500 font-medium block">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                 Settled to MTN / Airtel
               </span>
             </div>
@@ -642,18 +642,18 @@ function LecturerDashboardContent() {
           {/* Recent Publications & Quick Actions */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left 8 cols: Recent Documents */}
-            <div className="lg:col-span-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="lg:col-span-8 rounded-3xl glass-card p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <UploadCloud className="h-5 w-5 text-[#147D78]" />
-                  <h2 className="text-base font-extrabold text-[#142B45]">
+                  <UploadCloud className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+                  <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                     Recent Publications
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab("publications")}
-                  className="text-xs font-bold text-[#147D78] hover:underline"
+                  className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline"
                 >
                   View All ({myDocuments.length}) →
                 </button>
@@ -668,9 +668,9 @@ function LecturerDashboardContent() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("publish")}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#142B45] text-white px-4 py-2 text-xs font-bold"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 text-xs font-bold shadow-xs"
                   >
-                    <PlusCircle className="h-4 w-4 text-[#E9B949]" />
+                    <PlusCircle className="h-4 w-4 text-white" />
                     <span>Create Your First Publication</span>
                   </button>
                 </div>
@@ -679,23 +679,23 @@ function LecturerDashboardContent() {
                   {myDocuments.slice(0, 4).map((doc) => (
                     <div
                       key={doc.id}
-                      className="p-4 rounded-2xl border border-slate-100 bg-[#F8FAFC] flex items-center justify-between gap-4 hover:border-slate-300 transition"
+                      className="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white/60 dark:bg-slate-800/50 flex items-center justify-between gap-4 hover:border-sky-300 dark:hover:border-sky-700 transition"
                     >
                       <div className="space-y-1 truncate">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-black bg-slate-200 text-slate-800 px-2 py-0.5 rounded">
-                            {doc.courseCode}
+                          <span className="text-xs font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 px-2 py-0.5 rounded border border-sky-200 dark:border-sky-800">
+                            {doc.courseName || "Course Material"}
                           </span>
                           <span
                             className={`text-xs font-bold px-2 py-0.5 rounded-full ${doc.status === "published"
-                              ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                              : "bg-slate-100 text-slate-600 border border-slate-200"
+                              ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
                               }`}
                           >
                             {doc.status === "published" ? "Live" : "Draft"}
                           </span>
                         </div>
-                        <h3 className="text-xs font-bold text-slate-900 truncate">
+                        <h3 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                           {doc.title}
                         </h3>
                         <div className="text-xs text-slate-500 flex items-center gap-2">
@@ -1429,21 +1429,21 @@ function LecturerDashboardContent() {
               <div className="text-2xl font-black text-slate-900">{totalViewsCount}</div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500">Unique Readers</span>
-              <div className="text-2xl font-black text-slate-900">
+            <div className="p-4 rounded-2xl glass-card space-y-1">
+              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Unique Readers</span>
+              <div className="text-2xl font-black text-slate-900 dark:text-white">
                 {myDocuments.reduce((sum, d) => sum + (d.uniqueReaders || 0), 0)}
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500">Verified Purchases</span>
-              <div className="text-2xl font-black text-emerald-700">{totalSalesCount}</div>
+            <div className="p-4 rounded-2xl glass-card space-y-1">
+              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Verified Purchases</span>
+              <div className="text-2xl font-black text-orange-600 dark:text-orange-400">{totalSalesCount}</div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500">Conversion Rate</span>
-              <div className="text-2xl font-black text-[#142B45]">
+            <div className="p-4 rounded-2xl glass-card space-y-1">
+              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Conversion Rate</span>
+              <div className="text-2xl font-black text-sky-600 dark:text-sky-400">
                 {totalViewsCount > 0 ? ((totalSalesCount / totalViewsCount) * 100).toFixed(1) : "0.0"}%
               </div>
             </div>
@@ -1451,12 +1451,12 @@ function LecturerDashboardContent() {
 
           {/* Performance Breakdown Table */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase text-slate-700">
+            <h3 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
               Publication Performance Breakdown
             </h3>
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 glass-card">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                <thead className="bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
                   <tr>
                     <th className="p-3">Course Unit</th>
                     <th className="p-3">Title</th>
@@ -1466,24 +1466,24 @@ function LecturerDashboardContent() {
                     <th className="p-3">Rating</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-600">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
                   {myDocuments.map((d) => (
-                    <tr key={d.id} className="hover:bg-slate-50">
-                      <td className="p-3 font-mono font-bold text-slate-900">{d.courseCode}</td>
-                      <td className="p-3 font-semibold text-slate-800 max-w-xs truncate">{d.title}</td>
-                      <td className="p-3 font-mono font-bold text-teal-800">{formatUGX(d.priceUGX)}</td>
-                      <td className="p-3 font-bold text-slate-900">{d.salesCount}</td>
+                    <tr key={d.id} className="hover:bg-sky-50/40 dark:hover:bg-slate-800/40">
+                      <td className="p-3 font-bold text-slate-900 dark:text-white">{d.courseName || "Course Material"}</td>
+                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200 max-w-xs truncate">{d.title}</td>
+                      <td className="p-3 font-mono font-bold text-orange-600 dark:text-orange-400">{formatUGX(d.priceUGX)}</td>
+                      <td className="p-3 font-bold text-slate-900 dark:text-white">{d.salesCount}</td>
                       <td className="p-3">
                         <div className="flex items-center gap-1.5">
-                          <div className="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                            <div className="bg-teal-600 h-1.5 rounded-full" style={{ width: `${d.readingProgressAvg || 75}%` }} />
+                          <div className="w-16 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+                            <div className="bg-sky-500 h-1.5 rounded-full" style={{ width: `${d.readingProgressAvg || 75}%` }} />
                           </div>
                           <span className="text-xs">{d.readingProgressAvg || 75}%</span>
                         </div>
                       </td>
                       <td className="p-3">
-                        <span className="flex items-center gap-1 font-bold text-amber-600">
-                          <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                        <span className="flex items-center gap-1 font-bold text-orange-500">
+                          <Star className="h-3 w-3 fill-orange-500 text-orange-500" />
                           <span>{d.ratingAverage || 4.8}</span>
                         </span>
                       </td>
@@ -1496,101 +1496,145 @@ function LecturerDashboardContent() {
         </div>
       )}
 
-      {/* 7. TAB: WALLET & EARNINGS (Fintech Modern UI) */}
+      {/* 7. TAB: WALLET & EARNINGS (Sleek Digital Card UI + Glassmorphism) */}
       {activeTab === "earnings" && (
-        <div className="space-y-6">
-          {/* Main Balance Banner */}
-          <div className="rounded-3xl border border-[#E3E9E4] bg-gradient-to-br from-[#FAF8F5] via-white to-[#F7F5EF] p-6 sm:p-8 shadow-xs">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/70 border border-emerald-300/60 px-3.5 py-1 text-xs font-bold text-[#153F35]">
-                  <Wallet className="h-3.5 w-3.5 text-[#23836B]" />
-                  <span>Lecturer Net Royalty Earnings (UGX)</span>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Cleared Available Balance (Withdrawable)
+        <div className="space-y-6 max-w-4xl">
+          {/* 1. Header: "Your Balance" & Big Number */}
+          <div className="flex items-start justify-between">
+            <div className="space-y-1">
+              <h2 className="text-sm sm:text-base font-semibold text-slate-500 dark:text-slate-400">
+                Your Balance
+              </h2>
+              <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+                {formatUGX(walletBalance)}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={loadLecturerData}
+              disabled={loading}
+              className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 glass-card text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+              title="Refresh Balance"
+              aria-label="Refresh Balance"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-sky-600" : ""}`} />
+            </button>
+          </div>
+
+          {/* 2. Sleek Digital Wallet Card */}
+          <div className="relative rounded-3xl bg-sky-600 dark:bg-sky-700 text-white p-6 sm:p-7 shadow-lg overflow-hidden border border-sky-500/40">
+            <div className="absolute -bottom-14 -right-14 w-52 h-52 rounded-full bg-sky-500/35 dark:bg-sky-400/20 pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col justify-between h-44 sm:h-48">
+              {/* Top Row */}
+              <div className="flex items-start justify-between">
+                <div>
+                  <span className="block text-xs font-medium text-sky-100/90 tracking-wide">
+                    Card Balance
                   </span>
-                  <div className="text-4xl sm:text-5xl font-black text-[#153F35] tracking-tight font-mono">
-                    {formatUGX(walletBalance)}
-                  </div>
+                  <span className="block text-xl sm:text-2xl font-black text-white mt-0.5 tracking-tight">
+                    {walletBalance.toLocaleString()} UGX
+                  </span>
                 </div>
-                <div className="flex flex-wrap items-center gap-3 pt-1 text-xs font-semibold">
-                  <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 border border-amber-200 px-3 py-1.5 text-amber-900 shadow-xs">
-                    <Clock className="h-3.5 w-3.5 text-amber-600" />
-                    <span>Pending Settlement: <strong className="font-mono text-slate-900">{formatUGX(pendingPayouts || 0)}</strong></span>
-                  </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-slate-700 shadow-xs">
-                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>NPSA 2020 Protected</span>
-                  </div>
-                </div>
+                <span className="text-lg sm:text-xl font-black tracking-tight text-white">
+                  Soma<span className="text-orange-400">UG</span>
+                </span>
               </div>
 
-              {/* Summary Stats Pill Box */}
-              <div className="grid grid-cols-2 gap-3 min-w-[280px]">
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-1 shadow-xs">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Lifetime Earnings
+              {/* Middle Row: Wallet Account Number */}
+              <div>
+                <span className="block text-[10px] font-medium text-sky-200 uppercase tracking-wider">
+                  Wallet Account Number
+                </span>
+                <span className="text-sm sm:text-base font-mono tracking-widest text-white font-bold">
+                  {formatWalletAccountNumber(currentUser.id)}
+                </span>
+              </div>
+
+              {/* Bottom Row: Account Holder & Active Status */}
+              <div className="flex items-end justify-between">
+                <div>
+                  <span className="block text-[10px] sm:text-[11px] font-medium text-sky-200 uppercase tracking-wider">
+                    Account Holder
                   </span>
-                  <div className="text-lg font-black text-[#153F35] font-mono">
-                    {formatUGX(walletBalance + totalWithdrawn)}
-                  </div>
-                  <span className="text-[10px] text-slate-500 font-medium">90% Net Author Share</span>
+                  <span className="block text-xs sm:text-sm font-bold text-white mt-0.5 truncate max-w-[200px]">
+                    {currentUser.fullName}
+                  </span>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-4 space-y-1 shadow-xs">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Total Withdrawn
-                  </span>
-                  <div className="text-lg font-black text-slate-900 font-mono">
-                    {formatUGX(totalWithdrawn)}
-                  </div>
-                  <span className="text-[10px] text-emerald-700 font-semibold">MoMo Settled</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-sm font-bold text-white tracking-wide">Active</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Withdrawal Form & Security Guidance */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <Smartphone className="h-4 w-4 text-[#23836B]" />
-                  <h3 className="text-sm font-black text-slate-900">
-                    Request Mobile Money Withdrawal
-                  </h3>
-                </div>
-                <span className="text-xs font-mono font-bold text-slate-500">
-                  Min UGX 20,000
-                </span>
+          {/* 3. Summary Metrics Strip */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="rounded-2xl glass-card p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Lifetime Earnings
+              </span>
+              <div className="text-lg font-black text-slate-900 dark:text-white font-mono">
+                {formatUGX(walletBalance + totalWithdrawn)}
               </div>
+            </div>
 
-              {withdrawMsg && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900 flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>{withdrawMsg}</span>
-                </div>
-              )}
+            <div className="rounded-2xl glass-card p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Total Withdrawn
+              </span>
+              <div className="text-lg font-black text-sky-600 dark:text-sky-400 font-mono">
+                {formatUGX(totalWithdrawn)}
+              </div>
+            </div>
 
-              {withdrawError && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-800 flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
-                  <span>{withdrawError}</span>
-                </div>
-              )}
+            <div className="rounded-2xl glass-card p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Pending Settlement
+              </span>
+              <div className="text-lg font-black text-orange-600 dark:text-orange-400 font-mono">
+                {formatUGX(pendingPayouts || 0)}
+              </div>
+            </div>
+          </div>
 
-              <form onSubmit={handleWithdraw} className="space-y-4 text-xs">
+          {/* 4. Mobile Money Withdrawal Form */}
+          <div className="rounded-2xl glass-card p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Smartphone className="h-4 w-4 text-orange-500" />
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  Withdraw to Mobile Money
+                </h3>
+              </div>
+              <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
+                Min UGX 5,000
+              </span>
+            </div>
+
+            {withdrawMsg && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>{withdrawMsg}</span>
+              </div>
+            )}
+
+            {withdrawError && (
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-xs font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                <span>{withdrawError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleWithdraw} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="font-bold text-slate-700">
-                      Withdrawal Amount (UGX) *
-                    </label>
-                    <span className="font-mono text-xs text-slate-500">
-                      Available: {formatUGX(walletBalance)}
-                    </span>
-                  </div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Amount (UGX)
+                  </label>
                   <input
                     type="number"
                     min={5000}
@@ -1598,46 +1642,43 @@ function LecturerDashboardContent() {
                     required
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 font-mono font-bold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
                   />
-                  <span className="text-[11px] text-slate-500 mt-1 block">
-                    Zero platform processing fee deducted from lecturer withdrawals.
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      Destination Network *
-                    </label>
-                    <select
-                      value={withdrawNetwork}
-                      onChange={(e) => setWithdrawNetwork(e.target.value as "MTN" | "AIRTEL")}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"
-                    >
-                      <option value="MTN">MTN Mobile Money (Uganda)</option>
-                      <option value="AIRTEL">Airtel Money (Uganda)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-slate-700 mb-1.5">
-                      Phone Number *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. 0772 123 456"
-                      value={withdrawPhone}
-                      onChange={(e) => setWithdrawPhone(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"
-                    />
-                  </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">
-                    Wallet Security PIN (Default: 1234)
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Network
+                  </label>
+                  <select
+                    value={withdrawNetwork}
+                    onChange={(e) => setWithdrawNetwork(e.target.value as "MTN" | "AIRTEL")}
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 font-bold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                  >
+                    <option value="MTN">MTN Mobile Money</option>
+                    <option value="AIRTEL">Airtel Money</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="0772 123 456"
+                    value={withdrawPhone}
+                    onChange={(e) => setWithdrawPhone(e.target.value)}
+                    className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 font-mono font-bold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Wallet PIN (Default: 1234)
                   </label>
                   <input
                     type="password"
@@ -1645,58 +1686,32 @@ function LecturerDashboardContent() {
                     placeholder="••••"
                     value={withdrawPin}
                     onChange={(e) => setWithdrawPin(e.target.value)}
-                    className="w-32 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-center font-mono font-bold text-sm text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"
+                    className="w-32 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-center font-mono font-bold text-sm text-slate-900 dark:text-white focus:border-sky-500 outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={withdrawing || walletBalance < 5000}
-                  className="w-full rounded-xl bg-[#153F35] hover:bg-[#183D32] disabled:opacity-50 text-white py-3 font-bold transition shadow-xs"
+                  className="flex-1 sm:max-w-xs h-10 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white px-6 font-bold transition shadow-xs"
                 >
-                  {withdrawing ? "Processing Mobile Money Settlement..." : `Confirm & Withdraw ${formatUGX(withdrawAmount)}`}
+                  {withdrawing ? "Processing..." : `Withdraw ${formatUGX(withdrawAmount)}`}
                 </button>
-              </form>
-            </div>
-
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-[#FAF8F5] p-5 space-y-3.5 text-xs text-slate-700 shadow-xs">
-              <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2.5">
-                <ShieldCheck className="h-4 w-4 text-[#23836B]" />
-                <h4 className="font-black uppercase tracking-wider text-slate-900">
-                  Royalty Settlement Policy
-                </h4>
               </div>
-              <p className="leading-relaxed font-medium">
-                SomaUG Academic automatically credits 90% of publication sales directly to the author&apos;s wallet upon student purchase.
-              </p>
-              <div className="rounded-xl bg-white border border-slate-200 p-3 space-y-2">
-                <div className="flex justify-between font-bold">
-                  <span>Author Share:</span>
-                  <span className="text-emerald-700">90%</span>
-                </div>
-                <div className="flex justify-between font-bold">
-                  <span>Platform Commission:</span>
-                  <span className="text-slate-600">10%</span>
-                </div>
-                <div className="flex justify-between font-bold pt-1 border-t border-slate-100">
-                  <span>Settlement SLA:</span>
-                  <span className="text-slate-900">Instant to 24 Hours</span>
-                </div>
-              </div>
-            </div>
+            </form>
           </div>
         </div>
       )}
 
       {/* 8. TAB: TRANSACTIONS */}
       {activeTab === "transactions" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-extrabold text-[#142B45]">
+        <div className="rounded-3xl glass-card p-6 space-y-6">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Transaction History
             </h2>
-            <p className="text-xs text-slate-500">
-              Complete chronological audit trail of all student purchases, net earnings, and mobile money withdrawals.
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Student purchases, net earnings, and mobile money withdrawals.
             </p>
           </div>
 

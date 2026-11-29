@@ -85,34 +85,38 @@ export default function TermsPage() {
             </p>
           </section>
 
-          {/* Section 3 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">3</span>
-              <h2>Pricing, Platform Fees &amp; Revenue Split</h2>
+          {/* Section 3: Royalty Settlement Policy */}
+          <section id="royalty-policy" className="rounded-2xl glass-card p-6 md:p-8 space-y-3">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-100 dark:bg-sky-900 text-sky-700 dark:text-sky-300 text-xs font-extrabold">3</span>
+              <h2>Royalty Settlement Policy &amp; Revenue Split</h2>
             </div>
             <p>
-              SomaUG operates an open, transparent revenue split for all published materials:
+              SomaUG Academic automatically credits 90% of publication sales directly to the author&apos;s wallet upon student purchase.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <div className="rounded-xl bg-teal-50 border border-teal-200 p-4">
-                <span className="block text-2xl font-black text-teal-800">85%</span>
-                <span className="text-xs font-bold text-teal-900 block mt-1">To the Author / Lecturer</span>
-                <span className="text-[11px] text-teal-700 block mt-0.5">
-                  Direct earnings from each document purchased by students.
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div className="rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 p-4">
+                <span className="block text-2xl font-black text-sky-700 dark:text-sky-300">90%</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white block mt-1">Author Share</span>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-0.5">
+                  Credited directly to the author&apos;s wallet per sale.
                 </span>
               </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4">
-                <span className="block text-2xl font-black text-slate-800">15%</span>
-                <span className="text-xs font-bold text-slate-900 block mt-1">SomaUG Platform Fee</span>
-                <span className="text-[11px] text-slate-600 block mt-0.5">
-                  Covers licensed mobile money gateway fees, web hosting, and maintenance.
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4">
+                <span className="block text-2xl font-black text-slate-900 dark:text-white">10%</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white block mt-1">Platform Commission</span>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-0.5">
+                  Covers gateway processing, hosting, and document security.
+                </span>
+              </div>
+              <div className="rounded-xl bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800 p-4">
+                <span className="block text-lg font-black text-orange-600 dark:text-orange-400">Instant to 24h</span>
+                <span className="text-xs font-bold text-slate-900 dark:text-white block mt-1">Settlement SLA</span>
+                <span className="text-[11px] text-slate-600 dark:text-slate-400 block mt-0.5">
+                  Direct payout to registered MTN or Airtel Mobile Money.
                 </span>
               </div>
             </div>
-            <p className="text-xs text-slate-500 pt-1">
-              Lecturers can request mobile money payouts directly to their registered MTN or Airtel phone number once their available balance reaches the minimum threshold.
-            </p>
           </section>
 
           {/* Section 4 */}

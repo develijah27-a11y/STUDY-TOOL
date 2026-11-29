@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
-import { formatUGX, formatDate } from "@/lib/utils";
+import { formatUGX, formatDate, formatWalletAccountNumber } from "@/lib/utils";
 import {
   Wallet,
   ArrowDownLeft,
@@ -310,12 +310,11 @@ export default function StudentWalletPage() {
     });
   }, [unifiedTransactions, historyFilter]);
 
-  // Student card digits formatted like reference
-  const cardDigits = useMemo(() => {
-    const cleaned = selectedStudentId.replace(/\D/g, "");
-    const lastFour = cleaned.slice(-4) || "8019";
-    return `XXXX - ${lastFour}`;
-  }, [selectedStudentId]);
+  // Wallet account number formatted cleanly
+  const walletAccountNumber = useMemo(
+    () => formatWalletAccountNumber(selectedStudentId),
+    [selectedStudentId]
+  );
 
   return (
     <div className="container mx-auto px-4 py-6 max-w-4xl space-y-6">
@@ -367,25 +366,28 @@ export default function StudentWalletPage() {
             </div>
           </div>
 
-          {/* Middle Row: Card Identifier */}
+          {/* Middle Row: Wallet Account Number */}
           <div>
-            <span className="text-sm sm:text-base font-mono tracking-widest text-sky-100 font-semibold">
-              {cardDigits}
+            <span className="block text-[10px] font-medium text-sky-200 uppercase tracking-wider">
+              Wallet Account Number
+            </span>
+            <span className="text-sm sm:text-base font-mono tracking-widest text-white font-bold">
+              {walletAccountNumber}
             </span>
           </div>
 
-          {/* Bottom Row: Expiration Date & Active Status Badge */}
+          {/* Bottom Row: Account Holder & Active Status */}
           <div className="flex items-end justify-between">
             <div>
               <span className="block text-[10px] sm:text-[11px] font-medium text-sky-200 uppercase tracking-wider">
-                Expiration Date
+                Account Holder
               </span>
-              <span className="block text-xs sm:text-sm font-bold text-white mt-0.5 font-mono">
-                10/26
+              <span className="block text-xs sm:text-sm font-bold text-white mt-0.5 truncate max-w-[180px]">
+                {studentName}
               </span>
             </div>
 
-            {/* Active Status Badge matching reference image */}
+            {/* Active Status Badge */}
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="text-sm font-bold text-white tracking-wide">Active</span>
