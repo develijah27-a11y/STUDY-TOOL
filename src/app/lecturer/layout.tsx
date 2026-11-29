@@ -182,8 +182,8 @@ function LecturerLayoutContent({
 
   return (
     <div className="h-[100dvh] max-h-[100dvh] bg-slate-50 dark:bg-slate-950 flex flex-col md:flex-row overflow-hidden">
-      {/* Desktop Sidebar (Matches App Sky Blue & Radiant Orange Palette) */}
-      <aside className="hidden md:flex flex-col w-64 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-r border-slate-200 dark:border-slate-800 shrink-0 h-full max-h-full overflow-hidden">
+      {/* Desktop Sidebar (Matches App Sky Blue & Radiant Orange Palette with iOS Glassmorphism) */}
+      <aside className="hidden md:flex flex-col w-64 glass-nav text-slate-900 dark:text-slate-100 border-r border-slate-200/70 dark:border-white/10 shrink-0 h-full max-h-full overflow-hidden">
         {/* Brand Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center justify-between gap-2">
           <Link href="/lecturer/dashboard" className="flex items-center gap-3 min-w-0">
@@ -276,7 +276,7 @@ function LecturerLayoutContent({
       </aside>
 
       {/* Mobile Top Header */}
-      <div className="md:hidden sticky top-0 z-40 bg-white dark:bg-slate-950 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between shrink-0">
+      <div className="md:hidden sticky top-0 z-40 glass-nav text-slate-900 dark:text-white border-b border-slate-200/70 dark:border-white/10 px-4 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
           <button
             type="button"

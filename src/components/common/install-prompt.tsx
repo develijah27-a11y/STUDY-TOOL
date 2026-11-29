@@ -115,7 +115,7 @@ export default function InstallPrompt() {
       aria-label="Install SomaUG Academic Application"
       className="fixed bottom-4 sm:bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-5 duration-300"
     >
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border-2 border-sky-400/80 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-2xl dark:shadow-sky-950/50 backdrop-blur-xl ring-4 ring-sky-500/10 dark:ring-sky-400/20">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl glass-card border-2 border-sky-400/50 dark:border-sky-400/30 p-4 sm:p-5 shadow-2xl ring-4 ring-sky-500/10 dark:ring-sky-400/15">
         {/* Sky Blue & Orange Ambient Highlights */}
         <div className="absolute top-0 right-0 w-36 h-36 bg-orange-500/10 blur-2xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-32 h-32 bg-sky-500/10 blur-xl pointer-events-none" />

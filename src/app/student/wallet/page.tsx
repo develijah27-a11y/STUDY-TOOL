@@ -423,8 +423,8 @@ export default function StudentWalletPage() {
         </button>
       </div>
 
-      {/* 4. Concise Operation Form (Limited Words) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-xs">
+      {/* 4. Concise Operation Form (Limited Words, iPhone Glassmorphism) */}
+      <div className="rounded-2xl glass-card p-5 space-y-4">
         {activeAction === "deposit" ? (
           <form onSubmit={handleInitiateDeposit} className="space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
@@ -593,7 +593,7 @@ export default function StudentWalletPage() {
       </div>
 
       {/* 5. Concise Transaction History */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-xs">
+      <div className="rounded-2xl glass-card p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <h3 className="text-sm font-black text-slate-900 dark:text-white">
             Recent Transactions

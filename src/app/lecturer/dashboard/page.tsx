@@ -557,10 +557,6 @@ function LecturerDashboardContent() {
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
             {currentUser.fullName}
           </h1>
-
-          <p className="text-xs text-slate-300 max-w-xl">
-            Manage your academic publications, track verified student readers, and withdraw earned balances directly to Mobile Money.
-          </p>
         </div>
 
         {/* Action Button: Quick Publish */}
@@ -568,9 +564,9 @@ function LecturerDashboardContent() {
           <button
             type="button"
             onClick={() => setActiveTab("publish")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#147D78] hover:bg-[#116965] px-5 py-2.5 text-xs font-bold text-white shadow-md transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition"
           >
-            <PlusCircle className="h-4 w-4 text-[#E9B949]" />
+            <PlusCircle className="h-4 w-4 text-white" />
             <span>Publish Material</span>
           </button>
         </div>
@@ -578,11 +574,11 @@ function LecturerDashboardContent() {
 
       {/* Verification Status Alert Banner */}
       {currentUser.verificationStatus === "pending_verification" && (
-        <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3 text-amber-950 text-xs">
-          <Clock className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-4 flex items-start gap-3 text-amber-950 dark:text-amber-200 text-xs">
+          <Clock className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <strong className="block font-bold">Profile Under Review:</strong>
-            <p className="text-amber-900 text-xs">
+            <p className="text-amber-900 dark:text-amber-300 text-xs">
               Your account is pending admin verification. You may create drafts in the meantime.
             </p>
           </div>
@@ -592,28 +588,28 @@ function LecturerDashboardContent() {
       {/* 2. TAB: OVERVIEW */}
       {activeTab === "overview" && (
         <div className="space-y-6">
-          {/* Key Metrics Grid */}
+          {/* Key Metrics Grid (iPhone Glassmorphism) */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl glass-card p-5 space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Available Earnings
               </span>
-              <div className="text-2xl font-black text-[#142B45]">
+              <div className="text-2xl font-black text-slate-900 dark:text-white">
                 {formatUGX(walletBalance)}
               </div>
-              <span className="text-xs text-teal-700 font-medium block">
+              <span className="text-xs text-sky-600 dark:text-sky-400 font-medium block">
                 Ready to withdraw to MoMo
               </span>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div className="rounded-2xl glass-card p-5 space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Published Materials
               </span>
-              <div className="text-2xl font-black text-[#142B45]">
+              <div className="text-2xl font-black text-slate-900 dark:text-white">
                 {publishedCount}
               </div>
-              <span className="text-xs text-slate-500 font-medium block">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                 {draftCount} in drafts
               </span>
             </div>
@@ -782,22 +778,22 @@ function LecturerDashboardContent() {
 
       {/* 3. TAB: MY PUBLICATIONS */}
       {activeTab === "publications" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="rounded-3xl glass-card p-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <h2 className="text-lg font-extrabold text-[#142B45]">
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
                 Publication Management
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Manage, edit, and share your publications.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActiveTab("publish")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#147D78] hover:bg-[#116965] text-white px-4 py-2.5 text-xs font-bold transition shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white px-4 py-2.5 text-xs font-bold transition shadow-xs shrink-0"
             >
-              <PlusCircle className="h-4 w-4 text-[#E9B949]" />
+              <PlusCircle className="h-4 w-4 text-white" />
               <span>Publish New Material</span>
             </button>
           </div>
@@ -814,24 +810,24 @@ function LecturerDashboardContent() {
               {myDocuments.map((doc) => (
                 <div
                   key={doc.id}
-                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 flex flex-col justify-between space-y-4 hover:border-slate-300 transition"
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-800/60 backdrop-blur-md p-5 flex flex-col justify-between space-y-4 hover:border-sky-300 dark:hover:border-sky-700 transition"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-black bg-slate-200 text-slate-800 px-2 py-0.5 rounded">
-                        {doc.courseCode}
+                      <span className="text-xs font-bold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 px-2.5 py-0.5 rounded-md border border-sky-200 dark:border-sky-800">
+                        {doc.courseName || "Course Material"}
                       </span>
-                      <span className="text-xs font-black text-[#147D78]">
+                      <span className="text-xs font-black text-orange-600 dark:text-orange-400">
                         {formatUGX(doc.priceUGX)}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-extrabold text-[#142B45] line-clamp-2">
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white line-clamp-2">
                       {doc.title}
                     </h3>
 
                     {doc.description && (
-                      <p className="text-xs text-slate-600 line-clamp-2">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2">
                         {doc.description}
                       </p>
                     )}
