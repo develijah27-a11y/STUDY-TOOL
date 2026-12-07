@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatUGX } from "@/lib/utils";
+import { DocumentReviews } from "@/components/reviews/DocumentReviews";
 import {
   CheckCircle2,
   Building2,
@@ -72,7 +73,7 @@ export default function DocumentDetailPage() {
   const [selectedStudentId, setSelectedStudentId] = useState("user-student-1");
   const [walletBalance, setWalletBalance] = useState<number>(25000);
   const [isEntitled, setIsEntitled] = useState(false);
-  const [walletPin, setWalletPin] = useState("1234");
+  const [walletPin, setWalletPin] = useState("");
   const [purchasing, setPurchasing] = useState(false);
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
@@ -955,7 +956,7 @@ export default function DocumentDetailPage() {
                   <form onSubmit={handleAtomicPurchase} className="space-y-4">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Enter 4-Digit Wallet Security PIN (Default: 1234):
+                        Enter your 4-Digit Wallet Security PIN:
                       </label>
                       <input
                         type="password"
@@ -1188,6 +1189,14 @@ export default function DocumentDetailPage() {
             </div>
           </div>
         </div>
+      )}
+      {/* Verified Buyer Reviews */}
+      {doc && (
+        <DocumentReviews
+          documentId={doc.id}
+          studentId={selectedStudentId}
+          isEntitled={isEntitled}
+        />
       )}
     </div>
   );

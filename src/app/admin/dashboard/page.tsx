@@ -625,6 +625,12 @@ export default function AdminDashboardPage() {
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
                 <div>
+                  <span className="text-xs font-bold text-sky-400 block mb-0.5">
+                    {(() => {
+                      const h = new Date().getHours();
+                      return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+                    })()}, Administrator
+                  </span>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Platform Overview</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Real-time operational summary, financial performance, and academic verification status.

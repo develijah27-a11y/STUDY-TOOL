@@ -74,31 +74,65 @@ export default function PublicCollectionPage() {
 
   const includedDocs = docs.filter((d) => collection.documentIds.includes(d.id));
   const totalPackValueUGX = includedDocs.reduce((sum, d) => sum + d.priceUGX, 0);
+  const bundleDiscountPercent = includedDocs.length >= 2 ? 20 : 15;
+  const bundlePriceUGX = Math.max(
+    500,
+    Math.round(totalPackValueUGX * (1 - bundleDiscountPercent / 100))
+  );
+  const bundleSavingsUGX = Math.max(0, totalPackValueUGX - bundlePriceUGX);
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-8">
       {/* Collection Banner & QR Code Card */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0f2027] to-[#2c5364] text-white p-6 md:p-8 shadow-lg">
+      <div className="rounded-2xl bg-gradient-to-br from-sky-700 to-sky-900 text-white p-6 md:p-8 shadow-lg">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 items-center">
           <div className="lg:col-span-2 space-y-4">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-300">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 border border-orange-400/40 px-3 py-1 text-xs font-bold text-orange-200">
               <Share2 className="h-3.5 w-3.5" />
-              <span>Lecturer-Verified WhatsApp Course Resource Pack • {collection.shareCode}</span>
+              <span>Lecturer-Verified Semester Resource Pack • {collection.shareCode}</span>
             </div>
 
             <h1 className="text-2xl md:text-3xl font-extrabold leading-tight">
               {collection.title}
             </h1>
 
-            <p className="text-xs md:text-sm text-slate-200 leading-relaxed max-w-2xl">
+            <p className="text-xs md:text-sm text-sky-100 leading-relaxed max-w-2xl">
               {collection.description}
             </p>
+
+            {/* Semester Bundle Pricing Strip */}
+            {includedDocs.length > 0 && (
+              <div className="rounded-xl bg-white/10 border border-white/20 p-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-orange-300 block">
+                    Semester Pack ({bundleDiscountPercent}% Bundle Discount)
+                  </span>
+                  <div className="flex items-baseline gap-2.5 mt-0.5">
+                    <span className="text-2xl font-black text-white">
+                      {formatUGX(bundlePriceUGX)}
+                    </span>
+                    <span className="text-xs line-through text-sky-200">
+                      {formatUGX(totalPackValueUGX)}
+                    </span>
+                    <span className="rounded-full bg-orange-500 px-2.5 py-0.5 text-[10px] font-extrabold text-white">
+                      Save {formatUGX(bundleSavingsUGX)}
+                    </span>
+                  </div>
+                </div>
+                <Link
+                  href="/student/wallet"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-xs font-bold text-white transition shadow-sm"
+                >
+                  <span>Top Up &amp; Unlock Pack</span>
+                </Link>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={handleCopyWhatsApp}
-                className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+                className="inline-flex items-center gap-2 rounded-lg bg-white text-sky-800 px-4 py-2.5 text-xs font-bold hover:bg-sky-50 transition"
               >
                 <Copy className="h-4 w-4" />
                 <span>
@@ -108,9 +142,8 @@ export default function PublicCollectionPage() {
                 </span>
               </button>
 
-              <span className="text-xs text-slate-300 font-medium">
-                {includedDocs.length} Publications • Combined Pack Value:{" "}
-                <strong className="text-amber-300">{formatUGX(totalPackValueUGX)}</strong>
+              <span className="text-xs text-sky-100 font-medium">
+                {includedDocs.length} Publications Included
               </span>
             </div>
           </div>

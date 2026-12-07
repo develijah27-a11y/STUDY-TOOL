@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { formatUGX, formatDate, compressProfileImage, formatWalletAccountNumber } from "@/lib/utils";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import {
   LayoutDashboard,
   UploadCloud,
@@ -79,6 +80,13 @@ type LecturerTab =
   | "profile"
   | "settings";
 
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 function LecturerDashboardContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -102,6 +110,64 @@ function LecturerDashboardContent() {
     teachingRole: "Lecturer",
     verificationStatus: "pending_verification",
   });
+
+  // Editable Profile State
+  const [editFullName, setEditFullName] = useState("");
+  const [editInstitutionName, setEditInstitutionName] = useState("");
+  const [editDepartment, setEditDepartment] = useState("");
+  const [editTeachingRole, setEditTeachingRole] = useState("");
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMsg, setProfileMsg] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setEditFullName(currentUser.fullName || "");
+    setEditInstitutionName(currentUser.institutionName || "");
+    setEditDepartment(currentUser.department || "");
+    setEditTeachingRole(currentUser.teachingRole || "Lecturer");
+  }, [currentUser]);
+
+  const handleSaveLecturerProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileSaving(true);
+    setProfileMsg(null);
+    setProfileError(null);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: editFullName.trim(),
+          institutionName: editInstitutionName.trim(),
+          department: editDepartment.trim(),
+          teachingRole: editTeachingRole.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setProfileError(data.error || "Failed to update profile.");
+        return;
+      }
+      const updated = {
+        ...currentUser,
+        fullName: editFullName.trim() || currentUser.fullName,
+        institutionName: editInstitutionName.trim() || currentUser.institutionName,
+        department: editDepartment.trim(),
+        teachingRole: editTeachingRole.trim() || currentUser.teachingRole,
+      };
+      setCurrentUser(updated);
+      try {
+        const cached = localStorage.getItem("somaug_user_session");
+        const parsed = cached ? JSON.parse(cached) : {};
+        localStorage.setItem("somaug_user_session", JSON.stringify({ ...parsed, ...updated }));
+      } catch { }
+      setProfileMsg("Academic profile saved successfully.");
+    } catch {
+      setProfileError("Network error while saving profile.");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
   const [avatarSaving, setAvatarSaving] = useState(false);
 
   const handleLecturerAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -626,18 +692,19 @@ function LecturerDashboardContent() {
                     : "Verification In Review"}
               </span>
             </span>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-white/95 font-semibold">
               {currentUser.department || currentUser.institutionName}
             </span>
           </div>
 
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
-            {currentUser.fullName}
+            {getGreeting()}, {currentUser.fullName}
           </h1>
         </div>
 
-        {/* Action Button: Quick Publish */}
+        {/* Action Button: Quick Publish & Notifications */}
         <div className="flex items-center gap-3">
+          <NotificationBell userId={currentUser.id} />
           <button
             type="button"
             onClick={() => setActiveTab("publish")}
@@ -1906,9 +1973,18 @@ function LecturerDashboardContent() {
 
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
                 <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    Wallet PIN (Default: 1234)
-                  </label>
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <label className="block font-bold text-slate-700 dark:text-slate-300">
+                      Wallet PIN
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("settings")}
+                      className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline"
+                    >
+                      Set / Change PIN →
+                    </button>
+                  </div>
                   <input
                     type="password"
                     inputMode="numeric"
@@ -2034,32 +2110,77 @@ function LecturerDashboardContent() {
             </div>
           </div>
 
-          <div className="space-y-4 text-xs">
-            <div className="p-4 rounded-2xl bg-[#F8FAFC] border border-slate-200 space-y-3">
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500">Full Legal Name:</span>
-                <span className="font-bold text-slate-900">{currentUser.fullName}</span>
+          <form onSubmit={handleSaveLecturerProfile} className="space-y-4 text-xs">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
+              {profileMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-bold">
+                  {profileMsg}
+                </div>
+              )}
+              {profileError && (
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-bold">
+                  {profileError}
+                </div>
+              )}
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Full Legal Name
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editFullName}
+                  onChange={(e) => setEditFullName(e.target.value)}
+                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                />
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500">Institution:</span>
-                <span className="font-bold text-slate-900">{currentUser.institutionName}</span>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Institution
+                </label>
+                <input
+                  type="text"
+                  value={editInstitutionName}
+                  onChange={(e) => setEditInstitutionName(e.target.value)}
+                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                />
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500">Faculty / Department:</span>
-                <span className="font-bold text-slate-900">
-                  {currentUser.department || "Not specified during registration"}
-                </span>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Faculty / Department
+                </label>
+                <input
+                  type="text"
+                  value={editDepartment}
+                  onChange={(e) => setEditDepartment(e.target.value)}
+                  placeholder="e.g. Department of Software Engineering"
+                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                />
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500">Academic Title:</span>
-                <span className="font-bold text-slate-900">{currentUser.teachingRole}</span>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                  Academic Title / Role
+                </label>
+                <input
+                  type="text"
+                  value={editTeachingRole}
+                  onChange={(e) => setEditTeachingRole(e.target.value)}
+                  placeholder="e.g. Senior Lecturer"
+                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                />
               </div>
-              <div className="flex justify-between border-b border-slate-200 pb-2">
-                <span className="text-slate-500">Email Address:</span>
-                <span className="font-mono font-bold text-slate-900">{currentUser.email}</span>
+
+              <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-3">
+                <span className="text-slate-500 dark:text-slate-400">Email Address:</span>
+                <span className="font-mono font-bold text-slate-900 dark:text-white">{currentUser.email}</span>
               </div>
-              <div className="flex justify-between items-center pt-1">
-                <span className="text-slate-500">Publisher Status:</span>
+
+              <div className="flex justify-between items-center">
+                <span className="text-slate-500 dark:text-slate-400">Publisher Status:</span>
                 <span
                   className={`font-bold px-2.5 py-0.5 rounded-full text-xs ${currentUser.verificationStatus === "verified"
                     ? "bg-emerald-100 text-emerald-800"
@@ -2071,8 +2192,16 @@ function LecturerDashboardContent() {
                     : "Pending Admin Verification"}
                 </span>
               </div>
+
+              <button
+                type="submit"
+                disabled={profileSaving}
+                className="w-full sm:w-auto rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-6 py-2.5 text-xs font-bold text-white transition shadow-xs"
+              >
+                {profileSaving ? "Saving Changes..." : "Save Profile Information"}
+              </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
 

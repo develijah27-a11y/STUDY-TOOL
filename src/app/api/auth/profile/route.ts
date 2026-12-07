@@ -109,8 +109,10 @@ export async function PATCH(req: NextRequest) {
     const {
       fullName,
       institutionId,
+      institutionName,
       faculty,
       department,
+      teachingRole,
       programmeId,
       academicYear,
       semester,
@@ -128,8 +130,10 @@ export async function PATCH(req: NextRequest) {
     const updatedUser = updateUserProfile(userId, {
       fullName: fullName !== undefined ? String(fullName) : undefined,
       institutionId: institutionId !== undefined ? String(institutionId) : undefined,
+      institutionName: institutionName !== undefined ? String(institutionName) : undefined,
       faculty: faculty !== undefined ? String(faculty) : undefined,
       department: department !== undefined ? String(department) : undefined,
+      teachingRole: teachingRole !== undefined ? String(teachingRole) : undefined,
       programmeId: programmeId !== undefined ? String(programmeId) : undefined,
       academicYear: academicYear !== undefined ? Number(academicYear) : undefined,
       semester: semester !== undefined ? Number(semester) : undefined,
@@ -171,6 +175,7 @@ export async function PATCH(req: NextRequest) {
             activeCourseUnits: updatedUser.activeCourseUnits,
             faculty: updatedUser.faculty,
             department: updatedUser.department,
+            teachingRole: updatedUser.teachingRole,
           },
         });
       }

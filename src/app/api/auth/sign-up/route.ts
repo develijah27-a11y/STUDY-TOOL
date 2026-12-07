@@ -150,7 +150,7 @@ export async function POST(req: NextRequest) {
       ledgerAccountId: role === "lecturer" ? "acc-2020-lecturer-payables" : "acc-2010-student-wallets",
       spendableBalanceUGX: 0,
       reservedBalanceUGX: 0,
-      pinHash: "pin_hashed_1234",
+      pinHash: undefined,
       pinAttempts: 0,
       isLocked: false,
       createdAt: now,

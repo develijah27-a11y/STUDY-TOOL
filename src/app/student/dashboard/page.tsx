@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatUGX } from "@/lib/utils";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import {
   BookOpen,
   Search,
@@ -62,6 +63,7 @@ function getSubjectNameInWords(codeOrTitle: string, titleFallback?: string): str
 
 export default function StudentDashboardPage() {
   const router = useRouter();
+  const [studentUserId, setStudentUserId] = useState("user-student-1");
   const [studentName, setStudentName] = useState("Student");
   const [institution, setInstitution] = useState("");
   const [programme, setProgramme] = useState("");
@@ -164,6 +166,8 @@ export default function StudentDashboardPage() {
           }
         } catch { }
 
+        setStudentUserId(currentId);
+
         const [walletRes, catRes] = await Promise.all([
           fetch(
             `/api/wallet?userId=${currentId}&targetUserId=${currentId}&walletType=student`
@@ -228,34 +232,37 @@ export default function StudentDashboardPage() {
     <div className="container mx-auto px-4 py-6 space-y-6 max-w-6xl">
       {/* 1. Welcoming Header */}
       <div className="rounded-2xl bg-sky-600 dark:bg-sky-950 text-white p-5 sm:p-6 shadow-sm border border-sky-500/30">
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight">
-            {greeting}, {firstName}
-          </h1>
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight">
+              {greeting}, {firstName}
+            </h1>
 
-          <p className="text-xs sm:text-sm text-sky-100 font-medium">
-            {programme && <span className="font-bold text-white">{programme}</span>}
-            {programme && institution && <span> • </span>}
-            {institution && <span>{institution}</span>}
-            {(programme || institution) && <span> • </span>}
-            <span className="text-orange-300 dark:text-orange-400 font-bold">
-              Year {academicYear}, Semester {semester === 1 ? "I" : "II"}
-            </span>
-          </p>
+            <p className="text-xs sm:text-sm text-sky-100 font-medium">
+              {programme && <span className="font-bold text-white">{programme}</span>}
+              {programme && institution && <span> • </span>}
+              {institution && <span>{institution}</span>}
+              {(programme || institution) && <span> • </span>}
+              <span className="text-orange-300 dark:text-orange-400 font-bold">
+                Year {academicYear}, Semester {semester === 1 ? "I" : "II"}
+              </span>
+            </p>
 
-          {activeCourseUnits.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-2">
-              <span className="text-[11px] font-semibold text-sky-200">Enrolled Units:</span>
-              {activeCourseUnits.map((unit, idx) => (
-                <span
-                  key={idx}
-                  className="rounded-md bg-white/15 backdrop-blur-xs px-2 py-0.5 text-[11px] font-bold text-white border border-white/20"
-                >
-                  {unit}
-                </span>
-              ))}
-            </div>
-          )}
+            {activeCourseUnits.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-2">
+                <span className="text-[11px] font-semibold text-sky-200">Enrolled Units:</span>
+                {activeCourseUnits.map((unit, idx) => (
+                  <span
+                    key={idx}
+                    className="rounded-md bg-white/15 backdrop-blur-xs px-2 py-0.5 text-[11px] font-bold text-white border border-white/20"
+                  >
+                    {unit}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <NotificationBell userId={studentUserId} />
         </div>
       </div>
 

@@ -726,7 +726,7 @@ export default function StudentWalletPage() {
 
             <div className="space-y-2">
               <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                Enter Mobile Money PIN (Default: 1234):
+                Enter Mobile Money PIN:
               </label>
               <input
                 type="password"

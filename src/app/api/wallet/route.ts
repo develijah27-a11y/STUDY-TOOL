@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
       ledgerAccountId: walletType === "lecturer" ? "acc-2020-lecturer-payables" : "acc-2010-student-wallets",
       spendableBalanceUGX: 0,
       reservedBalanceUGX: 0,
-      pinHash: hashPin("1234"),
+      pinHash: undefined,
       pinAttempts: 0,
       isLocked: false,
       createdAt: new Date().toISOString(),

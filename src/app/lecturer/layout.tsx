@@ -202,22 +202,6 @@ function LecturerLayoutContent({
           <ThemeToggle className="h-8 w-8 shrink-0" />
         </div>
 
-        {/* Quick Earnings Balance Card */}
-        <div className="px-3.5 py-2.5 mx-3 my-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-800/60 space-y-1 shrink-0">
-          <span className="text-[10px] uppercase font-bold text-sky-800 dark:text-sky-300 tracking-wider block">
-            Available Earnings
-          </span>
-          <div className="text-lg font-black text-orange-600 dark:text-orange-400 font-mono">
-            {formatUGX(earningsBalance)}
-          </div>
-          <Link
-            href="/lecturer/dashboard?tab=earnings"
-            className="block text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 font-bold"
-          >
-            Withdraw to MoMo →
-          </Link>
-        </div>
-
         {/* Navigation Items (Independent Scrolling) */}
         <nav className="flex-1 min-h-0 px-3 py-1 space-y-1 dashboard-sidebar-scroll overscroll-contain">
           {navItems.map((item) => {
