@@ -12,6 +12,7 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
+    dbStore.loadCustomDocuments();
     const documentId = params.id;
     const body = await req.json();
     const { studentId, deviceInstallationId } = body;

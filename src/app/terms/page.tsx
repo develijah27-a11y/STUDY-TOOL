@@ -56,7 +56,7 @@ export default function TermsPage() {
         <div className="space-y-6 text-sm leading-relaxed text-slate-700">
           {/* Section 1 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">1</span>
               <h2>About the Platform</h2>
             </div>
@@ -67,7 +67,7 @@ export default function TermsPage() {
 
           {/* Section 2 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">2</span>
               <h2>Lecturer Publishing &amp; Author Ownership</h2>
             </div>
@@ -121,7 +121,7 @@ export default function TermsPage() {
 
           {/* Section 4 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">4</span>
               <h2>Student Purchases &amp; Permitted Use</h2>
             </div>
@@ -137,7 +137,7 @@ export default function TermsPage() {
 
           {/* Section 5 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">5</span>
               <h2>Refunds &amp; File Integrity</h2>
             </div>
@@ -151,7 +151,7 @@ export default function TermsPage() {
 
           {/* Section 6 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">6</span>
               <h2>Copyright Complaints &amp; Takedown Procedure</h2>
             </div>
@@ -165,7 +165,7 @@ export default function TermsPage() {
 
           {/* Section 7 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">7</span>
               <h2>Limitation of Liability &amp; Disclaimers</h2>
             </div>

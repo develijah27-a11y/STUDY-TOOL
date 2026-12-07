@@ -87,8 +87,8 @@ export default function CopyrightPage() {
 
         {/* Detailed Takedown Process */}
         <div className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-4 mb-8">
-          <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
-            <ShieldAlert className="h-5 w-5 text-amber-600" />
+          <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
+            <ShieldAlert className="h-5 w-5 text-orange-500" />
             <h2>48-Hour Notice and Takedown Procedure</h2>
           </div>
           <p className="text-xs text-slate-600 leading-relaxed">
@@ -112,7 +112,7 @@ export default function CopyrightPage() {
 
         {/* Takedown Submission Form */}
         <div className="rounded-3xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm">
-          <h2 className="text-lg font-bold text-[#142B45] mb-2">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
             Submit a Copyright Takedown Request
           </h2>
           <p className="text-xs text-slate-500 mb-6">
@@ -226,9 +226,9 @@ export default function CopyrightPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#142B45] hover:bg-[#1A3859] text-white px-6 py-3 text-xs font-bold transition shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 text-xs font-bold transition shadow-sm"
               >
-                <Send className="h-4 w-4 text-amber-400" />
+                <Send className="h-4 w-4 text-orange-300" />
                 <span>{submitting ? "Submitting Notice..." : "Submit 48-Hour Takedown Request"}</span>
               </button>
             </form>

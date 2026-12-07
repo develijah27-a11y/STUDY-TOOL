@@ -301,6 +301,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "purchase_document") {
+      dbStore.loadCustomDocuments();
       const res = WalletAndLedgerService.purchaseDocumentWithWallet({
         studentId: body.studentId || "user-student-1",
         documentId: body.documentId,

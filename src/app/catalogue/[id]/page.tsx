@@ -115,7 +115,22 @@ export default function DocumentDetailPage() {
       try {
         const catRes = await fetch("/api/catalogue");
         const catData = await catRes.json();
-        const found = (catData.documents || []).find((d: CatalogueDoc) => d.id === docId);
+        let found = (catData.documents || []).find((d: CatalogueDoc) => d.id === docId);
+
+        if (!found && typeof window !== "undefined") {
+          const savedRaw = localStorage.getItem("somaug_published_docs");
+          if (savedRaw) {
+            try {
+              const savedDocs = JSON.parse(savedRaw);
+              if (Array.isArray(savedDocs)) {
+                found = savedDocs.find((d: CatalogueDoc) => d.id === docId);
+              }
+            } catch {
+              // ignore malformed local cache
+            }
+          }
+        }
+
         if (found) {
           setDoc(found);
           if (found.allowedPreviewPages?.length > 0) {

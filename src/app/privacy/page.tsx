@@ -81,7 +81,7 @@ export default function PrivacyPage() {
         <div className="space-y-6 text-sm leading-relaxed text-slate-700">
           {/* Section 1 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">1</span>
               <h2>Information We Collect</h2>
             </div>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
 
           {/* Section 2 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">2</span>
               <h2>Payment Security &amp; Mobile Money Data</h2>
             </div>
@@ -117,7 +117,7 @@ export default function PrivacyPage() {
 
           {/* Section 3 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">3</span>
               <h2>Cross-Border Data Transfer Disclosure</h2>
             </div>
@@ -132,7 +132,7 @@ export default function PrivacyPage() {
 
           {/* Section 4 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">4</span>
               <h2>Your Rights as a Data Subject</h2>
             </div>
@@ -161,7 +161,7 @@ export default function PrivacyPage() {
 
           {/* Section 5 */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <div className="flex items-center gap-2 text-[#142B45] font-bold text-base">
+            <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">5</span>
               <h2>Data Retention &amp; Inquiries</h2>
             </div>

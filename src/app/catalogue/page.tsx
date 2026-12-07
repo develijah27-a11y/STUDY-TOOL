@@ -274,7 +274,7 @@ export default function CataloguePage() {
             <select
               value={selectedInstitution}
               onChange={(e) => setSelectedInstitution(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#0B192C]"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-sky-600"
             >
               <option value="all">Filter by Institution</option>
               <optgroup label="Universities">
@@ -303,12 +303,12 @@ export default function CataloguePage() {
             <select
               value={selectedCourse}
               onChange={(e) => setSelectedCourse(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#0B192C]"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-sky-600"
             >
               <option value="all">All Course Units</option>
               {(courses || []).map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.code}: {c.name}
+                  {c.name}
                 </option>
               ))}
             </select>
@@ -319,7 +319,7 @@ export default function CataloguePage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:bg-white focus:border-[#0B192C]"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-sky-600"
             >
               <option value="all">All Formats</option>
               <option value="lecture_notes">Lecture Notes</option>
@@ -345,7 +345,7 @@ export default function CataloguePage() {
               step={1000}
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-32 sm:w-44 accent-[#0B192C]"
+              className="w-32 sm:w-44 accent-sky-600"
             />
           </div>
 
@@ -375,14 +375,14 @@ export default function CataloguePage() {
       </div>
 
       {/* View Switcher: Study Materials vs Course Unit Directory */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setViewMode("cards")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${viewMode === "cards"
-                ? "bg-[#142B45] text-white shadow-sm"
-                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                ? "bg-sky-600 text-white shadow-sm"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700"
               }`}
           >
             <BookOpen className="h-4 w-4" />
@@ -392,8 +392,8 @@ export default function CataloguePage() {
             type="button"
             onClick={() => setViewMode("directory")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 ${viewMode === "directory"
-                ? "bg-[#142B45] text-white shadow-sm"
-                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+                ? "bg-sky-600 text-white shadow-sm"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700"
               }`}
           >
             <GraduationCap className="h-4 w-4" />
@@ -401,7 +401,7 @@ export default function CataloguePage() {
           </button>
         </div>
 
-        <span className="text-xs font-semibold text-slate-500">
+        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
           Showing {filteredDocs.length} of {documents.length} publications
         </span>
       </div>
@@ -409,12 +409,12 @@ export default function CataloguePage() {
       {/* Course Unit Directory Mode */}
       {viewMode === "directory" ? (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-base font-extrabold text-[#142B45]">
+          <div className="glass-card rounded-3xl p-6 shadow-sm space-y-4">
+            <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                 Course Unit Directory
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Browse lecture notes and study guides organized by course unit
               </p>
             </div>
@@ -429,27 +429,27 @@ export default function CataloguePage() {
                 return (
                   <div
                     key={course.id}
-                    className="rounded-2xl border border-slate-200 bg-[#F7F8FA] p-5 space-y-3 hover:border-[#147D78] transition shadow-sm flex flex-col justify-between"
+                    className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 p-5 space-y-3 hover:border-sky-500 transition shadow-sm flex flex-col justify-between"
                   >
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-black text-xs px-2.5 py-1 rounded bg-[#142B45] text-white">
-                          {course.code}
+                        <span className="font-bold text-xs px-2.5 py-1 rounded bg-sky-600 text-white truncate max-w-[70%]">
+                          {course.name}
                         </span>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-950/50 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-800">
                           {inst?.shortCode || "UG"}
                         </span>
                       </div>
-                      <h4 className="font-extrabold text-[#142B45] text-sm leading-snug">
+                      <h4 className="font-extrabold text-slate-900 dark:text-white text-sm leading-snug">
                         {course.name}
                       </h4>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {inst?.name || "Institution"}
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between text-xs">
-                      <span className="text-slate-600 font-semibold">
+                    <div className="pt-2 border-t border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs">
+                      <span className="text-slate-600 dark:text-slate-300 font-semibold">
                         {count} {count === 1 ? "publication" : "publications"}
                       </span>
                       <button
@@ -458,7 +458,7 @@ export default function CataloguePage() {
                           setSelectedCourse(course.id);
                           setViewMode("cards");
                         }}
-                        className="font-bold text-[#147D78] hover:underline"
+                        className="font-bold text-sky-600 dark:text-sky-400 hover:underline"
                       >
                         Explore Notes →
                       </button>
@@ -472,34 +472,34 @@ export default function CataloguePage() {
       ) : loading ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white p-6" />
+            <div key={n} className="h-72 animate-pulse rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6" />
           ))}
         </div>
       ) : filteredDocs.length === 0 ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 md:p-12 text-center space-y-4 max-w-xl mx-auto shadow-sm">
-          <div className="h-12 w-12 rounded-2xl bg-teal-50 text-[#147D78] flex items-center justify-center mx-auto">
+        <div className="glass-card rounded-3xl p-8 md:p-12 text-center space-y-4 max-w-xl mx-auto shadow-sm">
+          <div className="h-12 w-12 rounded-2xl bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 flex items-center justify-center mx-auto">
             <BookOpen className="h-6 w-6" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-base font-extrabold text-[#142B45]">
+            <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
               No publications found
             </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              No study notes matched your search criteria. Try clearing filters or search for another course unit code. If your course is not yet listed, you can request it or apply to publish.
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
+              No study notes matched your search criteria. Try clearing filters or search for another course unit or topic. If your course is not yet listed, you can request it or apply to publish.
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/lecturer/apply"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#147D78] hover:bg-[#116965] px-5 py-2.5 text-xs font-bold text-white transition shadow-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 px-5 py-2.5 text-xs font-bold text-white transition shadow-sm"
             >
-              <CheckCircle2 className="h-4 w-4 text-[#E9B949]" />
+              <CheckCircle2 className="h-4 w-4 text-orange-300" />
               <span>Apply to Publish Notes</span>
             </Link>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 hover:bg-slate-50 px-5 py-2.5 text-xs font-bold text-slate-800 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-5 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 transition"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Filters</span>
@@ -519,13 +519,13 @@ export default function CataloguePage() {
             return (
               <div
                 key={doc.id}
-                className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-sm hover:shadow-md transition-all space-y-4 ${isMatch ? "border-[#E9B949] ring-2 ring-[#E9B949]/20" : "border-slate-200"
+                className={`glass-card flex flex-col justify-between rounded-2xl p-5 shadow-sm hover:shadow-md transition-all space-y-4 ${isMatch ? "border-orange-500 ring-2 ring-orange-500/20" : ""
                   }`}
               >
                 <div className="space-y-3">
                   {/* Top Row: Subject Badge & Prominent Price */}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700 border border-sky-200">
+                    <span className="rounded-md bg-sky-50 dark:bg-sky-950/50 px-2.5 py-1 text-xs font-bold text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
                       {(() => {
                         const u = (doc.courseCode || "").toUpperCase();
                         if (u.includes("CSC") || u.includes("COMP")) return "Computer Science";
@@ -535,47 +535,47 @@ export default function CataloguePage() {
                         if (u.includes("ACC") || u.includes("FIN")) return "Accounting & Finance";
                         if (u.includes("LAW") || u.includes("LLB")) return "Law & Legal Studies";
                         if (u.includes("MEC") || u.includes("ENG")) return "Engineering";
-                        return doc.courseCode || doc.title.slice(0, 24);
+                        return doc.title.slice(0, 24);
                       })()}
                     </span>
-                    <span className="text-base font-bold text-orange-600">
+                    <span className="text-base font-bold text-orange-600 dark:text-orange-400">
                       {formatUGX(doc.priceUGX)}
                     </span>
                   </div>
 
                   {isMatch && (
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-0.5 text-xs font-bold text-amber-900">
-                      <Sparkles className="h-3 w-3 text-amber-600" />
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 dark:bg-orange-950/50 border border-orange-200 dark:border-orange-800 px-3 py-0.5 text-xs font-bold text-orange-700 dark:text-orange-300">
+                      <Sparkles className="h-3 w-3 text-orange-500" />
                       Matched to Your Enrolled Course
                     </div>
                   )}
 
                   {/* Title */}
                   <Link href={`/catalogue/${doc.id}`} className="block group">
-                    <h2 className="text-base font-bold text-[#142B45] group-hover:text-[#147D78] transition line-clamp-2 leading-snug">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition line-clamp-2 leading-snug">
                       {doc.title}
                     </h2>
                   </Link>
 
                   {/* Lecturer Name directly under Title */}
-                  <div className="text-xs text-slate-600 font-medium truncate">
+                  <div className="text-xs text-slate-600 dark:text-slate-400 font-medium truncate">
                     By {doc.lecturerName}
                   </div>
 
                   {/* Description snippet */}
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed font-normal">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed font-normal">
                     {doc.description}
                   </p>
 
                   {/* Document Type Badge & Topics */}
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
-                    <span className="rounded-md bg-blue-50 border border-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">
+                    <span className="rounded-md bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 px-2 py-0.5 text-xs font-bold text-sky-700 dark:text-sky-300">
                       {DOCUMENT_TYPE_LABELS[doc.documentType] || doc.documentType}
                     </span>
                     {(doc.topics || []).slice(0, 2).map((t) => (
                       <span
                         key={t}
-                        className="rounded-md bg-slate-50 border border-slate-200 px-2 py-0.5 text-xs text-slate-600 font-normal"
+                        className="rounded-md bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-300 font-normal"
                       >
                         {t}
                       </span>
@@ -583,8 +583,8 @@ export default function CataloguePage() {
                   </div>
 
                   {/* Page Count & Institution */}
-                  <div className="flex items-center gap-2 pt-1 text-xs text-slate-500 font-normal">
-                    <span className="font-semibold text-slate-700">{doc.institutionShortCode}</span>
+                  <div className="flex items-center gap-2 pt-1 text-xs text-slate-500 dark:text-slate-400 font-normal">
+                    <span className="font-semibold text-slate-700 dark:text-slate-200">{doc.institutionShortCode}</span>
                     <span>•</span>
                     <span>{doc.pageCount} pages</span>
                     {Array.isArray(doc.allowedPreviewPages) && doc.allowedPreviewPages.length > 0 && (
@@ -592,7 +592,7 @@ export default function CataloguePage() {
                         <span>•</span>
                         <Link
                           href={`/catalogue/${doc.id}#preview`}
-                          className="font-bold text-[#147D78] hover:underline"
+                          className="font-bold text-sky-600 dark:text-sky-400 hover:underline"
                         >
                           Preview sample
                         </Link>
@@ -602,7 +602,7 @@ export default function CataloguePage() {
                 </div>
 
                 {/* Card Action Row */}
-                <div className="pt-3 border-t border-slate-100">
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
                   <Link
                     href={`/catalogue/${doc.id}`}
                     className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-sky-700 active:scale-[0.99] transition"

@@ -3,6 +3,7 @@ import { dbStore } from "@/lib/db/in-memory-store";
 import { PublishingAndDeliveryService } from "@/lib/documents/publishing-service";
 
 export async function GET(req: NextRequest) {
+  dbStore.loadCustomDocuments();
   const { searchParams } = new URL(req.url);
   const userId = searchParams.get("userId") || undefined;
   const documentId = searchParams.get("documentId") || "";
@@ -46,6 +47,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  dbStore.loadCustomDocuments();
   try {
     const body = await req.json();
     const { action, studentId, documentId } = body;

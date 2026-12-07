@@ -44,7 +44,7 @@ export default function RefundsPage() {
         {/* Eligible Situations */}
         <div className="space-y-6 text-sm leading-relaxed text-slate-700">
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
-            <h2 className="text-base font-bold text-[#142B45]">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Eligible Grounds for a Full Refund (Within 24 Hours)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -76,7 +76,7 @@ export default function RefundsPage() {
 
           {/* Ineligible Situations */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
-            <h2 className="text-base font-bold text-[#142B45]">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Ineligible Circumstances
             </h2>
             <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600">
@@ -88,7 +88,7 @@ export default function RefundsPage() {
 
           {/* How to Claim */}
           <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
-            <h2 className="text-base font-bold text-[#142B45]">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               How to Request a Refund
             </h2>
             <p className="text-xs text-slate-600">
@@ -117,16 +117,16 @@ export default function RefundsPage() {
           </section>
 
           {/* Quick Help Card */}
-          <div className="rounded-2xl bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="rounded-2xl bg-gradient-to-r from-sky-50 to-orange-50 dark:from-sky-950/60 dark:to-orange-950/40 border border-sky-200 dark:border-sky-800 p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-bold text-teal-950">Need Help with a Purchase?</h3>
-              <p className="text-xs text-teal-800 mt-0.5">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Need Help with a Purchase?</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                 Our support team is available Monday through Saturday to review transaction issues.
               </p>
             </div>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#147D78] hover:bg-[#116965] text-white px-5 py-2.5 text-xs font-bold transition shadow-sm shrink-0"
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 text-xs font-bold transition shadow-sm shrink-0"
             >
               <MessageCircle className="h-4 w-4" />
               <span>Contact Support</span>

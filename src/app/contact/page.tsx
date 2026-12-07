@@ -113,7 +113,7 @@ export default function ContactPage() {
 
         {/* Message Form */}
         <div className="rounded-3xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm">
-          <h2 className="text-lg font-bold text-[#142B45] mb-2">
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
             Send Us a Message
           </h2>
           <p className="text-xs text-slate-500 mb-6">
@@ -202,9 +202,9 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#142B45] hover:bg-[#1A3859] text-white px-6 py-3 text-xs font-bold transition shadow-sm"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-6 py-3 text-xs font-bold transition shadow-sm"
               >
-                <Send className="h-4 w-4 text-amber-400" />
+                <Send className="h-4 w-4 text-orange-300" />
                 <span>{submitting ? "Sending..." : "Send Support Message"}</span>
               </button>
             </form>
