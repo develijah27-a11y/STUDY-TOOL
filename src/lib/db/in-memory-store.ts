@@ -52,6 +52,17 @@ export interface AuditLogEntry {
   createdAt: string;
 }
 
+export interface DocumentReview {
+  id: string;
+  documentId: string;
+  studentId: string;
+  studentName: string;
+  rating: number;
+  comment: string;
+  verifiedPurchase: boolean;
+  createdAt: string;
+}
+
 export interface NotificationItem {
   id: string;
   userId: string;
@@ -109,6 +120,7 @@ class MarketplaceStore {
   reports: ContentReport[] = [];
   auditLogs: AuditLogEntry[] = [];
   notifications: NotificationItem[] = [];
+  reviews: DocumentReview[] = [];
   supportTickets: SupportTicket[] = [];
   announcements: PlatformAnnouncement[] = [];
   websiteContent: WebsiteContentConfig = {
@@ -161,6 +173,7 @@ class MarketplaceStore {
     this.reports = [];
     this.auditLogs = [];
     this.notifications = [];
+    this.reviews = [];
     this.supportTickets = [];
     this.announcements = [];
     this.settings = {

@@ -6,6 +6,7 @@ import {
   DepositAttempt,
   Entitlement,
   Order,
+  PayoutItem,
   WalletAccount,
 } from "@/types/financial";
 
@@ -860,5 +861,200 @@ export async function persistOrderAndEntitlementToSupabase(params: {
     );
   } catch (err) {
     console.error("[Supabase Persistence] Error persisting order & entitlement:", err);
+  }
+}
+
+/**
+ * Persists a newly registered user's profile, role, and (if lecturer) lecturer_profiles row to Supabase.
+ */
+export async function persistUserRegistrationToSupabase(params: {
+  userId: string;
+  email: string;
+  fullName: string;
+  role: "student" | "lecturer";
+  institutionId?: string;
+  department?: string;
+  teachingRole?: string;
+  payoutMobileNumber?: string;
+  payoutMobileNetwork?: "MTN" | "AIRTEL";
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const institutionUuid = await resolveInstitutionUuid(sb, params.institutionId || "inst-mak");
+    const authUserId = await resolveOrCreateAuthUserUuid(sb, {
+      userId: params.userId,
+      email: params.email,
+      fullName: params.fullName,
+      role: params.role,
+      institutionUuid: institutionUuid || undefined,
+    });
+    if (!authUserId) return;
+
+    await sb.from("user_roles").upsert(
+      { user_id: authUserId, role: params.role },
+      { onConflict: "user_id,role" }
+    );
+
+    if (params.role === "lecturer" && institutionUuid) {
+      await sb.from("lecturer_profiles").upsert(
+        {
+          user_id: authUserId,
+          full_name: params.fullName,
+          institution_id: institutionUuid,
+          department: params.department || "Department of Academic Studies",
+          teaching_role: params.teachingRole || "Lecturer",
+          institutional_email: params.email,
+          verification_status: "under_review",
+          payout_mobile_number: params.payoutMobileNumber || null,
+          payout_network: params.payoutMobileNetwork || "MTN",
+        },
+        { onConflict: "user_id" }
+      );
+    }
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting user registration:", err);
+  }
+}
+
+/**
+ * Persists admin approval, rejection, or suspension of a lecturer to Supabase PostgreSQL & Auth metadata.
+ */
+export async function persistLecturerApprovalToSupabase(params: {
+  userId: string;
+  email?: string;
+  verificationStatus: string;
+  authVerificationStatus: string;
+  rejectionReason?: string;
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const authUserId = await resolveOrCreateAuthUserUuid(sb, {
+      userId: params.userId,
+      email: params.email,
+      role: "lecturer",
+    });
+    if (!authUserId) return;
+
+    await sb
+      .from("lecturer_profiles")
+      .update({
+        verification_status: params.verificationStatus,
+        rejection_reason: params.rejectionReason || null,
+        reviewed_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("user_id", authUserId);
+
+    const { data: userData } = await sb.auth.admin.getUserById(authUserId);
+    const currentMeta = userData?.user?.user_metadata || {};
+    await sb.auth.admin.updateUserById(authUserId, {
+      user_metadata: {
+        ...currentMeta,
+        verification_status: params.authVerificationStatus,
+      },
+    });
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting lecturer approval:", err);
+  }
+}
+
+/**
+ * Syncs all lecturer_profiles from Supabase PostgreSQL into dbStore.lecturerProfiles.
+ */
+export async function syncLecturerProfilesFromSupabase(): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const { data, error } = await sb
+      .from("lecturer_profiles")
+      .select("*, institutions ( short_code )")
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return;
+
+    for (const row of data as any[]) {
+      const instObj = Array.isArray(row.institutions) ? row.institutions[0] : row.institutions;
+      const matchedLocalInst = dbStore.institutions.find(
+        (i) => i.shortCode.toUpperCase() === (instObj?.short_code || "").toUpperCase()
+      );
+      const institutionId = matchedLocalInst?.id || row.institution_id;
+
+      const existingIdx = dbStore.lecturerProfiles.findIndex(
+        (l) => l.id === row.id || l.userId === row.user_id
+      );
+      const mapped = {
+        id: row.id,
+        userId: row.user_id,
+        fullName: row.full_name,
+        institutionId,
+        department: row.department,
+        teachingRole: row.teaching_role,
+        institutionalEmail: row.institutional_email || undefined,
+        verificationStatus: row.verification_status,
+        rejectionReason: row.rejection_reason || undefined,
+        payoutMobileNumber: row.payout_mobile_number || undefined,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      };
+      if (existingIdx >= 0) {
+        dbStore.lecturerProfiles[existingIdx] = mapped;
+      } else {
+        dbStore.lecturerProfiles.push(mapped);
+      }
+    }
+  } catch (err) {
+    console.error("[Supabase Persistence] Error syncing lecturer profiles:", err);
+  }
+}
+
+/**
+ * Persists a lecturer payout item to Supabase PostgreSQL.
+ */
+export async function persistPayoutItemToSupabase(
+  payout: PayoutItem,
+  lecturerUserId?: string,
+  lecturerEmail?: string
+): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const institutionUuid = await resolveInstitutionUuid(sb, "inst-mak");
+    let lecturerUuid = isUuid(payout.lecturerId) ? payout.lecturerId : null;
+
+    if (!lecturerUuid && lecturerUserId && institutionUuid) {
+      lecturerUuid = await resolveOrCreateLecturerUuid(sb, {
+        userId: lecturerUserId,
+        email: lecturerEmail,
+        institutionUuid,
+      });
+    }
+
+    if (!lecturerUuid) return;
+
+    await sb.from("payout_items").upsert(
+      {
+        id: isUuid(payout.id) ? payout.id : crypto.randomUUID(),
+        lecturer_id: lecturerUuid,
+        payout_reference: payout.payoutReference,
+        destination_phone: payout.destinationPhone,
+        destination_network: payout.destinationNetwork,
+        amount_ugx: Math.round(payout.amountUGX),
+        fee_ugx: Math.round(payout.feeUGX || 0),
+        net_payout_ugx: Math.round(payout.netPayoutUGX),
+        status: payout.status,
+        provider_transaction_id: payout.providerTransactionId || null,
+        failure_reason: payout.failureReason || null,
+        paid_at: payout.paidAt || null,
+      },
+      { onConflict: "payout_reference" }
+    );
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting payout item:", err);
   }
 }

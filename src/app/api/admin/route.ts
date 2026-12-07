@@ -4,6 +4,14 @@ import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
 import { getAllUsers, updateUserVerification, UserVerificationStatus, findUserById, createSessionToken } from "@/lib/auth/user-store";
 import { createAdminClient } from "@/lib/supabase/server";
+import {
+  persistLecturerApprovalToSupabase,
+  persistPayoutItemToSupabase,
+  syncDocumentsFromSupabase,
+  syncLecturerProfilesFromSupabase,
+  updateDocumentInSupabase,
+} from "@/lib/supabase/persistence";
+import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
 
 function verifyAdminCaller(callerId: string): { allowed: boolean; context: UserAuthContext } {
   let roles = dbStore.userRoles.get(callerId) || [];
@@ -48,6 +56,10 @@ export async function GET(req: NextRequest) {
       { status: 403 }
     );
   }
+
+  dbStore.loadCustomDocuments();
+  await syncDocumentsFromSupabase();
+  await syncLecturerProfilesFromSupabase();
 
   const reconciliation = WalletAndLedgerService.generateReconciliationReport();
 
@@ -193,6 +205,29 @@ export async function POST(req: NextRequest) {
 
       if (targetUserId) {
         updateUserVerification(targetUserId, newStatus);
+        const targetLocal = findUserById(targetUserId);
+        await persistLecturerApprovalToSupabase({
+          userId: targetUserId,
+          email: targetLocal?.email || lec?.institutionalEmail,
+          verificationStatus: lec?.verificationStatus || "under_review",
+          authVerificationStatus: newStatus,
+          rejectionReason: body.rejectionReason,
+        });
+        await sendTransactionalNotification({
+          userId: targetUserId,
+          email: targetLocal?.email || lec?.institutionalEmail,
+          category: "verification",
+          title:
+            newStatus === "verified"
+              ? "Lecturer Application Approved"
+              : newStatus === "rejected"
+              ? "Lecturer Application Update"
+              : "Account Status Updated",
+          message:
+            newStatus === "verified"
+              ? "Congratulations! Your SomaUG Academic lecturer account is now verified. You can upload and publish study notes."
+              : `Your lecturer verification status is now: ${newStatus}.${body.rejectionReason ? ` Reason: ${body.rejectionReason}` : ""}`,
+        });
       }
 
       dbStore.auditLogs.unshift({
@@ -224,6 +259,15 @@ export async function POST(req: NextRequest) {
         providerTransactionId: body.providerTransactionId,
         failureReason: body.failureReason,
       });
+
+      if (res.success && res.payoutItem) {
+        const lec = dbStore.lecturerProfiles.find((l) => l.id === res.payoutItem!.lecturerId);
+        await persistPayoutItemToSupabase(
+          res.payoutItem,
+          lec?.userId,
+          lec?.institutionalEmail
+        );
+      }
 
       dbStore.auditLogs.unshift({
         id: `aud-${Date.now()}`,
@@ -319,6 +363,8 @@ export async function POST(req: NextRequest) {
       if (doc) {
         doc.status = status;
         doc.updatedAt = now;
+        await updateDocumentInSupabase(doc);
+        dbStore.saveCustomDocuments();
         dbStore.auditLogs.unshift({
           id: `aud-${Date.now()}`,
           actorId: callerId,

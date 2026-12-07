@@ -4,6 +4,7 @@ import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { registerUser, createSessionToken } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
+import { persistUserRegistrationToSupabase } from "@/lib/supabase/persistence";
 
 // Validates passwords: min 6 characters
 function isSufficientPassword(password: string): boolean {
@@ -178,6 +179,18 @@ export async function POST(req: NextRequest) {
         password,
         email_confirm: true,
         user_metadata: sbMeta,
+      });
+
+      await persistUserRegistrationToSupabase({
+        userId,
+        email,
+        fullName,
+        role,
+        institutionId: localUser.institutionId,
+        department: localUser.department,
+        teachingRole: localUser.teachingRole,
+        payoutMobileNumber: localUser.payoutMobileNumber,
+        payoutMobileNetwork: localUser.payoutMobileNetwork,
       });
     } catch (sbErr) {
       console.warn("Supabase background registration fallback:", sbErr);

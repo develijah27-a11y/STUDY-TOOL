@@ -7,10 +7,12 @@ import { verifyUserCredentials, findUserById } from "@/lib/auth/user-store";
 import {
   persistDepositAttemptToSupabase,
   persistOrderAndEntitlementToSupabase,
+  persistPayoutItemToSupabase,
   persistWalletStateToSupabase,
   syncDocumentsFromSupabase,
   syncWalletAndEntitlementsFromSupabase,
 } from "@/lib/supabase/persistence";
+import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
 
 function hashPin(pin: string): string {
   return crypto.createHash("sha256").update(pin.trim()).digest("hex");
@@ -345,6 +347,15 @@ export async function POST(req: NextRequest) {
               fullName: studentUser?.fullName,
             });
           }
+          if (dep.status === "completed") {
+            await sendTransactionalNotification({
+              userId: dep.studentId,
+              email: studentUser?.email,
+              category: "wallet",
+              title: "Wallet Top-Up Confirmed",
+              message: `Your ${dep.provider} Mobile Money deposit of UGX ${dep.amountUGX.toLocaleString()} (Ref: ${dep.reference}) is now available in your SomaUG wallet.`,
+            });
+          }
         }
       }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
@@ -386,6 +397,24 @@ export async function POST(req: NextRequest) {
             fullName: studentUser?.fullName,
           },
         });
+
+        await sendTransactionalNotification({
+          userId: targetStudentId,
+          email: studentUser?.email,
+          category: "purchase",
+          title: "Study Material Unlocked",
+          message: `Receipt ${res.order.receiptReference}: You unlocked "${purchasedDoc?.title || "Study Material"}" for UGX ${res.order.grossAmountUGX.toLocaleString()}.`,
+        });
+
+        if (lecProfile?.userId) {
+          await sendTransactionalNotification({
+            userId: lecProfile.userId,
+            email: lecProfile.institutionalEmail,
+            category: "wallet",
+            title: "New Publication Sale (90% Credited)",
+            message: `A student purchased "${purchasedDoc?.title || "your notes"}". UGX ${res.order.lecturerEarningsUGX.toLocaleString()} has been credited to your wallet.`,
+          });
+        }
       }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
@@ -425,6 +454,13 @@ export async function POST(req: NextRequest) {
       });
       if (res.success) {
         const lec = dbStore.lecturerProfiles.find((l) => l.id === targetLecturerId);
+        if (res.payoutItem) {
+          await persistPayoutItemToSupabase(
+            res.payoutItem,
+            lec?.userId,
+            lec?.institutionalEmail
+          );
+        }
         if (lec) {
           const wallet = dbStore.walletAccounts.find((w) => w.userId === lec.userId);
           if (wallet) {
@@ -432,6 +468,13 @@ export async function POST(req: NextRequest) {
               fullName: lec.fullName,
             });
           }
+          await sendTransactionalNotification({
+            userId: lec.userId,
+            email: lec.institutionalEmail,
+            category: "payout",
+            title: "Mobile Money Payout Requested",
+            message: `Your withdrawal of UGX ${Number(body.amountUGX).toLocaleString()} is being processed (Instant to 24 Hours SLA).`,
+          });
         }
       }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
