@@ -810,8 +810,8 @@ export default function DocumentDetailPage() {
 
       {/* Checkout Modal: TWO CLEAR PAYMENT OPTIONS (Option A: Mobile Money / Option B: Pay with Wallet) */}
       {showCheckoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-2xl space-y-5 border border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-3xl liquid-glass-modal animate-liquid-enter p-6 sm:p-7 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
@@ -1077,8 +1077,8 @@ export default function DocumentDetailPage() {
       )}
       {/* Visual Scannable QR Code Modal */}
       {showQrModal && doc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-3xl bg-[#0B192C] border-2 border-amber-400 p-6 sm:p-8 text-white shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl liquid-glass-modal animate-liquid-enter border-2 border-sky-500/40 p-6 sm:p-8 text-slate-900 dark:text-white space-y-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold">

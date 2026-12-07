@@ -102,7 +102,7 @@ export default function StudentWalletPage() {
             return;
           }
         }
-      } catch {}
+      } catch { }
 
       try {
         const cached = localStorage.getItem("somaug_user_session");
@@ -111,7 +111,7 @@ export default function StudentWalletPage() {
           if (u.id) setSelectedStudentId(u.id);
           if (u.fullName) setStudentName(u.fullName);
         }
-      } catch {}
+      } catch { }
     }
     initUser();
   }, []);
@@ -401,11 +401,10 @@ export default function StudentWalletPage() {
         <button
           type="button"
           onClick={() => setActiveAction("deposit")}
-          className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-bold transition shadow-xs ${
-            activeAction === "deposit"
-              ? "bg-orange-500 text-white"
-              : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
-          }`}
+          className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-bold transition shadow-xs ${activeAction === "deposit"
+            ? "bg-orange-500 text-white"
+            : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+            }`}
         >
           <ArrowDownLeft className="h-4 w-4" />
           <span>Top Up (MTN / Airtel)</span>
@@ -414,11 +413,10 @@ export default function StudentWalletPage() {
         <button
           type="button"
           onClick={() => setActiveAction("withdraw")}
-          className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-bold transition shadow-xs ${
-            activeAction === "withdraw"
-              ? "bg-sky-600 text-white"
-              : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
-          }`}
+          className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-xs font-bold transition shadow-xs ${activeAction === "withdraw"
+            ? "bg-sky-600 text-white"
+            : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+            }`}
         >
           <ArrowUpRight className="h-4 w-4" />
           <span>Withdraw</span>
@@ -463,11 +461,10 @@ export default function StudentWalletPage() {
                     key={amt}
                     type="button"
                     onClick={() => setDepositAmount(amt)}
-                    className={`py-2 rounded-xl text-xs font-bold transition border ${
-                      depositAmount === amt
-                        ? "bg-sky-50 dark:bg-sky-950 border-sky-500 text-sky-700 dark:text-sky-300"
-                        : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
-                    }`}
+                    className={`py-2 rounded-xl text-xs font-bold transition border ${depositAmount === amt
+                      ? "bg-sky-50 dark:bg-sky-950 border-sky-500 text-sky-700 dark:text-sky-300"
+                      : "bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                      }`}
                   >
                     {amt.toLocaleString()}
                   </button>
@@ -622,11 +619,10 @@ export default function StudentWalletPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setHistoryFilter(tab.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${
-                  historyFilter === tab.id
-                    ? "bg-sky-500 text-white"
-                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
-                }`}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition ${historyFilter === tab.id
+                  ? "bg-sky-500 text-white"
+                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
               >
                 {tab.label}
               </button>
@@ -650,11 +646,10 @@ export default function StudentWalletPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${
-                        isDeposit
-                          ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600"
-                          : "bg-sky-50 dark:bg-sky-950/60 text-sky-600"
-                      }`}
+                      className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${isDeposit
+                        ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600"
+                        : "bg-sky-50 dark:bg-sky-950/60 text-sky-600"
+                        }`}
                     >
                       {isDeposit ? (
                         <ArrowDownLeft className="h-4 w-4" />
@@ -675,11 +670,10 @@ export default function StudentWalletPage() {
 
                   <div className="text-right">
                     <span
-                      className={`block font-bold font-mono ${
-                        isDeposit
-                          ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-slate-900 dark:text-white"
-                      }`}
+                      className={`block font-bold font-mono ${isDeposit
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-slate-900 dark:text-white"
+                        }`}
                     >
                       {isDeposit ? `+${formatUGX(tx.amountUGX)}` : `-${formatUGX(tx.amountUGX)}`}
                     </span>
@@ -696,8 +690,8 @@ export default function StudentWalletPage() {
 
       {/* 6. Handset Prompt Modal */}
       {activeUssdPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl liquid-glass-modal animate-liquid-enter p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
                 <Smartphone className="h-5 w-5 text-orange-500" />

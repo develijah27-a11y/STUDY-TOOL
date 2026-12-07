@@ -84,7 +84,7 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-sky-100/70 dark:border-white/10 glass-nav shadow-xs">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200/70 dark:border-white/[0.08] liquid-glass-nav">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2.5">
@@ -105,19 +105,19 @@ export function Navbar() {
         <nav className="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
           <Link
             href="/catalogue"
-            className="px-3.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-600 dark:hover:text-sky-400 transition"
+            className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
           >
             Explore Materials
           </Link>
           <Link
             href="/#how-it-works"
-            className="px-3.5 py-2 rounded-xl hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-600 dark:hover:text-sky-400 transition"
+            className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
           >
             How It Works
           </Link>
           <Link
             href="/lecturer/apply"
-            className="px-3.5 py-2 rounded-xl bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/50 text-orange-700 dark:text-orange-400 font-bold border border-orange-200 dark:border-orange-800 transition"
+            className="px-3.5 py-2 rounded-xl liquid-interactive bg-orange-50 dark:bg-orange-500/15 hover:bg-orange-100 dark:hover:bg-orange-500/25 text-orange-700 dark:text-orange-300 font-bold border border-orange-200 dark:border-orange-400/25"
           >
             For Lecturers
           </Link>

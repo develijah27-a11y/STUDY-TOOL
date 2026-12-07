@@ -1039,15 +1039,15 @@ function LecturerDashboardContent() {
       {/* Edit Document Modal */}
       {editingDoc && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl bg-white max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">
-                Edit Publication: {editingDoc.courseCode}
+          <div className="rounded-3xl liquid-glass-modal animate-liquid-enter max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] pb-3">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                Edit Publication: {editingDoc.title}
               </h3>
               <button
                 type="button"
                 onClick={() => setEditingDoc(null)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
               >
                 ✕
               </button>

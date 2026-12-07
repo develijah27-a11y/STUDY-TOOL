@@ -181,9 +181,9 @@ function LecturerLayoutContent({
   ];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-slate-50 dark:bg-slate-950 flex flex-col md:flex-row overflow-hidden">
-      {/* Desktop Sidebar (Matches App Sky Blue & Radiant Orange Palette with iOS Glassmorphism) */}
-      <aside className="hidden md:flex flex-col w-64 glass-nav text-slate-900 dark:text-slate-100 border-r border-slate-200/70 dark:border-white/10 shrink-0 h-full max-h-full overflow-hidden">
+    <div className="h-[100dvh] max-h-[100dvh] bg-slate-50 dark:bg-[#0A0D14] flex flex-col md:flex-row overflow-hidden">
+      {/* Desktop Sidebar (Matches App Sky Blue & Radiant Orange Palette with Liquid Glass) */}
+      <aside className="hidden md:flex flex-col w-64 liquid-glass-nav text-slate-900 dark:text-slate-100 border-r border-slate-200/70 dark:border-white/[0.08] shrink-0 h-full max-h-full overflow-hidden">
         {/* Brand Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center justify-between gap-2">
           <Link href="/lecturer/dashboard" className="flex items-center gap-3 min-w-0">

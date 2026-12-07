@@ -156,7 +156,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 lg:hidden safe-area-inset-bottom"
+      className="fixed bottom-3 inset-x-3 z-40 rounded-2xl liquid-glass-modal lg:hidden safe-area-inset-bottom"
     >
       <div className={`grid ${gridColsClass} h-16 max-w-lg mx-auto`}>
         {navItems.map((item) => {

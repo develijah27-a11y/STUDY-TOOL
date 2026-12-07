@@ -412,7 +412,7 @@ export default function AdminDashboardPage() {
       {/* Confirmation Modal */}
       {confirmModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-[#111C2E] border border-[#263449] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+          <div className="liquid-glass-modal animate-liquid-enter rounded-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-amber-400" />
@@ -430,7 +430,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setConfirmModal(null)}
-                className="rounded-xl px-4 py-2 text-xs font-bold text-slate-300 hover:bg-[#172438] transition"
+                className="rounded-xl px-4 py-2 text-xs font-bold text-slate-300 hover:bg-[#161C2B] transition"
               >
                 Cancel
               </button>
@@ -454,12 +454,12 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Top Navigation Bar */}
-      <header className="h-16 bg-[#153F35] border-b border-[#1E4E42] shrink-0 z-40 px-4 sm:px-6 flex items-center justify-between">
+      <header className="h-16 liquid-glass-nav border-b border-white/[0.08] shrink-0 z-40 px-4 sm:px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden p-2 rounded-lg bg-[#183D32] text-[#E9F1EB] hover:text-white"
+            className="lg:hidden p-2 rounded-lg bg-[#161C2B] text-slate-200 hover:text-white"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -482,7 +482,7 @@ export default function AdminDashboardPage() {
             value={globalSearch}
             onChange={(e) => setGlobalSearch(e.target.value)}
             placeholder="Search students, lecturers, notes, or IDs..."
-            className="w-full bg-[#183D32] border border-[#1E4E42] rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-[#89958F] focus:outline-none focus:border-[#23836B] transition"
+            className="w-full bg-[#183D32] border border-white/[0.08] rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-[#89958F] focus:outline-none focus:border-[#23836B] transition"
           />
         </div>
 
@@ -499,7 +499,7 @@ export default function AdminDashboardPage() {
           </button>
 
           {/* Persona / Role Switcher Pill */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#183D32] border border-[#1E4E42]">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#183D32] border border-white/[0.08]">
             <div className="h-2 w-2 rounded-full bg-emerald-400" />
             <div className="text-left hidden sm:block">
               <div className="text-xs font-bold text-white leading-tight">
@@ -525,12 +525,12 @@ export default function AdminDashboardPage() {
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Sidebar Navigation */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#153F35] border-r border-[#1E4E42] flex flex-col justify-between h-full max-h-full overflow-hidden transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 ${
+          className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#111622] border-r border-white/[0.08] flex flex-col justify-between h-full max-h-full overflow-hidden transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-0 -translate-x-full"
           }`}
         >
           {/* Sidebar Top: Logo */}
-          <div className="p-4 border-b border-[#1E4E42] flex items-center justify-between shrink-0">
+          <div className="p-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
             <Link href="/admin/dashboard" className="flex items-center gap-2.5">
               <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-[#153F35] to-[#23836B] flex items-center justify-center font-black text-[#D6A957] text-base shadow-md border border-[#23836B]/40">
                 S
@@ -593,7 +593,7 @@ export default function AdminDashboardPage() {
           </nav>
 
           {/* Sidebar Footer: Role & Identity */}
-          <div className="p-3 border-t border-[#1E4E42] space-y-2 shrink-0 bg-[#12362E]">
+          <div className="p-3 border-t border-white/[0.08] space-y-2 shrink-0 bg-[#12362E]">
             <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
               <div className="text-[10px] text-[#E9F1EB]/70 uppercase font-mono">Operator Persona</div>
               <div className="font-bold text-white truncate">{currentAdminId}</div>
@@ -623,7 +623,7 @@ export default function AdminDashboardPage() {
           {activeTab === "overview" && kpis && (
             <div className="space-y-6">
               {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <span className="text-xs font-bold text-sky-400 block mb-0.5">
                     {(() => {
@@ -638,14 +638,14 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-400">Date Range:</span>
-                  <div className="flex rounded-xl bg-[#111C2E] border border-[#263449] p-0.5 text-xs">
+                  <div className="flex rounded-xl bg-[#111622] border border-white/[0.08] p-0.5 text-xs">
                     {(["today", "7d", "30d", "all"] as const).map((r) => (
                       <button
                         key={r}
                         onClick={() => setDateFilter(r)}
                         className={`px-3 py-1 rounded-lg font-bold capitalize transition ${
                           dateFilter === r
-                            ? "bg-[#14B8A6] text-white shadow-sm"
+                            ? "bg-sky-600 text-white shadow-sm"
                             : "text-slate-400 hover:text-white"
                         }`}
                       >
@@ -658,7 +658,7 @@ export default function AdminDashboardPage() {
 
               {/* KPI Cards Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-1">
+                <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-1">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs font-semibold">Total Students</span>
                     <Users className="h-4 w-4 text-blue-400" />
@@ -672,7 +672,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-1">
+                <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-1">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs font-semibold">Verified Lecturers</span>
                     <GraduationCap className="h-4 w-4 text-teal-400" />
@@ -685,7 +685,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-1">
+                <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-1">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs font-semibold">Published Notes</span>
                     <BookOpen className="h-4 w-4 text-amber-400" />
@@ -698,7 +698,7 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-1">
+                <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-1">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-xs font-semibold">Gross Document Sales</span>
                     <Banknote className="h-4 w-4 text-emerald-400" />
@@ -713,11 +713,11 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Financial Allocation Split Bar */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-5 shadow-sm space-y-3">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-[#14B8A6]" />
+                      <TrendingUp className="h-4 w-4 text-sky-400" />
                       Double-Entry Revenue Breakdown
                     </h2>
                     <p className="text-xs text-slate-400">
@@ -733,19 +733,19 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                  <div className="p-3 rounded-xl bg-[#172438] border border-[#263449]">
+                  <div className="p-3 rounded-xl bg-[#161C2B] border border-white/[0.08]">
                     <div className="text-[10px] text-slate-400 uppercase font-mono">Platform Commission (10%)</div>
-                    <div className="text-lg font-black text-[#14B8A6] font-mono mt-0.5">
+                    <div className="text-lg font-black text-sky-400 font-mono mt-0.5">
                       {formatUGX(kpis.platformCommissionUGX)}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#172438] border border-[#263449]">
+                  <div className="p-3 rounded-xl bg-[#161C2B] border border-white/[0.08]">
                     <div className="text-[10px] text-slate-400 uppercase font-mono">Lecturer Net Earnings (90%)</div>
                     <div className="text-lg font-black text-blue-400 font-mono mt-0.5">
                       {formatUGX(kpis.lecturerEarningsUGX)}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#172438] border border-[#263449]">
+                  <div className="p-3 rounded-xl bg-[#161C2B] border border-white/[0.08]">
                     <div className="text-[10px] text-slate-400 uppercase font-mono">Pending Lecturer Withdrawals</div>
                     <div className="text-lg font-black text-amber-400 font-mono mt-0.5">
                       {formatUGX(kpis.pendingWithdrawalsUGX)}
@@ -757,7 +757,7 @@ export default function AdminDashboardPage() {
               {/* Recent Events & System Health 2-Column */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Recent Platform Events */}
-                <div className="lg:col-span-7 rounded-2xl border border-[#263449] bg-[#111C2E] p-5 shadow-sm space-y-4">
+                <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-bold text-white flex items-center gap-2">
                       <Clock className="h-4 w-4 text-slate-400" />
@@ -785,35 +785,35 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* System Diagnostics */}
-                <div className="lg:col-span-5 rounded-2xl border border-[#263449] bg-[#111C2E] p-5 shadow-sm space-y-4">
+                <div className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                      <Activity className="h-4 w-4 text-[#14B8A6]" />
+                      <Activity className="h-4 w-4 text-sky-400" />
                       Real System Diagnostics
                     </h2>
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
                   </div>
 
                   <div className="space-y-2.5 text-xs">
-                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#172438]">
+                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#161C2B]">
                       <span className="text-slate-400">Node Environment</span>
                       <span className="font-mono font-bold text-white uppercase">
                         {data?.systemDiagnostics?.nodeEnv || "production"}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#172438]">
+                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#161C2B]">
                       <span className="text-slate-400">Uptime</span>
                       <span className="font-mono text-white">
                         {data?.systemDiagnostics ? `${Math.floor(data.systemDiagnostics.uptimeSeconds / 60)} min ${data.systemDiagnostics.uptimeSeconds % 60} s` : "active"}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#172438]">
+                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#161C2B]">
                       <span className="text-slate-400">RSS Memory</span>
                       <span className="font-mono text-white">
                         {data?.systemDiagnostics?.memoryUsageMB || 45} MB
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#172438]">
+                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#161C2B]">
                       <span className="text-slate-400">Supabase Auth &amp; Database</span>
                       <span
                         className={`font-mono font-bold ${
@@ -823,7 +823,7 @@ export default function AdminDashboardPage() {
                         {data?.systemDiagnostics?.supabaseConfigured ? "CONNECTED" : "IN-MEMORY FALLBACK"}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#172438]">
+                    <div className="flex justify-between items-center p-2 rounded-xl bg-[#161C2B]">
                       <span className="text-slate-400">Mobile Money Gateway</span>
                       <span className="font-mono font-bold text-emerald-400">
                         MARZPAY SANDBOX READY
@@ -840,7 +840,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "users" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">User Management</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -851,7 +851,7 @@ export default function AdminDashboardPage() {
                   <select
                     value={roleFilter}
                     onChange={(e) => setRoleFilter(e.target.value)}
-                    className="bg-[#111C2E] border border-[#263449] rounded-xl px-3 py-1.5 text-xs text-white"
+                    className="bg-[#111622] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs text-white"
                   >
                     <option value="ALL">All Roles</option>
                     <option value="student">Students</option>
@@ -871,7 +871,7 @@ export default function AdminDashboardPage() {
                     value={tableSearch}
                     onChange={(e) => setTableSearch(e.target.value)}
                     placeholder="Search by name, email, or institution..."
-                    className="w-full bg-[#111C2E] border border-[#263449] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-[#14B8A6]"
+                    className="w-full bg-[#111622] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-400 outline-none focus:border-[#14B8A6]"
                   />
                 </div>
                 <div className="text-xs font-mono text-slate-400">
@@ -880,11 +880,11 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Users Table */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">User Identity</th>
                         <th className="p-3.5">Platform Role</th>
                         <th className="p-3.5">Academic Affiliation</th>
@@ -905,7 +905,7 @@ export default function AdminDashboardPage() {
                           return matchesRole && matchesSearch;
                         })
                         .map((u) => (
-                          <tr key={u.id} className="hover:bg-[#172438]/50 transition">
+                          <tr key={u.id} className="hover:bg-[#161C2B]/50 transition">
                             <td className="p-3.5">
                               <div className="flex items-center gap-3">
                                 <div className="h-9 w-9 rounded-full bg-sky-500/20 border border-sky-500/40 flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-sky-300">
@@ -962,7 +962,7 @@ export default function AdminDashboardPage() {
                             <td className="p-3.5 text-right">
                               <button
                                 onClick={() => setSelectedUser(u)}
-                                className="px-2.5 py-1 rounded-lg bg-[#172438] hover:bg-[#263449] text-white font-bold text-xs transition"
+                                className="px-2.5 py-1 rounded-lg bg-[#161C2B] hover:bg-[#263449] text-white font-bold text-xs transition"
                               >
                                 Inspect
                               </button>
@@ -977,8 +977,8 @@ export default function AdminDashboardPage() {
               {/* User Dossier Drawer Modal */}
               {selectedUser && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                  <div className="bg-[#111C2E] border border-[#263449] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#263449] pb-3">
+                  <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
                         <h3 className="text-base font-bold text-white">{selectedUser.fullName}</h3>
                         <p className="text-xs text-slate-400 font-mono">{selectedUser.email}</p>
@@ -992,7 +992,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="space-y-3 text-xs">
-                      <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#172438]">
+                      <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#161C2B]">
                         <div>
                           <div className="text-[10px] text-slate-400 font-mono">ACCOUNT ID</div>
                           <div className="font-mono text-slate-200 mt-0.5 truncate">{selectedUser.id}</div>
@@ -1014,7 +1014,7 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {/* Administrative Action Controls */}
-                      <div className="border-t border-[#263449] pt-3 flex items-center justify-between">
+                      <div className="border-t border-white/[0.08] pt-3 flex items-center justify-between">
                         <button
                           onClick={() => {
                             setConfirmModal({
@@ -1045,7 +1045,7 @@ export default function AdminDashboardPage() {
                             });
                             setSelectedUser(null);
                           }}
-                          className="px-3 py-1.5 rounded-xl bg-[#14B8A6] hover:bg-teal-600 text-white text-xs font-bold transition"
+                          className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-teal-600 text-white text-xs font-bold transition"
                         >
                           Mark Active / Verified
                         </button>
@@ -1062,7 +1062,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "lecturers" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Lecturer Verification &amp; Management</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1072,16 +1072,16 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Lecturer Verification Queue */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-[#263449] font-bold text-xs text-white flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-[#14B8A6]" />
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
+                <div className="p-4 border-b border-white/[0.08] font-bold text-xs text-white flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-sky-400" />
                   Faculty &amp; Lecturer Verification Dossiers
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">Lecturer</th>
                         <th className="p-3.5">University &amp; Faculty</th>
                         <th className="p-3.5">Teaching Role</th>
@@ -1091,7 +1091,7 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
                       {data?.lecturerProfiles.map((lec) => (
-                        <tr key={lec.id} className="hover:bg-[#172438]/50 transition">
+                        <tr key={lec.id} className="hover:bg-[#161C2B]/50 transition">
                           <td className="p-3.5">
                             <div className="font-bold text-white">{lec.fullName}</div>
                             <div className="text-[11px] font-mono text-slate-400">{lec.userId}</div>
@@ -1140,7 +1140,7 @@ export default function AdminDashboardPage() {
                               )}
                               <button
                                 onClick={() => setSelectedLecturer(lec)}
-                                className="px-2.5 py-1 rounded-lg bg-[#172438] hover:bg-[#263449] text-slate-200 font-bold text-xs transition"
+                                className="px-2.5 py-1 rounded-lg bg-[#161C2B] hover:bg-[#263449] text-slate-200 font-bold text-xs transition"
                               >
                                 Review Dossier
                               </button>
@@ -1156,8 +1156,8 @@ export default function AdminDashboardPage() {
               {/* Review / Reject Dossier Modal */}
               {selectedLecturer && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                  <div className="bg-[#111C2E] border border-[#263449] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#263449] pb-3">
+                  <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
                         <h3 className="text-base font-bold text-white">Review Lecturer Submission</h3>
                         <p className="text-xs text-slate-400">{selectedLecturer.fullName}</p>
@@ -1171,7 +1171,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="space-y-3 text-xs">
-                      <div className="p-3 rounded-xl bg-[#172438] space-y-2">
+                      <div className="p-3 rounded-xl bg-[#161C2B] space-y-2">
                         <div className="flex justify-between">
                           <span className="text-slate-400">Institutional ID:</span>
                           <span className="font-mono text-white">{selectedLecturer.staffId || "STAFF-2026-MAK"}</span>
@@ -1191,7 +1191,7 @@ export default function AdminDashboardPage() {
                           value={rejectionReason}
                           onChange={(e) => setRejectionReason(e.target.value)}
                           placeholder="State exact discrepancy (e.g., Staff card expired or invalid faculty outline)..."
-                          className="w-full bg-[#172438] border border-[#263449] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                         />
                       </div>
 
@@ -1223,7 +1223,7 @@ export default function AdminDashboardPage() {
                             });
                             setSelectedLecturer(null);
                           }}
-                          className="px-4 py-2 rounded-xl bg-[#14B8A6] hover:bg-teal-600 text-white font-bold text-xs transition"
+                          className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-teal-600 text-white font-bold text-xs transition"
                         >
                           Approve Lecturer
                         </button>
@@ -1240,7 +1240,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "materials" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Learning Materials Management</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1250,11 +1250,11 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Document Catalog Table */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">Material Title &amp; Code</th>
                         <th className="p-3.5">Pages / Size</th>
                         <th className="p-3.5">Price</th>
@@ -1265,10 +1265,10 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
                       {data?.documents.map((doc) => (
-                        <tr key={doc.id} className="hover:bg-[#172438]/50 transition">
+                        <tr key={doc.id} className="hover:bg-[#161C2B]/50 transition">
                           <td className="p-3.5">
                             <div className="font-bold text-white">{doc.title}</div>
-                            <div className="text-[11px] font-mono text-[#14B8A6]">
+                            <div className="text-[11px] font-mono text-sky-400">
                               {doc.accessCode || doc.id}
                             </div>
                           </td>
@@ -1335,7 +1335,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "institutions" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Institutions &amp; Academic Hierarchy</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1345,9 +1345,9 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Add Institution Panel */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-3">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-3">
                 <div className="text-xs font-bold text-white flex items-center gap-2">
-                  <Plus className="h-4 w-4 text-[#14B8A6]" />
+                  <Plus className="h-4 w-4 text-sky-400" />
                   Add Higher Education Institution
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -1356,14 +1356,14 @@ export default function AdminDashboardPage() {
                     value={newInstName}
                     onChange={(e) => setNewInstName(e.target.value)}
                     placeholder="Institution Name (e.g. Uganda Christian University)"
-                    className="bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                    className="bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                   />
                   <input
                     type="text"
                     value={newInstCode}
                     onChange={(e) => setNewInstCode(e.target.value)}
                     placeholder="Code (e.g. UCU)"
-                    className="bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                    className="bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                   />
                   <button
                     onClick={() => {
@@ -1392,16 +1392,16 @@ export default function AdminDashboardPage() {
                 {data?.institutions.map((inst) => (
                   <div
                     key={inst.id}
-                    className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-2 hover:border-[#14B8A6]/50 transition"
+                    className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-2 hover:border-[#14B8A6]/50 transition"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#14B8A6] bg-[#172438] px-2 py-0.5 rounded">
+                      <span className="font-mono text-xs font-bold text-sky-400 bg-[#161C2B] px-2 py-0.5 rounded">
                         {inst.code}
                       </span>
                       <span className="text-[10px] text-slate-400 font-mono">{inst.country}</span>
                     </div>
                     <h3 className="text-sm font-bold text-white">{inst.name}</h3>
-                    <div className="text-[11px] text-slate-400 pt-1 border-t border-[#263449] flex justify-between">
+                    <div className="text-[11px] text-slate-400 pt-1 border-t border-white/[0.08] flex justify-between">
                       <span>Faculties &amp; Departments</span>
                       <span className="font-mono text-slate-300">Active</span>
                     </div>
@@ -1416,7 +1416,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "transactions" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Payment &amp; Transaction Ledger</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1426,11 +1426,11 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Transactions Table */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">Order Ref</th>
                         <th className="p-3.5">Student</th>
                         <th className="p-3.5">Amount</th>
@@ -1442,7 +1442,7 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
                       {data?.orders.map((ord) => (
-                        <tr key={ord.id} className="hover:bg-[#172438]/50 transition">
+                        <tr key={ord.id} className="hover:bg-[#161C2B]/50 transition">
                           <td className="p-3.5 font-mono text-white">{ord.id}</td>
                           <td className="p-3.5 text-slate-300 font-mono text-[11px]">{ord.studentId}</td>
                           <td className="p-3.5 font-mono font-bold text-emerald-400">
@@ -1505,7 +1505,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "revenue" && kpis && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Revenue &amp; Analytics</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1516,7 +1516,7 @@ export default function AdminDashboardPage() {
 
               {/* Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                <div className="p-4 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-1">
                   <div className="text-xs text-slate-400">Total Gross Sales</div>
                   <div className="text-2xl font-black text-white font-mono">
                     {formatUGX(kpis.grossSalesUGX)}
@@ -1524,15 +1524,15 @@ export default function AdminDashboardPage() {
                   <div className="text-[10px] text-slate-500">100% of material purchases</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-1">
                   <div className="text-xs text-slate-400">Platform Commission (10%)</div>
-                  <div className="text-2xl font-black text-[#14B8A6] font-mono">
+                  <div className="text-2xl font-black text-sky-400 font-mono">
                     {formatUGX(kpis.platformCommissionUGX)}
                   </div>
                   <div className="text-[10px] text-emerald-400">Net platform revenue</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-1">
                   <div className="text-xs text-slate-400">Lecturer Net Share (90%)</div>
                   <div className="text-2xl font-black text-blue-400 font-mono">
                     {formatUGX(kpis.lecturerEarningsUGX)}
@@ -1540,7 +1540,7 @@ export default function AdminDashboardPage() {
                   <div className="text-[10px] text-slate-500">Credited to lecturer balances</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-1">
+                <div className="p-4 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-1">
                   <div className="text-xs text-slate-400">Ledger Imbalance</div>
                   <div className="text-2xl font-black text-emerald-400 font-mono">
                     UGX {data?.reconciliation.imbalanceUGX || 0}
@@ -1556,21 +1556,21 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "withdrawals" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Lecturer Withdrawal Management</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Lecturers withdraw their net earnings via MTN or Airtel Mobile Money. Minimum withdrawal threshold: <span className="font-mono text-[#14B8A6]">UGX 20,000</span>.
+                    Lecturers withdraw their net earnings via MTN or Airtel Mobile Money. Minimum withdrawal threshold: <span className="font-mono text-sky-400">UGX 20,000</span>.
                   </p>
                 </div>
               </div>
 
               {/* Withdrawal Items Table */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">Withdrawal Ref</th>
                         <th className="p-3.5">Lecturer</th>
                         <th className="p-3.5">Amount</th>
@@ -1581,7 +1581,7 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
                       {data?.payoutItems.map((p) => (
-                        <tr key={p.payoutReference} className="hover:bg-[#172438]/50 transition">
+                        <tr key={p.payoutReference} className="hover:bg-[#161C2B]/50 transition">
                           <td className="p-3.5 font-mono text-white">{p.payoutReference}</td>
                           <td className="p-3.5 font-mono text-slate-300">{p.lecturerId}</td>
                           <td className="p-3.5 font-mono font-bold text-amber-400">
@@ -1623,8 +1623,8 @@ export default function AdminDashboardPage() {
               {/* Reconcile Withdrawal Modal */}
               {selectedWithdrawal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                  <div className="bg-[#111C2E] border border-[#263449] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#263449] pb-3">
+                  <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
                         <h3 className="text-base font-bold text-white">Reconcile Lecturer Withdrawal</h3>
                         <p className="text-xs text-slate-400 font-mono">{selectedWithdrawal.payoutReference}</p>
@@ -1638,7 +1638,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="space-y-3 text-xs">
-                      <div className="p-3 rounded-xl bg-[#172438] flex justify-between">
+                      <div className="p-3 rounded-xl bg-[#161C2B] flex justify-between">
                         <span className="text-slate-400">Amount Due:</span>
                         <span className="font-mono font-bold text-emerald-400">
                           {formatUGX(selectedWithdrawal.amountUGX)}
@@ -1652,7 +1652,7 @@ export default function AdminDashboardPage() {
                           value={withdrawalProviderTxId}
                           onChange={(e) => setWithdrawalProviderTxId(e.target.value)}
                           placeholder="e.g. MTN-MOMO-TX-9872145"
-                          className="w-full bg-[#172438] border border-[#263449] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                         />
                       </div>
 
@@ -1698,7 +1698,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "qrcodes" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">QR Codes &amp; Document Access</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1711,10 +1711,10 @@ export default function AdminDashboardPage() {
                 {data?.collections.map((col) => (
                   <div
                     key={col.id}
-                    className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-3"
+                    className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-3"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#14B8A6] bg-[#172438] px-2 py-0.5 rounded">
+                      <span className="font-mono text-xs font-bold text-sky-400 bg-[#161C2B] px-2 py-0.5 rounded">
                         {col.shareCode}
                       </span>
                       <span className="text-[10px] text-slate-400 font-mono">
@@ -1747,7 +1747,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "reports" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Reports &amp; Operational Exports</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1757,7 +1757,7 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-3">
+                <div className="p-5 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-3">
                   <div className="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
                     <CreditCard className="h-5 w-5" />
                   </div>
@@ -1776,7 +1776,7 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-3">
+                <div className="p-5 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-3">
                   <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                     <Users className="h-5 w-5" />
                   </div>
@@ -1795,7 +1795,7 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-[#111C2E] border border-[#263449] space-y-3">
+                <div className="p-5 rounded-2xl bg-[#111622] border border-white/[0.08] space-y-3">
                   <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
                     <Banknote className="h-5 w-5" />
                   </div>
@@ -1822,7 +1822,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "support" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Support &amp; Complaints Ticketing</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1831,11 +1831,11 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">Ticket #</th>
                         <th className="p-3.5">User</th>
                         <th className="p-3.5">Category</th>
@@ -1846,13 +1846,13 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
                       {data?.supportTickets.map((t) => (
-                        <tr key={t.id} className="hover:bg-[#172438]/50 transition">
+                        <tr key={t.id} className="hover:bg-[#161C2B]/50 transition">
                           <td className="p-3.5 font-mono text-white font-bold">{t.ticketNumber}</td>
                           <td className="p-3.5">
                             <div className="font-bold text-white">{t.userName}</div>
                             <div className="text-[11px] font-mono text-slate-400">{t.userEmail}</div>
                           </td>
-                          <td className="p-3.5 font-mono uppercase text-[#14B8A6]">
+                          <td className="p-3.5 font-mono uppercase text-sky-400">
                             {t.category.replace("_", " ")}
                           </td>
                           <td className="p-3.5 text-slate-200">{t.subject}</td>
@@ -1872,7 +1872,7 @@ export default function AdminDashboardPage() {
                           <td className="p-3.5 text-right">
                             <button
                               onClick={() => setActiveTicket(t)}
-                              className="px-2.5 py-1 rounded-lg bg-[#172438] hover:bg-[#263449] text-white font-bold text-xs transition"
+                              className="px-2.5 py-1 rounded-lg bg-[#161C2B] hover:bg-[#263449] text-white font-bold text-xs transition"
                             >
                               Respond
                             </button>
@@ -1887,8 +1887,8 @@ export default function AdminDashboardPage() {
               {/* Respond to Ticket Modal */}
               {activeTicket && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-                  <div className="bg-[#111C2E] border border-[#263449] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#263449] pb-3">
+                  <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+                    <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
                         <h3 className="text-base font-bold text-white">{activeTicket.ticketNumber}</h3>
                         <p className="text-xs text-slate-400">{activeTicket.subject}</p>
@@ -1902,7 +1902,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="space-y-3 text-xs">
-                      <div className="p-3 rounded-xl bg-[#172438] space-y-1">
+                      <div className="p-3 rounded-xl bg-[#161C2B] space-y-1">
                         <div className="text-slate-400">User Message:</div>
                         <div className="text-slate-200 leading-relaxed">{activeTicket.message}</div>
                       </div>
@@ -1914,7 +1914,7 @@ export default function AdminDashboardPage() {
                           value={ticketReply}
                           onChange={(e) => setTicketReply(e.target.value)}
                           placeholder="Document resolution action taken..."
-                          className="w-full bg-[#172438] border border-[#263449] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                         />
                       </div>
 
@@ -1946,7 +1946,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "notifications" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Broadcast Notifications</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -1956,9 +1956,9 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Create Announcement Form */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-5 shadow-sm space-y-3">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-3">
                 <div className="text-xs font-bold text-white flex items-center gap-2">
-                  <Send className="h-4 w-4 text-[#14B8A6]" />
+                  <Send className="h-4 w-4 text-sky-400" />
                   Broadcast New Announcement
                 </div>
                 <div className="space-y-3 text-xs">
@@ -1967,20 +1967,20 @@ export default function AdminDashboardPage() {
                     value={newAnnTitle}
                     onChange={(e) => setNewAnnTitle(e.target.value)}
                     placeholder="Announcement Title (e.g. Semester Exam Revision Materials Active)"
-                    className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                   />
                   <textarea
                     rows={2}
                     value={newAnnMessage}
                     onChange={(e) => setNewAnnMessage(e.target.value)}
                     placeholder="Full announcement body for in-app delivery..."
-                    className="w-full bg-[#172438] border border-[#263449] rounded-xl p-2.5 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
                   />
                   <div className="flex items-center justify-between gap-3">
                     <select
                       value={newAnnAudience}
                       onChange={(e: any) => setNewAnnAudience(e.target.value)}
-                      className="bg-[#172438] border border-[#263449] rounded-xl px-3 py-1.5 text-xs text-white"
+                      className="bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs text-white"
                     >
                       <option value="all">Audience: All Students &amp; Lecturers</option>
                       <option value="students">Audience: Students Only</option>
@@ -2001,7 +2001,7 @@ export default function AdminDashboardPage() {
                         setNewAnnTitle("");
                         setNewAnnMessage("");
                       }}
-                      className="px-5 py-2 rounded-xl bg-[#14B8A6] hover:bg-teal-600 font-bold text-white transition"
+                      className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-teal-600 font-bold text-white transition"
                     >
                       Broadcast Announcement
                     </button>
@@ -2014,10 +2014,10 @@ export default function AdminDashboardPage() {
                 {data?.announcements.map((ann) => (
                   <div
                     key={ann.id}
-                    className="rounded-2xl border border-[#263449] bg-[#111C2E] p-4 shadow-sm space-y-1.5"
+                    className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#14B8A6] uppercase">
+                      <span className="font-mono text-xs font-bold text-sky-400 uppercase">
                         {ann.audience}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400">{formatDate(ann.createdAt)}</span>
@@ -2035,7 +2035,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "content" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Website &amp; Content Management</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -2044,14 +2044,14 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-5 shadow-sm space-y-4 text-xs">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-4 text-xs">
                 <div className="space-y-1">
                   <label className="text-slate-300 font-bold">Homepage Hero Headline:</label>
                   <input
                     type="text"
                     defaultValue={data?.websiteContent.heroTitle}
                     id="heroTitleInput"
-                    className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white outline-none focus:border-[#14B8A6]"
+                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white outline-none focus:border-[#14B8A6]"
                   />
                 </div>
 
@@ -2061,7 +2061,7 @@ export default function AdminDashboardPage() {
                     rows={2}
                     defaultValue={data?.websiteContent.heroSubtitle}
                     id="heroSubtitleInput"
-                    className="w-full bg-[#172438] border border-[#263449] rounded-xl p-2.5 text-white outline-none focus:border-[#14B8A6]"
+                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-white outline-none focus:border-[#14B8A6]"
                   />
                 </div>
 
@@ -2072,7 +2072,7 @@ export default function AdminDashboardPage() {
                       type="text"
                       defaultValue={data?.websiteContent.contactEmail}
                       id="contactEmailInput"
-                      className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white outline-none focus:border-[#14B8A6]"
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white outline-none focus:border-[#14B8A6]"
                     />
                   </div>
                   <div className="space-y-1">
@@ -2081,7 +2081,7 @@ export default function AdminDashboardPage() {
                       type="text"
                       defaultValue={data?.websiteContent.supportPhone}
                       id="supportPhoneInput"
-                      className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white outline-none focus:border-[#14B8A6]"
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white outline-none focus:border-[#14B8A6]"
                     />
                   </div>
                 </div>
@@ -2116,7 +2116,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "audit" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Security &amp; Audit Logs</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -2125,11 +2125,11 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449] font-mono">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
                         <th className="p-3.5">Log ID</th>
                         <th className="p-3.5">Action</th>
                         <th className="p-3.5">Actor</th>
@@ -2139,7 +2139,7 @@ export default function AdminDashboardPage() {
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
                       {data?.auditLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-[#172438]/50 transition">
+                        <tr key={log.id} className="hover:bg-[#161C2B]/50 transition">
                           <td className="p-3.5 font-mono text-slate-400 text-[11px]">{log.id}</td>
                           <td className="p-3.5 font-bold text-white">{log.action}</td>
                           <td className="p-3.5 font-mono text-teal-400">{log.actorId}</td>
@@ -2163,7 +2163,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "monitoring" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">System Monitoring &amp; Developer Desk</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -2173,10 +2173,10 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Momo Simulator */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-5 shadow-sm space-y-4">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <Terminal className="h-4 w-4 text-[#14B8A6]" />
+                    <Terminal className="h-4 w-4 text-sky-400" />
                     Mobile Money Transaction Simulator (MTN &amp; Airtel)
                   </div>
                   <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
@@ -2190,7 +2190,7 @@ export default function AdminDashboardPage() {
                     <select
                       value={simProvider}
                       onChange={(e: any) => setSimProvider(e.target.value)}
-                      className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white"
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white"
                     >
                       <option value="MTN">MTN Mobile Money</option>
                       <option value="AIRTEL">Airtel Money</option>
@@ -2202,7 +2202,7 @@ export default function AdminDashboardPage() {
                       type="number"
                       value={simAmount}
                       onChange={(e) => setSimAmount(e.target.value)}
-                      className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white"
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white"
                     />
                   </div>
                   <div>
@@ -2211,7 +2211,7 @@ export default function AdminDashboardPage() {
                       type="text"
                       value={simPhone}
                       onChange={(e) => setSimPhone(e.target.value)}
-                      className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white"
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white"
                     />
                   </div>
                   <div className="flex items-end">
@@ -2240,14 +2240,14 @@ export default function AdminDashboardPage() {
               </div>
 
               {/* Live Double-Entry Ledger Inspector */}
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] overflow-hidden shadow-sm">
-                <div className="p-4 border-b border-[#263449] font-bold text-xs text-white">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
+                <div className="p-4 border-b border-white/[0.08] font-bold text-xs text-white">
                   Real-time Double-Entry Ledger Postings
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse font-mono">
                     <thead>
-                      <tr className="bg-[#172438] text-slate-300 border-b border-[#263449]">
+                      <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08]">
                         <th className="p-3">Entry ID</th>
                         <th className="p-3">Account</th>
                         <th className="p-3">Debit (UGX)</th>
@@ -2277,7 +2277,7 @@ export default function AdminDashboardPage() {
           {/* ========================================================================= */}
           {activeTab === "settings" && (
             <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#263449] pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
                 <div>
                   <h1 className="text-xl sm:text-2xl font-black text-white">Platform Configuration &amp; Policies</h1>
                   <p className="text-xs text-slate-400 mt-0.5">
@@ -2286,14 +2286,14 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#263449] bg-[#111C2E] p-6 shadow-sm max-w-2xl space-y-4 text-xs">
+              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-6 shadow-sm max-w-2xl space-y-4 text-xs">
                 <div className="space-y-1">
                   <label className="text-slate-300 font-bold">Platform Commission Rate (%):</label>
                   <input
                     type="number"
                     defaultValue={data?.settings.commissionPercent}
                     id="commissionInput"
-                    className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white font-mono"
+                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white font-mono"
                   />
                   <p className="text-[10px] text-slate-400">Current standard is 10% platform commission.</p>
                 </div>
@@ -2304,7 +2304,7 @@ export default function AdminDashboardPage() {
                     type="number"
                     defaultValue={data?.settings.minLecturerPayoutUGX}
                     id="minWithdrawalInput"
-                    className="w-full bg-[#172438] border border-[#263449] rounded-xl px-3 py-2 text-white font-mono"
+                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white font-mono"
                   />
                   <p className="text-[10px] text-slate-400">Minimum threshold is UGX 20,000.</p>
                 </div>
@@ -2321,7 +2321,7 @@ export default function AdminDashboardPage() {
                         minLecturerPayoutUGX: minWithdrawal,
                       });
                     }}
-                    className="px-5 py-2 rounded-xl bg-[#14B8A6] hover:bg-teal-600 font-bold text-white transition"
+                    className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-teal-600 font-bold text-white transition"
                   >
                     Save Platform Settings
                   </button>

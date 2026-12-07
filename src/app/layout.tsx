@@ -52,7 +52,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="flex min-h-screen flex-col bg-[#F7F8FA] dark:bg-slate-950 text-[#243244] dark:text-slate-100 font-sans antialiased">
+      <body className="flex min-h-screen flex-col bg-[#F7F8FA] dark:bg-[#0A0D14] text-slate-900 dark:text-slate-100 font-sans antialiased">
         <PwaRegistrar />
         <InstallPrompt />
         <ConnectivityBanner />

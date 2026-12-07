@@ -52,7 +52,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
           setOpen(!open);
           if (!open) loadNotifications();
         }}
-        className="relative inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+        className="relative inline-flex items-center justify-center rounded-xl liquid-glass liquid-interactive p-2 text-slate-700 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/[0.1]"
         aria-label="Notifications"
       >
         <Bell className="h-4 w-4 text-sky-600 dark:text-sky-400" />
@@ -64,7 +64,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl liquid-glass-modal animate-liquid-enter z-50 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
             <span className="text-xs font-extrabold text-slate-900 dark:text-white">
               Notifications ({unreadCount} unread)

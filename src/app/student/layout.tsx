@@ -172,9 +172,9 @@ export default function StudentLayout({
   ];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-slate-50 dark:bg-slate-950 flex flex-col md:flex-row overflow-hidden transition-colors">
+    <div className="h-[100dvh] max-h-[100dvh] bg-slate-50 dark:bg-[#0A0D14] flex flex-col md:flex-row overflow-hidden transition-colors">
       {/* Desktop Sidebar (Left Fixed 64 with Independent Scroll) */}
-      <aside className="hidden md:flex flex-col w-64 glass-nav text-slate-800 dark:text-slate-100 border-r border-slate-200/70 dark:border-white/10 shrink-0 h-full max-h-full overflow-hidden">
+      <aside className="hidden md:flex flex-col w-64 liquid-glass-nav text-slate-800 dark:text-slate-100 border-r border-slate-200/70 dark:border-white/[0.08] shrink-0 h-full max-h-full overflow-hidden">
         {/* Brand Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center justify-between gap-2">
           <Link href="/student/dashboard" className="flex items-center gap-3 min-w-0">
@@ -223,9 +223,9 @@ export default function StudentLayout({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${isActive
-                    ? "bg-sky-500 text-white shadow-xs"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-600 dark:hover:text-sky-300"
+                  className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold liquid-interactive ${isActive
+                    ? "bg-sky-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-300"
                     }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
