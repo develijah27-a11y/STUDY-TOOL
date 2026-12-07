@@ -1,5 +1,6 @@
 {
-  "name": "SomaUG Academic — Ugandan Study Materials",
+  "id": "/",
+  "name": "SomaUG Academic",
   "short_name": "SomaUG",
   "description": "Ugandan Universities & Vocational Notes, Past Papers, and Practical Manuals with Secure Offline Reading.",
   "start_url": "/",
@@ -26,17 +27,8 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    },
-    {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
     }
   ],
-  "categories": [
-    "education",
-    "books",
-    "productivity"
-  ],
+  "categories": ["education", "books", "productivity"],
   "lang": "en-UG"
 }

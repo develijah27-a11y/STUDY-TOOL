@@ -9,21 +9,21 @@
  * within IndexedDB, governed by authenticated Offline Licenses.
  */
 
-const CACHE_NAME_SHELL = "somaug-shell-v1";
-const CACHE_NAME_STATIC = "somaug-static-v1";
+const CACHE_NAME_SHELL = "somaug-shell-v2";
+const CACHE_NAME_STATIC = "somaug-static-v2";
 
 const PRECACHE_URLS = [
   "/",
   "/sign-in",
   "/sign-up",
   "/offline.html",
-  "/manifest.json",
   "/icon-192.png",
   "/icon-512.png",
 ];
 
 // URLs that must NEVER be touched by CacheStorage
 const EXCLUDED_PATTERNS = [
+  /\/manifest\.json$/,
   /\/api\/documents\/.*\/encrypted-chunks/,
   /\/api\/documents\/.*\/download-auth/,
   /\/api\/wallet/,
