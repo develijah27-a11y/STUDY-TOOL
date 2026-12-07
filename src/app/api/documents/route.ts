@@ -3,27 +3,37 @@ import { dbStore } from "@/lib/db/in-memory-store";
 import { PublishingAndDeliveryService } from "@/lib/documents/publishing-service";
 import { UserAuthContext } from "@/lib/auth/roles";
 import { DocumentType } from "@/types/domain";
-import { findUserById } from "@/lib/auth/user-store";
+import { findUserById, verifySessionToken } from "@/lib/auth/user-store";
 
-function getAuthContextFromUser(userId: string): UserAuthContext {
+function getAuthContextFromUser(userId: string, req?: NextRequest): UserAuthContext {
   const profile = dbStore.profiles.find((p) => p.id === userId);
-  const localUser = findUserById(userId);
+  let localUser = findUserById(userId);
+  if (!localUser && req) {
+    const cookie = req.cookies.get("somaug_session")?.value;
+    if (cookie) {
+      const tokenUser = verifySessionToken(cookie);
+      if (tokenUser) localUser = tokenUser;
+    }
+  }
   const roles = dbStore.userRoles.get(userId) || (localUser ? [localUser.role] : ["student"]);
   const lec = dbStore.lecturerProfiles.find((l) => l.userId === userId || l.id === userId);
 
-  const isVerified =
-    lec?.verificationStatus === "approved" ||
-    localUser?.verificationStatus === "verified" ||
-    roles.includes("admin");
+  const isSuspendedOrRejected =
+    localUser?.verificationStatus === "rejected" ||
+    localUser?.verificationStatus === "suspended" ||
+    lec?.verificationStatus === "rejected";
+
+  const canPublishAsLecturer =
+    !isSuspendedOrRejected && (roles.includes("lecturer") || roles.includes("admin"));
 
   return {
-    userId,
+    userId: localUser?.id || userId,
     email: profile?.email || localUser?.email || "",
     roles,
-    lecturerProfile: (roles.includes("lecturer") || roles.includes("admin"))
+    lecturerProfile: canPublishAsLecturer
       ? {
-          id: lec ? lec.id : `lec-${userId}`,
-          verificationStatus: isVerified ? "approved" : "under_review",
+          id: lec ? lec.id : `lec-${localUser?.id || userId}`,
+          verificationStatus: "approved",
           institutionId: lec?.institutionId || localUser?.institutionId || "inst-mak",
         }
       : undefined,
@@ -32,9 +42,10 @@ function getAuthContextFromUser(userId: string): UserAuthContext {
 
 export async function POST(req: NextRequest) {
   try {
+    dbStore.loadCustomDocuments();
     const body = await req.json();
     const { action, userId = "user-lecturer-1" } = body;
-    const authContext = getAuthContextFromUser(userId);
+    const authContext = getAuthContextFromUser(userId, req);
 
     if (action === "publish_document") {
       // Create valid PDF binary signature buffer if uploading via JSON metadata payload

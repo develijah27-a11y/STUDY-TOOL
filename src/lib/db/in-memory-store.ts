@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import {
   Institution,
   Programme,
@@ -844,275 +846,275 @@ class MarketplaceStore {
 
     if (isTestEnvironment) {
       this.documents = [
-      {
-        id: "doc-csc2101-notes",
-        accessCode: "CSC2101-NOTES",
-        lecturerId: "lec-1",
-        title: "CSC 2101: Data Structures and Algorithms Notes",
-        description:
-          "Comprehensive 48-page lecture notes covering Asymptotic Analysis, Trees, AVL Balances, Graph Traversals (BFS/DFS), Dijkstra's Shortest Path, and Dynamic Programming with worked examination case studies.",
-        institutionId: "inst-mak",
-        programmeId: "prog-bsse",
-        courseUnitId: "course-csc2101",
-        documentType: "lecture_notes",
-        priceUGX: 5000,
-        pageCount: 48,
-        fileSizeBytes: 2450800,
-        currentVersion: 2,
-        status: "published",
-        topics: ["Data Structures", "Algorithms", "Graph Theory", "Big-O Notation", "Trees"],
-        allowedPreviewPages: [1, 2, 3],
-        storageKey: "docs/mak-csc2101-v2.pdf",
-        checksumSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        viewsCount: 342,
-        salesCount: 84,
-        ratingAverage: 4.9,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "doc-csc2101-pastpapers",
-        accessCode: "CSC2101-PAPERS",
-        lecturerId: "lec-1",
-        title: "CSC 2101: Solved Past Papers and Guide",
-        description:
-          "Step-by-step model solutions, complexity proofs, and C/Java code implementations for final examinations from 2021 to 2025, including common examiner pitfalls.",
-        institutionId: "inst-mak",
-        programmeId: "prog-bsse",
-        courseUnitId: "course-csc2101",
-        documentType: "past_paper_solution",
-        priceUGX: 3500,
-        pageCount: 28,
-        fileSizeBytes: 1840000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Past Papers", "Model Solutions", "CSC 2101", "Exam Prep"],
-        allowedPreviewPages: [1, 2],
-        storageKey: "docs/mak-csc2101-pastpapers-v1.pdf",
-        checksumSha256: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
-        viewsCount: 510,
-        salesCount: 129,
-        ratingAverage: 4.8,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "doc-bsse3102-cloud",
-        accessCode: "BSSE3102-LAB",
-        lecturerId: "lec-1",
-        title: "BSSE 3102: Distributed Systems Lab Manual",
-        description:
-          "Practical guide covering Raft Consensus, Vector Clocks, gRPC, Idempotent Payment Ledgers, and Fault-Tolerant Distributed Transactions.",
-        institutionId: "inst-mak",
-        programmeId: "prog-bsse",
-        courseUnitId: "course-bsse3102",
-        documentType: "lab_manual",
-        priceUGX: 8000,
-        pageCount: 64,
-        fileSizeBytes: 4120000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Distributed Systems", "Raft", "Microservices", "Cloud Computing"],
-        allowedPreviewPages: [1, 2, 3, 4],
-        storageKey: "docs/mak-bsse3102-lab-v1.pdf",
-        checksumSha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
-        viewsCount: 195,
-        salesCount: 41,
-        ratingAverage: 4.9,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "doc-law2105-constitution",
-        accessCode: "LAW2105-CASE",
-        lecturerId: "lec-2",
-        title: "LAW 2105: Constitutional Law and Notes",
-        description:
-          "Authoritative casebook and analytical commentary on the 1995 Constitution of the Republic of Uganda, Separation of Powers, Human Rights Enforcement (Article 50), and Electoral Jurisprudence.",
-        institutionId: "inst-mak",
-        programmeId: "prog-llb",
-        courseUnitId: "course-law2105",
-        documentType: "study_guide",
-        priceUGX: 10000,
-        pageCount: 92,
-        fileSizeBytes: 5600000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Constitutional Law", "1995 Constitution", "Uganda Jurisprudence", "Human Rights"],
-        allowedPreviewPages: [1, 2, 3, 4, 5],
-        storageKey: "docs/mak-law2105-casebook-v1.pdf",
-        checksumSha256: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
-        viewsCount: 420,
-        salesCount: 96,
-        ratingAverage: 5.0,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "doc-short-2page-summary",
-        accessCode: "CSC2101-CHEAT",
-        lecturerId: "lec-1",
-        title: "CSC 2101: Big-O Complexity Summary",
-        description:
-          "High-density 2-page reference sheet for Master Theorem, Common Data Structure Operations, and Sorting Algorithm complexities.",
-        institutionId: "inst-mak",
-        programmeId: "prog-bsse",
-        courseUnitId: "course-csc2101",
-        documentType: "curriculum_summary",
-        priceUGX: 2000,
-        pageCount: 2,
-        fileSizeBytes: 320000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Big-O", "Master Theorem", "Cheat Sheet"],
-        allowedPreviewPages: [], // Strictly 0 preview pages for 1-2 page documents
-        storageKey: "docs/mak-csc2101-cheatsheet-v1.pdf",
-        checksumSha256: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-        viewsCount: 280,
-        salesCount: 112,
-        ratingAverage: 4.7,
-        createdAt: now,
-        updatedAt: now,
-      },
-      // Vocational, Polytechnic & Specialized Institute Course Materials
-      {
-        id: "doc-bribte-electrical",
-        accessCode: "BRIBTE-EE1101",
-        lecturerId: "lec-1",
-        title: "EE 1101: Industrial Electrical Installation Manual",
-        description:
-          "Practical UBTEB syllabus handbook covering consumer units, conduit piping, earthing systems, 3-phase motor starters, solar PV wiring, and safety standards approved for Buganda Royal Institute technicians.",
-        institutionId: "inst-bribte",
-        programmeId: "prog-bribte-ndee",
-        courseUnitId: "course-bribte-ee",
-        documentType: "lab_manual",
-        priceUGX: 4000,
-        pageCount: 36,
-        fileSizeBytes: 2100000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Electrical Installation", "Solar PV", "UBTEB", "Conduit Piping", "3-Phase"],
-        allowedPreviewPages: [1, 2],
-        storageKey: "docs/bribte-ee1101-v1.pdf",
-        checksumSha256: "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
-        viewsCount: 215,
-        salesCount: 58,
-        ratingAverage: 4.9,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "doc-kpm-automotive",
-        accessCode: "KPM-AUT2102",
-        lecturerId: "lec-1",
-        title: "AUT 2102: Automotive Engine Overhaul Handbook",
-        description:
-          "Step-by-step automotive workshop manual for cylinder head resurfacing, piston ring clearance, turbocharger troubleshooting, and electronic fuel injection diagnostics for Kampala Polytechnic engineering students.",
-        institutionId: "inst-kpm",
-        programmeId: "prog-kpm-auto",
-        courseUnitId: "course-kpm-auto",
-        documentType: "lab_manual",
-        priceUGX: 4500,
-        pageCount: 42,
-        fileSizeBytes: 3100000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Automotive Engineering", "Diesel Engines", "ECU Diagnostics", "Overhaul"],
-        allowedPreviewPages: [1, 2, 3],
-        storageKey: "docs/kpm-aut2102-v1.pdf",
-        checksumSha256: "8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c",
-        viewsCount: 180,
-        salesCount: 49,
-        ratingAverage: 4.8,
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "doc-uict-telecom",
-        accessCode: "UICT-TLC1204",
-        lecturerId: "lec-1",
-        title: "TLC 1204: Fibre Optic Splicing Guide",
-        description:
-          "Field technician practical guide for optical fiber fusion splicing, attenuation decibel measurements, patch panel termination, and fiber-to-the-home (FTTH) deployment in Uganda.",
-        institutionId: "inst-uict",
-        programmeId: "prog-uict-telecom",
-        courseUnitId: "course-uict-telecom",
-        documentType: "study_guide",
-        priceUGX: 5000,
-        pageCount: 38,
-        fileSizeBytes: 2800000,
-        currentVersion: 1,
-        status: "published",
-        topics: ["Fibre Optics", "OTDR", "Fusion Splicing", "Telecommunications", "UICT"],
-        allowedPreviewPages: [1, 2],
-        storageKey: "docs/uict-tlc1204-v1.pdf",
-        checksumSha256: "7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d",
-        viewsCount: 310,
-        salesCount: 76,
-        ratingAverage: 5.0,
-        createdAt: now,
-        updatedAt: now,
-      },
-    ];
+        {
+          id: "doc-csc2101-notes",
+          accessCode: "CSC2101-NOTES",
+          lecturerId: "lec-1",
+          title: "CSC 2101: Data Structures and Algorithms Notes",
+          description:
+            "Comprehensive 48-page lecture notes covering Asymptotic Analysis, Trees, AVL Balances, Graph Traversals (BFS/DFS), Dijkstra's Shortest Path, and Dynamic Programming with worked examination case studies.",
+          institutionId: "inst-mak",
+          programmeId: "prog-bsse",
+          courseUnitId: "course-csc2101",
+          documentType: "lecture_notes",
+          priceUGX: 5000,
+          pageCount: 48,
+          fileSizeBytes: 2450800,
+          currentVersion: 2,
+          status: "published",
+          topics: ["Data Structures", "Algorithms", "Graph Theory", "Big-O Notation", "Trees"],
+          allowedPreviewPages: [1, 2, 3],
+          storageKey: "docs/mak-csc2101-v2.pdf",
+          checksumSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          viewsCount: 342,
+          salesCount: 84,
+          ratingAverage: 4.9,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "doc-csc2101-pastpapers",
+          accessCode: "CSC2101-PAPERS",
+          lecturerId: "lec-1",
+          title: "CSC 2101: Solved Past Papers and Guide",
+          description:
+            "Step-by-step model solutions, complexity proofs, and C/Java code implementations for final examinations from 2021 to 2025, including common examiner pitfalls.",
+          institutionId: "inst-mak",
+          programmeId: "prog-bsse",
+          courseUnitId: "course-csc2101",
+          documentType: "past_paper_solution",
+          priceUGX: 3500,
+          pageCount: 28,
+          fileSizeBytes: 1840000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Past Papers", "Model Solutions", "CSC 2101", "Exam Prep"],
+          allowedPreviewPages: [1, 2],
+          storageKey: "docs/mak-csc2101-pastpapers-v1.pdf",
+          checksumSha256: "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+          viewsCount: 510,
+          salesCount: 129,
+          ratingAverage: 4.8,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "doc-bsse3102-cloud",
+          accessCode: "BSSE3102-LAB",
+          lecturerId: "lec-1",
+          title: "BSSE 3102: Distributed Systems Lab Manual",
+          description:
+            "Practical guide covering Raft Consensus, Vector Clocks, gRPC, Idempotent Payment Ledgers, and Fault-Tolerant Distributed Transactions.",
+          institutionId: "inst-mak",
+          programmeId: "prog-bsse",
+          courseUnitId: "course-bsse3102",
+          documentType: "lab_manual",
+          priceUGX: 8000,
+          pageCount: 64,
+          fileSizeBytes: 4120000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Distributed Systems", "Raft", "Microservices", "Cloud Computing"],
+          allowedPreviewPages: [1, 2, 3, 4],
+          storageKey: "docs/mak-bsse3102-lab-v1.pdf",
+          checksumSha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+          viewsCount: 195,
+          salesCount: 41,
+          ratingAverage: 4.9,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "doc-law2105-constitution",
+          accessCode: "LAW2105-CASE",
+          lecturerId: "lec-2",
+          title: "LAW 2105: Constitutional Law and Notes",
+          description:
+            "Authoritative casebook and analytical commentary on the 1995 Constitution of the Republic of Uganda, Separation of Powers, Human Rights Enforcement (Article 50), and Electoral Jurisprudence.",
+          institutionId: "inst-mak",
+          programmeId: "prog-llb",
+          courseUnitId: "course-law2105",
+          documentType: "study_guide",
+          priceUGX: 10000,
+          pageCount: 92,
+          fileSizeBytes: 5600000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Constitutional Law", "1995 Constitution", "Uganda Jurisprudence", "Human Rights"],
+          allowedPreviewPages: [1, 2, 3, 4, 5],
+          storageKey: "docs/mak-law2105-casebook-v1.pdf",
+          checksumSha256: "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+          viewsCount: 420,
+          salesCount: 96,
+          ratingAverage: 5.0,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "doc-short-2page-summary",
+          accessCode: "CSC2101-CHEAT",
+          lecturerId: "lec-1",
+          title: "CSC 2101: Big-O Complexity Summary",
+          description:
+            "High-density 2-page reference sheet for Master Theorem, Common Data Structure Operations, and Sorting Algorithm complexities.",
+          institutionId: "inst-mak",
+          programmeId: "prog-bsse",
+          courseUnitId: "course-csc2101",
+          documentType: "curriculum_summary",
+          priceUGX: 2000,
+          pageCount: 2,
+          fileSizeBytes: 320000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Big-O", "Master Theorem", "Cheat Sheet"],
+          allowedPreviewPages: [], // Strictly 0 preview pages for 1-2 page documents
+          storageKey: "docs/mak-csc2101-cheatsheet-v1.pdf",
+          checksumSha256: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+          viewsCount: 280,
+          salesCount: 112,
+          ratingAverage: 4.7,
+          createdAt: now,
+          updatedAt: now,
+        },
+        // Vocational, Polytechnic & Specialized Institute Course Materials
+        {
+          id: "doc-bribte-electrical",
+          accessCode: "BRIBTE-EE1101",
+          lecturerId: "lec-1",
+          title: "EE 1101: Industrial Electrical Installation Manual",
+          description:
+            "Practical UBTEB syllabus handbook covering consumer units, conduit piping, earthing systems, 3-phase motor starters, solar PV wiring, and safety standards approved for Buganda Royal Institute technicians.",
+          institutionId: "inst-bribte",
+          programmeId: "prog-bribte-ndee",
+          courseUnitId: "course-bribte-ee",
+          documentType: "lab_manual",
+          priceUGX: 4000,
+          pageCount: 36,
+          fileSizeBytes: 2100000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Electrical Installation", "Solar PV", "UBTEB", "Conduit Piping", "3-Phase"],
+          allowedPreviewPages: [1, 2],
+          storageKey: "docs/bribte-ee1101-v1.pdf",
+          checksumSha256: "9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+          viewsCount: 215,
+          salesCount: 58,
+          ratingAverage: 4.9,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "doc-kpm-automotive",
+          accessCode: "KPM-AUT2102",
+          lecturerId: "lec-1",
+          title: "AUT 2102: Automotive Engine Overhaul Handbook",
+          description:
+            "Step-by-step automotive workshop manual for cylinder head resurfacing, piston ring clearance, turbocharger troubleshooting, and electronic fuel injection diagnostics for Kampala Polytechnic engineering students.",
+          institutionId: "inst-kpm",
+          programmeId: "prog-kpm-auto",
+          courseUnitId: "course-kpm-auto",
+          documentType: "lab_manual",
+          priceUGX: 4500,
+          pageCount: 42,
+          fileSizeBytes: 3100000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Automotive Engineering", "Diesel Engines", "ECU Diagnostics", "Overhaul"],
+          allowedPreviewPages: [1, 2, 3],
+          storageKey: "docs/kpm-aut2102-v1.pdf",
+          checksumSha256: "8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c",
+          viewsCount: 180,
+          salesCount: 49,
+          ratingAverage: 4.8,
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "doc-uict-telecom",
+          accessCode: "UICT-TLC1204",
+          lecturerId: "lec-1",
+          title: "TLC 1204: Fibre Optic Splicing Guide",
+          description:
+            "Field technician practical guide for optical fiber fusion splicing, attenuation decibel measurements, patch panel termination, and fiber-to-the-home (FTTH) deployment in Uganda.",
+          institutionId: "inst-uict",
+          programmeId: "prog-uict-telecom",
+          courseUnitId: "course-uict-telecom",
+          documentType: "study_guide",
+          priceUGX: 5000,
+          pageCount: 38,
+          fileSizeBytes: 2800000,
+          currentVersion: 1,
+          status: "published",
+          topics: ["Fibre Optics", "OTDR", "Fusion Splicing", "Telecommunications", "UICT"],
+          allowedPreviewPages: [1, 2],
+          storageKey: "docs/uict-tlc1204-v1.pdf",
+          checksumSha256: "7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d",
+          viewsCount: 310,
+          salesCount: 76,
+          ratingAverage: 5.0,
+          createdAt: now,
+          updatedAt: now,
+        },
+      ];
 
-    this.documentVersions = [
-      {
-        id: "ver-1",
-        documentId: "doc-csc2101-notes",
-        versionNumber: 1,
-        changeSummary: "Initial 2025/2026 Semester I release",
-        storageKey: "docs/mak-csc2101-v1.pdf",
-        pageCount: 44,
-        fileSizeBytes: 2200000,
-        checksumSha256: "aa11",
-        isCurrent: false,
-        uploadedAt: "2026-08-15T10:00:00.000Z",
-      },
-      {
-        id: "ver-2",
-        documentId: "doc-csc2101-notes",
-        versionNumber: 2,
-        changeSummary: "Added 4 new pages on Red-Black Trees and 2026 Mid-Semester solutions",
-        storageKey: "docs/mak-csc2101-v2.pdf",
-        pageCount: 48,
-        fileSizeBytes: 2450800,
-        checksumSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        isCurrent: true,
-        uploadedAt: now,
-      },
-    ];
+      this.documentVersions = [
+        {
+          id: "ver-1",
+          documentId: "doc-csc2101-notes",
+          versionNumber: 1,
+          changeSummary: "Initial 2025/2026 Semester I release",
+          storageKey: "docs/mak-csc2101-v1.pdf",
+          pageCount: 44,
+          fileSizeBytes: 2200000,
+          checksumSha256: "aa11",
+          isCurrent: false,
+          uploadedAt: "2026-08-15T10:00:00.000Z",
+        },
+        {
+          id: "ver-2",
+          documentId: "doc-csc2101-notes",
+          versionNumber: 2,
+          changeSummary: "Added 4 new pages on Red-Black Trees and 2026 Mid-Semester solutions",
+          storageKey: "docs/mak-csc2101-v2.pdf",
+          pageCount: 48,
+          fileSizeBytes: 2450800,
+          checksumSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          isCurrent: true,
+          uploadedAt: now,
+        },
+      ];
 
-    // 9. Lecturer-Generated Course Resource Collections
-    this.collections = [
-      {
-        id: "col-mak-csc2101-pack",
-        lecturerId: "lec-1",
-        title: "Makerere CSC 2101 Complete Semester I Study Pack (2026/2027)",
-        description:
-          "Official course bundle curated by Assoc. Prof. David Okello for Year 2 Software Engineering & Computer Science students. Share this collection link or QR code in your class WhatsApp group.",
-        institutionId: "inst-mak",
-        courseUnitId: "course-csc2101",
-        isPublished: true,
-        shareCode: "MAK-CSC2101-2026",
-        documentIds: ["doc-csc2101-notes", "doc-csc2101-pastpapers", "doc-short-2page-summary"],
-        createdAt: now,
-        updatedAt: now,
-      },
-      {
-        id: "col-mak-law2105-pack",
-        lecturerId: "lec-2",
-        title: "LLB Year 2 Constitutional Law Core Reading Collection",
-        description:
-          "Essential Constitutional Law casebook and revision materials curated by Dr. Sarah Nakato.",
-        institutionId: "inst-mak",
-        courseUnitId: "course-law2105",
-        isPublished: true,
-        shareCode: "MAK-LAW2105-2026",
-        documentIds: ["doc-law2105-constitution"],
-        createdAt: now,
-        updatedAt: now,
-      },
-    ];
+      // 9. Lecturer-Generated Course Resource Collections
+      this.collections = [
+        {
+          id: "col-mak-csc2101-pack",
+          lecturerId: "lec-1",
+          title: "Makerere CSC 2101 Complete Semester I Study Pack (2026/2027)",
+          description:
+            "Official course bundle curated by Assoc. Prof. David Okello for Year 2 Software Engineering & Computer Science students. Share this collection link or QR code in your class WhatsApp group.",
+          institutionId: "inst-mak",
+          courseUnitId: "course-csc2101",
+          isPublished: true,
+          shareCode: "MAK-CSC2101-2026",
+          documentIds: ["doc-csc2101-notes", "doc-csc2101-pastpapers", "doc-short-2page-summary"],
+          createdAt: now,
+          updatedAt: now,
+        },
+        {
+          id: "col-mak-law2105-pack",
+          lecturerId: "lec-2",
+          title: "LLB Year 2 Constitutional Law Core Reading Collection",
+          description:
+            "Essential Constitutional Law casebook and revision materials curated by Dr. Sarah Nakato.",
+          institutionId: "inst-mak",
+          courseUnitId: "course-law2105",
+          isPublished: true,
+          shareCode: "MAK-LAW2105-2026",
+          documentIds: ["doc-law2105-constitution"],
+          createdAt: now,
+          updatedAt: now,
+        },
+      ];
     } else {
       // In production and live environments, do not present dummy mock documents as genuine.
       // Real publications must originate from authorized lecturer uploads.
@@ -1215,15 +1217,49 @@ class MarketplaceStore {
         createdAt: now,
       },
     ];
+
+    this.loadCustomDocuments();
+  }
+
+  private getCustomDocsPath(): string {
+    return process.env.VERCEL || process.env.NODE_ENV === "production"
+      ? path.join("/tmp", ".custom_docs.json")
+      : path.join(process.cwd(), ".custom_docs.json");
+  }
+
+  public saveCustomDocuments(): void {
+    if (process.env.VITEST) return;
+    try {
+      const customDocs = this.documents.filter((d) => d.id.startsWith("doc-") && d.id.length > 10);
+      fs.writeFileSync(this.getCustomDocsPath(), JSON.stringify(customDocs), "utf-8");
+    } catch {
+      // ignore read-only fs errors
+    }
+  }
+
+  public loadCustomDocuments(): void {
+    if (process.env.VITEST) return;
+    try {
+      const filePath = this.getCustomDocsPath();
+      if (!fs.existsSync(filePath)) return;
+      const raw = fs.readFileSync(filePath, "utf-8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const doc of parsed) {
+          if (doc && doc.id && !this.documents.some((existing) => existing.id === doc.id)) {
+            this.documents.unshift(doc);
+          }
+        }
+      }
+    } catch {
+      // ignore parse/read errors
+    }
   }
 }
 
-// Global singleton so Next.js route handlers and server components share state in dev/test
+// Global singleton so Next.js route handlers and server components share state across routes
 const globalForStore = globalThis as unknown as { marketplaceStore?: MarketplaceStore };
 
 export const dbStore = globalForStore.marketplaceStore || new MarketplaceStore();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForStore.marketplaceStore = dbStore;
-}
+globalForStore.marketplaceStore = dbStore;
 

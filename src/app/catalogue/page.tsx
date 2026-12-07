@@ -70,7 +70,7 @@ export default function CataloguePage() {
   const [selectedInstitution, setSelectedInstitution] = useState("all");
   const [selectedCourse, setSelectedCourse] = useState("all");
   const [selectedType, setSelectedType] = useState("all");
-  const [maxPrice, setMaxPrice] = useState<number>(50000);
+  const [maxPrice, setMaxPrice] = useState<number>(100000);
   const [prioritizeAcademicProfile, setPrioritizeAcademicProfile] = useState(false);
   const [sortBy, setSortBy] = useState<"relevant" | "price_asc" | "price_desc" | "sales">("relevant");
 
@@ -105,7 +105,17 @@ export default function CataloguePage() {
         const res = await fetch("/api/catalogue");
         if (res.ok) {
           const data = await res.json();
-          setDocuments(Array.isArray(data?.documents) ? data.documents : []);
+          const apiDocs: EnrichedDoc[] = Array.isArray(data?.documents) ? data.documents : [];
+          let mergedDocs = apiDocs;
+          try {
+            const localDocs: EnrichedDoc[] = JSON.parse(localStorage.getItem("somaug_published_docs") || "[]");
+            if (Array.isArray(localDocs) && localDocs.length > 0) {
+              const seen = new Set(apiDocs.map((d) => d.id));
+              const extra = localDocs.filter((d) => d && d.id && !seen.has(d.id));
+              mergedDocs = [...extra, ...apiDocs];
+            }
+          } catch { }
+          setDocuments(mergedDocs);
           setInstitutions(Array.isArray(data?.institutions) ? data.institutions : []);
           setCourses(Array.isArray(data?.courses) ? data.courses : []);
         } else {
@@ -140,21 +150,22 @@ export default function CataloguePage() {
     list = list.filter((d) => (d.priceUGX ?? 0) <= maxPrice);
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      list = list.filter((d) =>
-        [
+      const terms = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      list = list.filter((d) => {
+        const searchable = [
           d.title || "",
           d.description || "",
           d.courseCode || "",
           d.courseName || "",
           d.lecturerName || "",
+          d.institutionName || "",
           d.institutionShortCode || "",
           ...(Array.isArray(d.topics) ? d.topics : []),
         ]
           .join(" ")
-          .toLowerCase()
-          .includes(q)
-      );
+          .toLowerCase();
+        return terms.every((term) => searchable.includes(term));
+      });
     }
 
     if (sortBy === "price_asc") {

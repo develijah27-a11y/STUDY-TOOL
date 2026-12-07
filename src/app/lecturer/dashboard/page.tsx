@@ -218,11 +218,12 @@ function LecturerDashboardContent() {
         }
       }
 
-      // 2. Fetch catalogue documents authored by this lecturer
+      // 2. Fetch catalogue documents + merge locally persisted publications
       const catRes = await fetch("/api/catalogue");
+      let apiDocs: PublishedDoc[] = [];
       if (catRes.ok) {
         const catData = await catRes.json();
-        const docs = (catData.documents || []).map((d: any) => ({
+        apiDocs = (catData.documents || []).map((d: any) => ({
           id: d.id,
           accessCode: d.accessCode || d.id,
           title: d.title,
@@ -242,8 +243,40 @@ function LecturerDashboardContent() {
           status: (d.status as any) || "published",
           updatedAt: d.updatedAt,
         }));
-        setMyDocuments(docs);
       }
+
+      try {
+        const localPublished = JSON.parse(localStorage.getItem("somaug_published_docs") || "[]");
+        if (Array.isArray(localPublished) && localPublished.length > 0) {
+          const seenIds = new Set(apiDocs.map((d) => d.id));
+          const extraLocal: PublishedDoc[] = localPublished
+            .filter((d: any) => d && d.id && !seenIds.has(d.id))
+            .map((d: any) => ({
+              id: d.id,
+              accessCode: d.accessCode || d.id,
+              title: d.title,
+              description: d.description,
+              courseCode: d.courseCode || d.courseName || "Course",
+              courseName: d.courseName || "Course Material",
+              institutionShortCode: d.institutionShortCode || "UG",
+              priceUGX: d.priceUGX,
+              pageCount: d.pageCount || 1,
+              currentVersion: d.currentVersion || 1,
+              topics: d.topics || [],
+              salesCount: d.salesCount || 0,
+              viewsCount: d.viewsCount || 1,
+              uniqueReaders: d.uniqueReaders || 0,
+              readingProgressAvg: 100,
+              ratingAverage: d.ratingAverage || 5.0,
+              status: (d.status as any) || "published",
+              updatedAt: d.updatedAt || new Date().toISOString(),
+            }));
+          setMyDocuments([...extraLocal, ...apiDocs]);
+          return;
+        }
+      } catch { }
+
+      setMyDocuments(apiDocs);
     } catch (err) {
       console.error("Failed to load lecturer data:", err);
     } finally {
@@ -340,6 +373,24 @@ function LecturerDashboardContent() {
         setPublishError(data.error || "Failed to publish document.");
         return;
       }
+
+      // Persist locally as well so newly published docs appear immediately in catalogue/search
+      try {
+        const localPublished = JSON.parse(localStorage.getItem("somaug_published_docs") || "[]");
+        const enrichedLocalDoc = {
+          ...data.document,
+          courseName: pubCourseName || data.document.courseUnitId,
+          courseCode: pubCourseName || data.document.courseUnitId,
+          institutionName: currentUser.institutionName || "University",
+          institutionShortCode: pubInstitution.replace("inst-", "").toUpperCase(),
+          lecturerName: currentUser.fullName || "Verified Lecturer",
+          lecturerVerified: true,
+        };
+        localStorage.setItem(
+          "somaug_published_docs",
+          JSON.stringify([enrichedLocalDoc, ...localPublished.filter((d: any) => d.id !== enrichedLocalDoc.id)])
+        );
+      } catch { }
 
       setPublishSuccessMsg(
         `Material successfully published! Access Code: ${data.document.accessCode}. It is now live in the student catalogue.`

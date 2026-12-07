@@ -183,6 +183,7 @@ export class PublishingAndDeliveryService {
 
     dbStore.documents.unshift(newDoc);
     dbStore.documentVersions.push(versionRecord);
+    dbStore.saveCustomDocuments();
 
     return {
       success: true,
