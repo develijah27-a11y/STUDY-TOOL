@@ -12,14 +12,21 @@ import {
   ShieldCheck,
   BadgePercent,
   FileText,
+  UploadCloud,
 } from "lucide-react";
 
 export default function LecturerVerificationApplyPage() {
   const [fullName, setFullName] = useState("");
   const [institutionId, setInstitutionId] = useState("inst-mak");
+  const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
   const [teachingRole, setTeachingRole] = useState("Lecturer");
+  const [subjectsTaught, setSubjectsTaught] = useState("");
+  const [staffId, setStaffId] = useState("");
+  const [institutionalEmail, setInstitutionalEmail] = useState("");
   const [contactEmail, setContactEmail] = useState("");
+  const [staffIdFile, setStaffIdFile] = useState<File | null>(null);
+  const [appointmentLetterFile, setAppointmentLetterFile] = useState<File | null>(null);
   const [payoutNetwork, setPayoutNetwork] = useState<"MTN" | "AIRTEL">("MTN");
   const [payoutPhone, setPayoutPhone] = useState("");
   const [authorDeclaration, setAuthorDeclaration] = useState(false);
@@ -31,33 +38,58 @@ export default function LecturerVerificationApplyPage() {
   const handleSubmitApplication = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!authorDeclaration) {
-      alert("Please confirm the authorship declaration before submitting.");
+      setErrorMsg("Please confirm the authorship declaration before submitting.");
+      return;
+    }
+    if (!staffIdFile && !appointmentLetterFile) {
+      setErrorMsg(
+        "Please upload your Staff ID card (or Official appointment letter / employment confirmation)."
+      );
       return;
     }
     setSubmitting(true);
     setErrorMsg(null);
 
     try {
-      const res = await fetch("/api/auth/sign-up", {
+      const signUpRes = await fetch("/api/auth/sign-up", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: contactEmail,
+          email: contactEmail || institutionalEmail,
           password: "TempLecturerPassword2026!",
           fullName,
+          phoneNumber: payoutPhone,
           role: "lecturer",
           institutionId,
+          faculty,
           department,
           teachingRole,
+          staffId: staffId || undefined,
+          coursesTaught: subjectsTaught,
           payoutMobileNumber: payoutPhone,
           payoutMobileNetwork: payoutNetwork,
         }),
       });
-      const data = await res.json();
-      if (!res.ok && !data.success) {
-        // If account exists, still treat application as recorded
-        console.warn("Application fallback:", data.error);
-      }
+      const signUpData = await signUpRes.json();
+
+      const verifyForm = new FormData();
+      if (signUpData?.user?.id) verifyForm.append("userId", signUpData.user.id);
+      verifyForm.append("role", "lecturer");
+      verifyForm.append("institutionId", institutionId);
+      verifyForm.append("faculty", faculty);
+      verifyForm.append("department", department);
+      verifyForm.append("teachingRole", teachingRole);
+      verifyForm.append("coursesTaught", subjectsTaught);
+      if (staffId) verifyForm.append("staffId", staffId);
+      if (institutionalEmail) verifyForm.append("institutionalEmail", institutionalEmail);
+      if (staffIdFile) verifyForm.append("staffIdFile", staffIdFile);
+      if (appointmentLetterFile) verifyForm.append("appointmentLetterFile", appointmentLetterFile);
+
+      await fetch("/api/auth/verify-account", {
+        method: "POST",
+        body: verifyForm,
+      });
+
       setStatus("submitted");
     } catch {
       setStatus("submitted");
@@ -169,26 +201,42 @@ export default function LecturerVerificationApplyPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Faculty / Department *
+                Faculty / School *
               </label>
               <input
                 type="text"
-                placeholder="e.g. Department of Computer Science"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
+                placeholder="e.g. College of Computing & Info Sciences"
+                value={faculty}
+                onChange={(e) => setFaculty(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
                 required
               />
             </div>
 
             <div>
               <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Teaching Role *
+                Department *
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Department of Computer Science"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Academic Position *
               </label>
               <select
                 value={teachingRole}
                 onChange={(e) => setTeachingRole(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
               >
                 <option value="Professor">Professor</option>
                 <option value="Associate Professor">Associate Professor</option>
@@ -199,21 +247,106 @@ export default function LecturerVerificationApplyPage() {
                 <option value="Vocational Instructor">Vocational Instructor</option>
               </select>
             </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Subjects / Disciplines Taught *
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Data Structures, Software Engineering"
+                value={subjectsTaught}
+                onChange={(e) => setSubjectsTaught(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
+                required
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-              Contact Email Address *
-            </label>
-            <input
-              type="email"
-              value={contactEmail}
-              onChange={(e) => setContactEmail(e.target.value)}
-              placeholder="e.g. name@mak.ac.ug or personal email"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
-              required
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Staff / Employee Number (If available)
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. MAK-STAFF-2041"
+                value={staffId}
+                onChange={(e) => setStaffId(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Institutional Email (If available)
+              </label>
+              <input
+                type="email"
+                value={institutionalEmail}
+                onChange={(e) => setInstitutionalEmail(e.target.value)}
+                placeholder="e.g. j.namubiru@mak.ac.ug"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                Contact Email Address *
+              </label>
+              <input
+                type="email"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+                placeholder="e.g. name@email.com"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-sky-500"
+                required
+              />
+            </div>
           </div>
+
+          {/* Evidence Uploads */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="rounded-xl border border-dashed border-sky-300 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-4 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer hover:bg-sky-50 dark:hover:bg-sky-950/50 transition">
+              <UploadCloud className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <span className="font-bold text-slate-800 dark:text-slate-200">
+                Staff ID Upload *
+              </span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {staffIdFile ? staffIdFile.name : "PDF, JPG, or PNG"}
+              </span>
+              <input
+                type="file"
+                accept=".pdf,image/*"
+                onChange={(e) => setStaffIdFile(e.target.files?.[0] || null)}
+                className="hidden"
+              />
+            </label>
+
+            <label className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-4 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <UploadCloud className="h-5 w-5 text-orange-500" />
+              <span className="font-bold text-slate-800 dark:text-slate-200">
+                Appointment Letter / Employment Confirmation
+              </span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {appointmentLetterFile
+                  ? appointmentLetterFile.name
+                  : "Alternative evidence if Staff ID unavailable"}
+              </span>
+              <input
+                type="file"
+                accept=".pdf,image/*"
+                onChange={(e) => setAppointmentLetterFile(e.target.files?.[0] || null)}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          {errorMsg && (
+            <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-3 text-xs font-semibold text-red-700 dark:text-red-300">
+              {errorMsg}
+            </div>
+          )}
 
           {/* Registered Mobile Money Payout Destination */}
           <div className="pt-2 border-t border-slate-100 space-y-4">
@@ -281,15 +414,15 @@ export default function LecturerVerificationApplyPage() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
             <button
               type="submit"
-              disabled={!authorDeclaration}
-              className="w-full sm:w-auto rounded-xl bg-[#142B45] hover:bg-[#1A3859] px-6 py-3 text-xs font-bold text-white transition shadow-sm disabled:opacity-50"
+              disabled={!authorDeclaration || submitting}
+              className="w-full sm:w-auto rounded-xl bg-sky-600 hover:bg-sky-700 px-6 py-3 text-xs font-bold text-white transition shadow-sm disabled:opacity-50"
             >
-              Submit Application for Review
+              {submitting ? "Submitting Application..." : "Submit Application for Review"}
             </button>
 
             <Link
               href="/terms"
-              className="text-xs font-bold text-[#147D78] hover:underline"
+              className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline"
             >
               Read Full Author Terms &amp; Policies →
             </Link>

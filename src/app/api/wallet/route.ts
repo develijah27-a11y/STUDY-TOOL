@@ -12,7 +12,10 @@ import {
   syncDocumentsFromSupabase,
   syncWalletAndEntitlementsFromSupabase,
 } from "@/lib/supabase/persistence";
-import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
+import {
+  sendPurchaseReceiptEmail,
+  sendTransactionalNotification,
+} from "@/lib/notifications/notification-service";
 
 function hashPin(pin: string): string {
   return crypto.createHash("sha256").update(pin.trim()).digest("hex");
@@ -398,12 +401,27 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        await sendTransactionalNotification({
+        const studentProfile = dbStore.profiles.find((p) => p.id === targetStudentId);
+        const inst = purchasedDoc
+          ? dbStore.institutions.find((i) => i.id === purchasedDoc.institutionId)
+          : undefined;
+        const course = purchasedDoc
+          ? dbStore.courses.find((c) => c.id === purchasedDoc.courseUnitId)
+          : undefined;
+
+        await sendPurchaseReceiptEmail({
           userId: targetStudentId,
-          email: studentUser?.email,
-          category: "purchase",
-          title: "Study Material Unlocked",
-          message: `Receipt ${res.order.receiptReference}: You unlocked "${purchasedDoc?.title || "Study Material"}" for UGX ${res.order.grossAmountUGX.toLocaleString()}.`,
+          studentName: studentUser?.fullName || studentProfile?.fullName || "Student",
+          studentEmail: studentUser?.email || studentProfile?.email,
+          documentId: body.documentId,
+          documentTitle: purchasedDoc?.title || "Study Material",
+          institutionName: inst?.name,
+          courseName: course?.name,
+          lecturerName: lecProfile?.fullName,
+          receiptReference: res.order.receiptReference,
+          orderNumber: res.order.orderNumber,
+          amountUGX: res.order.grossAmountUGX,
+          purchasedAt: res.order.createdAt,
         });
 
         if (lecProfile?.userId) {

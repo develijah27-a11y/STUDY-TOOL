@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { formatUGX } from "@/lib/utils";
 import { DocumentReviews } from "@/components/reviews/DocumentReviews";
+import { PurchaseReceiptCard } from "@/components/receipts/PurchaseReceiptCard";
 import {
   CheckCircle2,
   Building2,
@@ -779,52 +780,19 @@ export default function DocumentDetailPage() {
 
             {/* Official Digital Purchase Receipt */}
             {receipt && (
-              <div className="rounded-xl border border-emerald-300 bg-emerald-50/70 p-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between border-b border-emerald-200 pb-2">
-                  <div className="flex items-center gap-1.5 font-extrabold text-emerald-950">
-                    <Receipt className="h-4 w-4 text-emerald-700" />
-                    <span>Official Transaction Receipt</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopyReceipt}
-                    className="text-[10px] font-bold text-emerald-800 hover:underline flex items-center gap-1"
-                  >
-                    <Copy className="h-3 w-3" />
-                    {copiedReceipt ? "Copied" : "Copy"}
-                  </button>
-                </div>
-
-                <div className="space-y-1 font-mono text-[11px] text-slate-700 dark:text-slate-300">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Ref:</span>
-                    <span className="font-bold text-slate-900 dark:text-white">{receipt.receiptReference}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Order:</span>
-                    <span className="font-bold text-slate-900 dark:text-white">{receipt.orderNumber}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Amount Paid:</span>
-                    <span className="font-extrabold text-emerald-800">{formatUGX(receipt.grossAmountUGX)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">Time:</span>
-                    <span>{receipt.purchasedAt}</span>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-emerald-200 flex items-center justify-between">
-                  <span className="text-[10px] text-emerald-800 font-bold">Ledger Status: Authoritative</span>
-                  <Link
-                    href={`/student/read/${doc.id}`}
-                    className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-900 hover:underline"
-                  >
-                    <span>Read Now</span>
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
+              <PurchaseReceiptCard
+                receipt={{
+                  orderNumber: receipt.orderNumber,
+                  receiptReference: receipt.receiptReference,
+                  grossAmountUGX: receipt.grossAmountUGX,
+                  purchasedAt: receipt.purchasedAt,
+                  documentId: doc.id,
+                  documentTitle: doc.title,
+                  institutionShortCode: doc.institutionShortCode,
+                  courseName: doc.courseName,
+                  lecturerName: doc.lecturerName,
+                }}
+              />
             )}
 
             <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">

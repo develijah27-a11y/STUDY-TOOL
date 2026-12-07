@@ -29,6 +29,7 @@ export async function POST(req: NextRequest) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+    const phoneNumber = typeof body.phoneNumber === "string" ? body.phoneNumber.trim() : "";
     const role = body.role === "lecturer" ? "lecturer" : "student";
 
     const {
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest) {
       email,
       password,
       fullName,
+      phoneNumber: phoneNumber || undefined,
       role,
       institutionId,
       faculty: faculty?.trim(),
@@ -116,6 +118,7 @@ export async function POST(req: NextRequest) {
       id: userId,
       email,
       fullName,
+      phoneNumber: phoneNumber || undefined,
       institutionId: institutionId || "inst-mak",
       programmeId: programmeId || "prog-bsse",
       academicYear: academicYear ? Number(academicYear) : 1,
@@ -163,6 +166,7 @@ export async function POST(req: NextRequest) {
       const adminSupabase = createAdminClient();
       const sbMeta = {
         full_name: fullName,
+        phone_number: phoneNumber || "",
         role,
         institutionId: localUser.institutionId,
         institutionName: localUser.institutionName || getInstitutionName(localUser.institutionId),

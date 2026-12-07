@@ -17,8 +17,11 @@ import {
 } from "lucide-react";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { compressProfileImage } from "@/lib/utils";
+import { StudentVerificationCard } from "@/components/verification/StudentVerificationCard";
 
 export default function StudentAcademicProfilePage() {
+  const [studentId, setStudentId] = useState<string>("");
+  const [verificationStatus, setVerificationStatus] = useState<string>("registered");
   const [studentName, setStudentName] = useState("Student");
   const [institution, setInstitution] = useState("inst-mak");
   const [programme, setProgramme] = useState("prog-bsse");
@@ -48,6 +51,8 @@ export default function StudentAcademicProfilePage() {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         const u = JSON.parse(cached);
+        if (u.id) setStudentId(u.id);
+        if (u.verificationStatus) setVerificationStatus(u.verificationStatus);
         if (u.fullName) setStudentName(u.fullName);
         if (u.institutionId) setInstitution(u.institutionId);
         if (u.programmeId) setProgramme(u.programmeId);
@@ -401,6 +406,15 @@ export default function StudentAcademicProfilePage() {
             </div>
           </form>
         </div>
+
+        {/* Student Account Verification */}
+        <StudentVerificationCard
+          userId={studentId}
+          defaultInstitutionId={institution}
+          defaultProgrammeId={programme}
+          defaultYear={academicYear}
+          initialStatus={verificationStatus}
+        />
 
         {/* Preserved Academic History Card */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">

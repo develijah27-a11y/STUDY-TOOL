@@ -15,6 +15,7 @@ export interface RegisteredUser {
   email: string;
   passwordHash: string;
   fullName: string;
+  phoneNumber?: string;
   role: "student" | "lecturer" | "admin" | "developer";
   verificationStatus?: UserVerificationStatus;
   institutionId?: string;
@@ -25,9 +26,15 @@ export interface RegisteredUser {
   programme?: string;
   academicYear?: number;
   semester?: number;
+  registrationNumber?: string;
+  studentIdCardUrl?: string;
+  admissionLetterUrl?: string;
   activeCourseUnits?: string[];
   teachingRole?: string;
   staffId?: string;
+  staffIdCardUrl?: string;
+  appointmentLetterUrl?: string;
+  institutionalEmail?: string;
   coursesTaught?: string[];
   payoutMobileNumber?: string;
   payoutMobileNetwork?: "MTN" | "AIRTEL";
@@ -197,6 +204,7 @@ export function registerUser(data: {
   email: string;
   password: string;
   fullName: string;
+  phoneNumber?: string;
   role: "student" | "lecturer" | "admin" | "developer";
   verificationStatus?: UserVerificationStatus;
   institutionId?: string;
@@ -205,9 +213,15 @@ export function registerUser(data: {
   programmeId?: string;
   academicYear?: number;
   semester?: number;
+  registrationNumber?: string;
+  studentIdCardUrl?: string;
+  admissionLetterUrl?: string;
   activeCourseUnits?: string[];
   teachingRole?: string;
   staffId?: string;
+  staffIdCardUrl?: string;
+  appointmentLetterUrl?: string;
+  institutionalEmail?: string;
   coursesTaught?: string[];
   payoutMobileNumber?: string;
   payoutMobileNetwork?: "MTN" | "AIRTEL";
@@ -240,6 +254,13 @@ export function registerUser(data: {
       existing.programmeId = data.programmeId;
       existing.programme = getProgrammeName(data.programmeId);
     }
+    if (data.phoneNumber) existing.phoneNumber = data.phoneNumber.trim();
+    if (data.registrationNumber) existing.registrationNumber = data.registrationNumber.trim();
+    if (data.studentIdCardUrl) existing.studentIdCardUrl = data.studentIdCardUrl;
+    if (data.admissionLetterUrl) existing.admissionLetterUrl = data.admissionLetterUrl;
+    if (data.staffIdCardUrl) existing.staffIdCardUrl = data.staffIdCardUrl;
+    if (data.appointmentLetterUrl) existing.appointmentLetterUrl = data.appointmentLetterUrl;
+    if (data.institutionalEmail) existing.institutionalEmail = data.institutionalEmail.trim();
     if (data.avatarUrl) existing.avatarUrl = data.avatarUrl;
     saveUsers();
     return existing;
@@ -259,6 +280,7 @@ export function registerUser(data: {
     email: normalizedEmail,
     passwordHash: hashPassword(data.password),
     fullName: data.fullName.trim(),
+    phoneNumber: data.phoneNumber?.trim(),
     role: data.role,
     verificationStatus: initialVerification,
     institutionId: data.institutionId,
@@ -269,9 +291,15 @@ export function registerUser(data: {
     programme: getProgrammeName(data.programmeId),
     academicYear: data.academicYear,
     semester: data.semester,
+    registrationNumber: data.registrationNumber?.trim(),
+    studentIdCardUrl: data.studentIdCardUrl,
+    admissionLetterUrl: data.admissionLetterUrl,
     activeCourseUnits: data.activeCourseUnits,
     teachingRole: data.teachingRole?.trim(),
     staffId: data.staffId?.trim(),
+    staffIdCardUrl: data.staffIdCardUrl,
+    appointmentLetterUrl: data.appointmentLetterUrl,
+    institutionalEmail: data.institutionalEmail?.trim(),
     coursesTaught: data.coursesTaught,
     payoutMobileNumber: data.payoutMobileNumber?.trim(),
     payoutMobileNetwork: data.payoutMobileNetwork,
@@ -292,6 +320,7 @@ export function updateUserProfile(
   for (const user of usersCache.values()) {
     if (user.id === userId) {
       if (updates.fullName !== undefined) user.fullName = updates.fullName.trim();
+      if (updates.phoneNumber !== undefined) user.phoneNumber = updates.phoneNumber.trim();
       if (updates.institutionId !== undefined) {
         user.institutionId = updates.institutionId;
         user.institutionName = getInstitutionName(updates.institutionId);
@@ -304,9 +333,15 @@ export function updateUserProfile(
       }
       if (updates.academicYear !== undefined) user.academicYear = updates.academicYear;
       if (updates.semester !== undefined) user.semester = updates.semester;
+      if (updates.registrationNumber !== undefined) user.registrationNumber = updates.registrationNumber.trim();
+      if (updates.studentIdCardUrl !== undefined) user.studentIdCardUrl = updates.studentIdCardUrl;
+      if (updates.admissionLetterUrl !== undefined) user.admissionLetterUrl = updates.admissionLetterUrl;
       if (updates.activeCourseUnits !== undefined) user.activeCourseUnits = updates.activeCourseUnits;
       if (updates.teachingRole !== undefined) user.teachingRole = updates.teachingRole.trim();
       if (updates.staffId !== undefined) user.staffId = updates.staffId.trim();
+      if (updates.staffIdCardUrl !== undefined) user.staffIdCardUrl = updates.staffIdCardUrl;
+      if (updates.appointmentLetterUrl !== undefined) user.appointmentLetterUrl = updates.appointmentLetterUrl;
+      if (updates.institutionalEmail !== undefined) user.institutionalEmail = updates.institutionalEmail.trim();
       if (updates.coursesTaught !== undefined) user.coursesTaught = updates.coursesTaught;
       if (updates.payoutMobileNumber !== undefined) user.payoutMobileNumber = updates.payoutMobileNumber.trim();
       if (updates.payoutMobileNetwork !== undefined) user.payoutMobileNetwork = updates.payoutMobileNetwork;
