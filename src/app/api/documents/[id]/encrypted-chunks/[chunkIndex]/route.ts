@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { DocumentEncryptionService } from "@/lib/crypto/document-encryption";
+import { getStorageAdapter } from "@/lib/storage/storage-adapter";
+import { syncDocumentsFromSupabase } from "@/lib/supabase/persistence";
 
 const DOWNLOAD_TOKEN_SECRET =
   process.env.DOWNLOAD_TOKEN_SECRET || "somaug_download_token_secret_2026";
@@ -59,6 +61,8 @@ export async function GET(
       );
     }
 
+    dbStore.loadCustomDocuments();
+    await syncDocumentsFromSupabase();
     const doc = dbStore.documents.find((d) => d.id === documentId);
     if (!doc) {
       return NextResponse.json({ error: "DOCUMENT_NOT_FOUND" }, { status: 404 });
@@ -81,16 +85,30 @@ export async function GET(
       saltHex
     );
 
-    // 2. Generate academic binary chunk payload
-    // Synthetic high-entropy chunk representation of the document pages
+    // 2. Load real file chunk from StorageAdapter when available, otherwise deterministic fallback
     const isLast = chunkIndex === totalChunks - 1;
     const sizeBytes = isLast ? doc.fileSizeBytes - chunkIndex * chunkSizeBytes : chunkSizeBytes;
 
-    // Build reproducible content buffer for this chunk
-    const rawContent = Buffer.alloc(Math.max(64, Math.min(sizeBytes, 1024 * 16)));
-    rawContent.write(
-      `SOMAUG-ACADEMIC-CHUNK-V${doc.currentVersion}:${doc.id}:idx=${chunkIndex}:total=${totalChunks}\n`
-    );
+    let rawContent: Buffer | null = null;
+    if (doc.storageKey && doc.storageKey.startsWith("docs/")) {
+      try {
+        const fullBuffer = await getStorageAdapter().getDocumentBuffer(doc.storageKey);
+        const start = chunkIndex * chunkSizeBytes;
+        const end = Math.min(start + chunkSizeBytes, fullBuffer.length);
+        if (start < fullBuffer.length) {
+          rawContent = fullBuffer.subarray(start, end);
+        }
+      } catch {
+        // Fallback to deterministic chunk if file is not stored in remote bucket
+      }
+    }
+
+    if (!rawContent) {
+      rawContent = Buffer.alloc(Math.max(64, Math.min(sizeBytes, 1024 * 16)));
+      rawContent.write(
+        `SOMAUG-ACADEMIC-CHUNK-V${doc.currentVersion}:${doc.id}:idx=${chunkIndex}:total=${totalChunks}\n`
+      );
+    }
 
     // 3. Encrypt Chunk using AES-GCM with fresh 12-byte IV (never reused)
     const chunkPayload = await DocumentEncryptionService.encryptChunk(

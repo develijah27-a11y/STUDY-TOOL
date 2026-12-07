@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { PublishingAndDeliveryService } from "@/lib/documents/publishing-service";
+import {
+  syncDocumentsFromSupabase,
+  syncWalletAndEntitlementsFromSupabase,
+} from "@/lib/supabase/persistence";
 
 export async function GET(req: NextRequest) {
   dbStore.loadCustomDocuments();
+  await syncDocumentsFromSupabase();
   const { searchParams } = new URL(req.url);
   const userId = searchParams.get("userId") || undefined;
+  if (userId) {
+    await syncWalletAndEntitlementsFromSupabase(userId, "student");
+  }
   const documentId = searchParams.get("documentId") || "";
   const pageNumber = Number(searchParams.get("page") || 1);
 
@@ -48,6 +56,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   dbStore.loadCustomDocuments();
+  await syncDocumentsFromSupabase();
   try {
     const body = await req.json();
     const { action, studentId, documentId } = body;

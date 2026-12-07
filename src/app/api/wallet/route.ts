@@ -4,6 +4,13 @@ import { dbStore } from "@/lib/db/in-memory-store";
 import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
 import { verifyUserCredentials, findUserById } from "@/lib/auth/user-store";
+import {
+  persistDepositAttemptToSupabase,
+  persistOrderAndEntitlementToSupabase,
+  persistWalletStateToSupabase,
+  syncDocumentsFromSupabase,
+  syncWalletAndEntitlementsFromSupabase,
+} from "@/lib/supabase/persistence";
 
 function hashPin(pin: string): string {
   return crypto.createHash("sha256").update(pin.trim()).digest("hex");
@@ -37,6 +44,12 @@ export async function GET(req: NextRequest) {
       { status: 403 }
     );
   }
+
+  const targetUser = findUserById(targetUserId);
+  await syncWalletAndEntitlementsFromSupabase(targetUserId, walletType, {
+    email: targetUser?.email,
+    fullName: targetUser?.fullName,
+  });
 
   let wallet = dbStore.walletAccounts.find(
     (w) => w.userId === targetUserId && w.walletType === walletType
@@ -232,6 +245,10 @@ export async function POST(req: NextRequest) {
         wallet.pinAttempts = 0;
         wallet.isLocked = false;
         wallet.updatedAt = new Date().toISOString();
+        await persistWalletStateToSupabase(userId, wallet, {
+          email: user?.email,
+          fullName: user?.fullName,
+        });
       }
 
       return NextResponse.json({
@@ -257,6 +274,7 @@ export async function POST(req: NextRequest) {
       const hashedInput = hashPin(String(pin || ""));
       if (wallet.pinHash && wallet.pinHash === hashedInput) {
         wallet.pinAttempts = 0;
+        await persistWalletStateToSupabase(userId, wallet);
         return NextResponse.json({ success: true, verified: true });
       }
 
@@ -264,11 +282,14 @@ export async function POST(req: NextRequest) {
       wallet.pinAttempts = (wallet.pinAttempts || 0) + 1;
       if (wallet.pinAttempts >= 5) {
         wallet.isLocked = true;
+        await persistWalletStateToSupabase(userId, wallet);
         return NextResponse.json(
           { error: "PIN locked after 5 failed attempts. Please reset your PIN." },
           { status: 423 }
         );
       }
+
+      await persistWalletStateToSupabase(userId, wallet);
 
       return NextResponse.json(
         {
@@ -280,12 +301,24 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "deposit_initiate") {
+      const targetStudentId = body.studentId || "user-student-1";
+      const studentUser = findUserById(targetStudentId);
+      await syncWalletAndEntitlementsFromSupabase(targetStudentId, "student", {
+        email: studentUser?.email,
+        fullName: studentUser?.fullName,
+      });
       const res = await WalletAndLedgerService.initiateDeposit({
-        studentId: body.studentId || "user-student-1",
+        studentId: targetStudentId,
         phoneNumber: body.phoneNumber,
         amountUGX: Number(body.amountUGX),
         reference: body.reference,
       });
+      if (res.success && res.deposit) {
+        await persistDepositAttemptToSupabase(res.deposit, {
+          email: studentUser?.email,
+          fullName: studentUser?.fullName,
+        });
+      }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
@@ -297,37 +330,110 @@ export async function POST(req: NextRequest) {
         status: body.status || "SUCCESSFUL",
         amountUGX: Number(body.amountUGX),
       });
+      if (res.success) {
+        const dep = dbStore.depositAttempts.find((d) => d.reference === body.reference);
+        if (dep) {
+          const studentUser = findUserById(dep.studentId);
+          await persistDepositAttemptToSupabase(dep, {
+            email: studentUser?.email,
+            fullName: studentUser?.fullName,
+          });
+          const wallet = dbStore.walletAccounts.find((w) => w.userId === dep.studentId);
+          if (wallet) {
+            await persistWalletStateToSupabase(dep.studentId, wallet, {
+              email: studentUser?.email,
+              fullName: studentUser?.fullName,
+            });
+          }
+        }
+      }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
     if (action === "purchase_document") {
+      const targetStudentId = body.studentId || "user-student-1";
+      const studentUser = findUserById(targetStudentId);
       dbStore.loadCustomDocuments();
+      await syncDocumentsFromSupabase();
+      await syncWalletAndEntitlementsFromSupabase(targetStudentId, "student", {
+        email: studentUser?.email,
+        fullName: studentUser?.fullName,
+      });
       const res = WalletAndLedgerService.purchaseDocumentWithWallet({
-        studentId: body.studentId || "user-student-1",
+        studentId: targetStudentId,
         documentId: body.documentId,
         idempotencyKey: body.idempotencyKey,
         pin: body.pin,
       });
+      if (res.success && res.order && res.entitlement) {
+        const studentWallet = dbStore.walletAccounts.find((w) => w.userId === targetStudentId);
+        const purchasedDoc = dbStore.documents.find((d) => d.id === body.documentId);
+        const lecProfile = purchasedDoc
+          ? dbStore.lecturerProfiles.find((l) => l.id === purchasedDoc.lecturerId)
+          : undefined;
+        const lecturerWallet = lecProfile
+          ? dbStore.walletAccounts.find((w) => w.userId === lecProfile.userId)
+          : undefined;
+
+        await persistOrderAndEntitlementToSupabase({
+          order: res.order,
+          entitlement: res.entitlement,
+          studentWallet,
+          lecturerUserId: lecProfile?.userId,
+          lecturerWallet,
+          userInfo: {
+            email: studentUser?.email,
+            fullName: studentUser?.fullName,
+          },
+        });
+      }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
     if (action === "student_withdraw") {
+      const targetStudentId = body.studentId || "user-student-1";
+      const studentUser = findUserById(targetStudentId);
+      await syncWalletAndEntitlementsFromSupabase(targetStudentId, "student", {
+        email: studentUser?.email,
+        fullName: studentUser?.fullName,
+      });
       const res = WalletAndLedgerService.initiateStudentWithdrawal({
-        studentId: body.studentId || "user-student-1",
+        studentId: targetStudentId,
         destinationPhone: body.destinationPhone,
         amountUGX: Number(body.amountUGX),
         idempotencyKey: body.idempotencyKey || `WD-${Date.now()}`,
         pin: body.pin,
       });
+      if (res.success) {
+        const wallet = dbStore.walletAccounts.find((w) => w.userId === targetStudentId);
+        if (wallet) {
+          await persistWalletStateToSupabase(targetStudentId, wallet, {
+            email: studentUser?.email,
+            fullName: studentUser?.fullName,
+          });
+        }
+      }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
     if (action === "lecturer_payout") {
+      const targetLecturerId = body.lecturerId || "lec-1";
       const res = WalletAndLedgerService.requestLecturerPayout({
-        lecturerId: body.lecturerId || "lec-1",
+        lecturerId: targetLecturerId,
         amountUGX: Number(body.amountUGX),
         idempotencyKey: body.idempotencyKey || `PAY-${Date.now()}`,
       });
+      if (res.success) {
+        const lec = dbStore.lecturerProfiles.find((l) => l.id === targetLecturerId);
+        if (lec) {
+          const wallet = dbStore.walletAccounts.find((w) => w.userId === lec.userId);
+          if (wallet) {
+            await persistWalletStateToSupabase(lec.userId, wallet, {
+              fullName: lec.fullName,
+            });
+          }
+        }
+      }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 

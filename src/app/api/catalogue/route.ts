@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
+import { syncDocumentsFromSupabase } from "@/lib/supabase/persistence";
 
 export async function GET(req: NextRequest) {
   dbStore.loadCustomDocuments();
+  await syncDocumentsFromSupabase();
   const { searchParams } = new URL(req.url);
   const query = (searchParams.get("q") || "").trim().toLowerCase();
   const institutionId = searchParams.get("institutionId") || "";

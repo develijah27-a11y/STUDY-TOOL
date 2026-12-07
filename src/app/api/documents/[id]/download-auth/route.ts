@@ -3,6 +3,10 @@ import crypto from "crypto";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { OfflineLicenseService } from "@/lib/offline/offline-license";
 import { DocumentEncryptionService } from "@/lib/crypto/document-encryption";
+import {
+  syncDocumentsFromSupabase,
+  syncWalletAndEntitlementsFromSupabase,
+} from "@/lib/supabase/persistence";
 
 const DOWNLOAD_TOKEN_SECRET =
   process.env.DOWNLOAD_TOKEN_SECRET || "somaug_download_token_secret_2026";
@@ -13,9 +17,14 @@ export async function POST(
 ) {
   try {
     dbStore.loadCustomDocuments();
+    await syncDocumentsFromSupabase();
     const documentId = params.id;
     const body = await req.json();
     const { studentId, deviceInstallationId } = body;
+
+    if (studentId) {
+      await syncWalletAndEntitlementsFromSupabase(studentId, "student");
+    }
 
     if (!studentId || !deviceInstallationId) {
       return NextResponse.json(

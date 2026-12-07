@@ -4,6 +4,12 @@ import { PublishingAndDeliveryService } from "@/lib/documents/publishing-service
 import { UserAuthContext } from "@/lib/auth/roles";
 import { DocumentType } from "@/types/domain";
 import { findUserById, verifySessionToken } from "@/lib/auth/user-store";
+import { getStorageAdapter } from "@/lib/storage/storage-adapter";
+import {
+  persistDocumentToSupabase,
+  syncDocumentsFromSupabase,
+  updateDocumentInSupabase,
+} from "@/lib/supabase/persistence";
 
 function getAuthContextFromUser(userId: string, req?: NextRequest): UserAuthContext {
   const profile = dbStore.profiles.find((p) => p.id === userId);
@@ -32,10 +38,10 @@ function getAuthContextFromUser(userId: string, req?: NextRequest): UserAuthCont
     roles,
     lecturerProfile: canPublishAsLecturer
       ? {
-          id: lec ? lec.id : `lec-${localUser?.id || userId}`,
-          verificationStatus: "approved",
-          institutionId: lec?.institutionId || localUser?.institutionId || "inst-mak",
-        }
+        id: lec ? lec.id : `lec-${localUser?.id || userId}`,
+        verificationStatus: "approved",
+        institutionId: lec?.institutionId || localUser?.institutionId || "inst-mak",
+      }
       : undefined,
   };
 }
@@ -43,15 +49,37 @@ function getAuthContextFromUser(userId: string, req?: NextRequest): UserAuthCont
 export async function POST(req: NextRequest) {
   try {
     dbStore.loadCustomDocuments();
-    const body = await req.json();
+    await syncDocumentsFromSupabase();
+
+    const contentType = req.headers.get("content-type") || "";
+    let body: Record<string, any> = {};
+    let uploadedFileBuffer: Buffer | null = null;
+    let uploadedFileName: string | null = null;
+
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await req.formData();
+      for (const [key, value] of formData.entries()) {
+        if (key === "file" && value instanceof File) {
+          uploadedFileBuffer = Buffer.from(await value.arrayBuffer());
+          uploadedFileName = value.name;
+        } else {
+          body[key] = typeof value === "string" ? value : String(value);
+        }
+      }
+    } else {
+      body = await req.json();
+    }
+
     const { action, userId = "user-lecturer-1" } = body;
     const authContext = getAuthContextFromUser(userId, req);
 
     if (action === "publish_document") {
-      // Create valid PDF binary signature buffer if uploading via JSON metadata payload
-      const rawBuffer = Buffer.from(
-        `%PDF-1.7\n${body.title || "Academic Publication"}\n${Date.now()}`
-      );
+      // Use real uploaded PDF bytes when provided; fall back to valid PDF header buffer for metadata-only calls
+      const rawBuffer =
+        uploadedFileBuffer && uploadedFileBuffer.length > 0
+          ? uploadedFileBuffer
+          : Buffer.from(`%PDF-1.7\n${body.title || "Academic Publication"}\n${Date.now()}`);
+      const fileName = uploadedFileName || body.fileName || "publication.pdf";
 
       const res = PublishingAndDeliveryService.publishDocument({
         authContext,
@@ -64,31 +92,82 @@ export async function POST(req: NextRequest) {
         priceUGX: Number(body.priceUGX),
         pageCount: Number(body.pageCount || 15),
         fileBuffer: rawBuffer,
-        fileName: body.fileName || "publication.pdf",
+        fileName,
         topics: Array.isArray(body.topics)
           ? body.topics
           : String(body.topics || "University Notes")
-              .split(",")
-              .map((t: string) => t.trim())
-              .filter(Boolean),
-        suggestedPreviewPages: body.suggestedPreviewPages,
-        ownershipConfirmed: Boolean(body.ownershipConfirmed),
+            .split(",")
+            .map((t: string) => t.trim())
+            .filter(Boolean),
+        suggestedPreviewPages: body.suggestedPreviewPages
+          ? typeof body.suggestedPreviewPages === "string"
+            ? JSON.parse(body.suggestedPreviewPages)
+            : body.suggestedPreviewPages
+          : undefined,
+        ownershipConfirmed:
+          body.ownershipConfirmed === true || body.ownershipConfirmed === "true",
       });
+
+      if (res.success && res.document) {
+        const docVersion = dbStore.documentVersions.find(
+          (v) => v.documentId === res.document!.id && v.isCurrent
+        );
+        try {
+          const uploadResult = await getStorageAdapter().uploadDocument(rawBuffer, fileName);
+          res.document.storageKey = uploadResult.storageKey;
+          res.document.fileSizeBytes = uploadResult.fileSizeBytes;
+          res.document.checksumSha256 = uploadResult.checksumSha256;
+          if (docVersion) {
+            docVersion.storageKey = uploadResult.storageKey;
+            docVersion.fileSizeBytes = uploadResult.fileSizeBytes;
+            docVersion.checksumSha256 = uploadResult.checksumSha256;
+          }
+        } catch (storageErr) {
+          console.error("[Documents API] Storage upload failed:", storageErr);
+        }
+
+        const localUser = findUserById(authContext.userId);
+        await persistDocumentToSupabase(res.document, docVersion, {
+          userId: authContext.userId,
+          email: authContext.email || localUser?.email,
+          fullName: localUser?.fullName || body.lecturerName,
+          courseName: body.courseName || body.courseUnitId,
+        });
+        dbStore.saveCustomDocuments();
+      }
 
       return NextResponse.json(res, { status: res.success ? 200 : 403 });
     }
 
     if (action === "upload_version") {
-      const rawBuffer = Buffer.from(`%PDF-1.7\nUpdated Version\n${Date.now()}`);
+      const rawBuffer =
+        uploadedFileBuffer && uploadedFileBuffer.length > 0
+          ? uploadedFileBuffer
+          : Buffer.from(`%PDF-1.7\nUpdated Version\n${Date.now()}`);
+      const fileName = uploadedFileName || body.fileName || "updated.pdf";
+
       const res = PublishingAndDeliveryService.uploadNewVersion({
         authContext,
         documentId: body.documentId,
         changeSummary: body.changeSummary || "Updated edition",
         pageCount: Number(body.pageCount || 20),
         fileBuffer: rawBuffer,
-        fileName: body.fileName || "updated.pdf",
+        fileName,
         suggestedPreviewPages: body.suggestedPreviewPages,
       });
+
+      if (res.success && res.document) {
+        try {
+          const uploadResult = await getStorageAdapter().uploadDocument(rawBuffer, fileName);
+          res.document.storageKey = uploadResult.storageKey;
+          res.document.fileSizeBytes = uploadResult.fileSizeBytes;
+          res.document.checksumSha256 = uploadResult.checksumSha256;
+        } catch (storageErr) {
+          console.error("[Documents API] Version storage upload failed:", storageErr);
+        }
+        await updateDocumentInSupabase(res.document);
+        dbStore.saveCustomDocuments();
+      }
 
       return NextResponse.json(res, { status: res.success ? 200 : 403 });
     }
@@ -104,6 +183,11 @@ export async function POST(req: NextRequest) {
         courseUnitId: body.courseUnitId,
       });
 
+      if (res.success && res.document) {
+        await updateDocumentInSupabase(res.document);
+        dbStore.saveCustomDocuments();
+      }
+
       return NextResponse.json(res, { status: res.success ? 200 : 403 });
     }
 
@@ -113,6 +197,11 @@ export async function POST(req: NextRequest) {
         documentId: body.documentId,
         status: body.status || "draft",
       });
+
+      if (res.success && res.document) {
+        await updateDocumentInSupabase(res.document);
+        dbStore.saveCustomDocuments();
+      }
 
       return NextResponse.json(res, { status: res.success ? 200 : 403 });
     }

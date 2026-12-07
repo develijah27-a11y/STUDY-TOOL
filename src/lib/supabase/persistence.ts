@@ -1,0 +1,864 @@
+import crypto from "crypto";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+import { dbStore } from "@/lib/db/in-memory-store";
+import { Document, DocumentType, DocumentVersion } from "@/types/domain";
+import {
+  DepositAttempt,
+  Entitlement,
+  Order,
+  WalletAccount,
+} from "@/types/financial";
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export function isUuid(val?: string | null): boolean {
+  return Boolean(val && UUID_REGEX.test(val));
+}
+
+export function isSupabasePersistenceEnabled(): boolean {
+  return (
+    !process.env.VITEST &&
+    Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY)
+  );
+}
+
+function getAdminSupabase(): SupabaseClient {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false } }
+  );
+}
+
+/**
+ * Resolves a slug or UUID institutionId (e.g. "inst-mak" or "MAK") to a Supabase institutions.id UUID.
+ */
+async function resolveInstitutionUuid(
+  sb: SupabaseClient,
+  institutionIdOrSlug: string
+): Promise<string | null> {
+  if (isUuid(institutionIdOrSlug)) return institutionIdOrSlug;
+
+  const localInst = dbStore.institutions.find(
+    (i) => i.id === institutionIdOrSlug || i.shortCode.toLowerCase() === institutionIdOrSlug.toLowerCase()
+  );
+  const targetShortCode =
+    localInst?.shortCode ||
+    institutionIdOrSlug.replace(/^inst-/i, "").toUpperCase();
+
+  const { data } = await sb
+    .from("institutions")
+    .select("id, short_code")
+    .ilike("short_code", targetShortCode)
+    .limit(1)
+    .maybeSingle();
+
+  if (data?.id) return data.id;
+
+  // Fallback to first available institution in Supabase
+  const { data: firstInst } = await sb
+    .from("institutions")
+    .select("id")
+    .limit(1)
+    .maybeSingle();
+
+  return firstInst?.id || null;
+}
+
+/**
+ * Resolves or creates a Supabase courses.id UUID from a course ID, code, or human-readable name.
+ */
+async function resolveOrCreateCourseUuid(
+  sb: SupabaseClient,
+  institutionUuid: string,
+  courseUnitIdOrName: string,
+  courseNameInput?: string
+): Promise<string | null> {
+  if (isUuid(courseUnitIdOrName)) return courseUnitIdOrName;
+
+  const localCourse = dbStore.courses.find(
+    (c) =>
+      c.id === courseUnitIdOrName ||
+      c.code.toLowerCase() === courseUnitIdOrName.toLowerCase() ||
+      c.name.toLowerCase() === (courseNameInput || courseUnitIdOrName).toLowerCase()
+  );
+
+  const searchName = courseNameInput || localCourse?.name || courseUnitIdOrName;
+  const searchCode =
+    localCourse?.code ||
+    courseUnitIdOrName
+      .replace(/^course-/i, "")
+      .toUpperCase()
+      .slice(0, 16);
+
+  // Try matching by code first, then by name
+  if (searchCode) {
+    const { data: byCode } = await sb
+      .from("courses")
+      .select("id")
+      .ilike("code", searchCode)
+      .limit(1)
+      .maybeSingle();
+    if (byCode?.id) return byCode.id;
+  }
+
+  if (searchName) {
+    const { data: byName } = await sb
+      .from("courses")
+      .select("id")
+      .ilike("name", searchName)
+      .limit(1)
+      .maybeSingle();
+    if (byName?.id) return byName.id;
+  }
+
+  // Ensure a programme exists for this institution before inserting a custom course
+  let { data: prog } = await sb
+    .from("programmes")
+    .select("id")
+    .eq("institution_id", institutionUuid)
+    .limit(1)
+    .maybeSingle();
+
+  if (!prog) {
+    const { data: anyProg } = await sb.from("programmes").select("id").limit(1).maybeSingle();
+    prog = anyProg;
+  }
+
+  if (!prog?.id) return null;
+
+  const uniqueCode = `CRS-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  const { data: inserted } = await sb
+    .from("courses")
+    .insert({
+      programme_id: prog.id,
+      institution_id: institutionUuid,
+      code: uniqueCode,
+      name: searchName || "Academic Course Unit",
+      year: 1,
+      semester: 1,
+    })
+    .select("id")
+    .single();
+
+  return inserted?.id || null;
+}
+
+/**
+ * Resolves or provisions a canonical Supabase auth.users + profiles UUID for any user.
+ */
+async function resolveOrCreateAuthUserUuid(
+  sb: SupabaseClient,
+  params: {
+    userId: string;
+    email?: string;
+    fullName?: string;
+    role?: "student" | "lecturer" | "admin";
+    institutionUuid?: string;
+  }
+): Promise<string | null> {
+  const { userId, role = "student", institutionUuid } = params;
+  const email = (
+    params.email || `${userId.replace(/[^a-zA-Z0-9._-]/g, "")}@somaug.org`
+  ).toLowerCase();
+  const fullName = params.fullName || (role === "lecturer" ? "Verified Lecturer" : "SomaUG Student");
+
+  if (isUuid(userId)) {
+    const { data: byId } = await sb
+      .from("profiles")
+      .select("id")
+      .eq("id", userId)
+      .maybeSingle();
+    if (byId?.id) return byId.id;
+  }
+
+  const { data: existingProfile } = await sb
+    .from("profiles")
+    .select("id")
+    .ilike("email", email)
+    .maybeSingle();
+
+  if (existingProfile?.id) return existingProfile.id;
+
+  let authUserId: string | null = null;
+  const { data: usersList } = await sb.auth.admin.listUsers({ page: 1, perPage: 200 });
+  const matched = (usersList?.users || []).find(
+    (u) => u.email?.toLowerCase() === email || u.id === userId
+  );
+
+  if (matched) {
+    authUserId = matched.id;
+  } else {
+    const { data: created } = await sb.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: { full_name: fullName, role },
+    });
+    authUserId = created?.user?.id || null;
+  }
+
+  if (authUserId) {
+    await sb.from("profiles").upsert(
+      {
+        id: authUserId,
+        email,
+        full_name: fullName,
+        ...(institutionUuid ? { institution_id: institutionUuid } : {}),
+      },
+      { onConflict: "id" }
+    );
+  }
+
+  return authUserId;
+}
+
+/**
+ * Resolves or provisions a Supabase lecturer_profiles.id UUID for any lecturer user.
+ */
+async function resolveOrCreateLecturerUuid(
+  sb: SupabaseClient,
+  params: {
+    userId: string;
+    email?: string;
+    fullName?: string;
+    institutionUuid: string;
+  }
+): Promise<string | null> {
+  const { userId, institutionUuid } = params;
+  const email = (params.email || `${userId.replace(/[^a-zA-Z0-9._-]/g, "")}@somaug.org`).toLowerCase();
+  const fullName = params.fullName || "Verified Lecturer";
+
+  // 1. If userId is already a UUID, check lecturer_profiles directly
+  if (isUuid(userId)) {
+    const { data: existingLec } = await sb
+      .from("lecturer_profiles")
+      .select("id")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (existingLec?.id) return existingLec.id;
+  }
+
+  const authUserId = await resolveOrCreateAuthUserUuid(sb, {
+    userId,
+    email,
+    fullName,
+    role: "lecturer",
+    institutionUuid,
+  });
+
+  if (!authUserId) return null;
+
+  // 3. Check or create lecturer_profiles row
+  const { data: lecRow } = await sb
+    .from("lecturer_profiles")
+    .select("id")
+    .eq("user_id", authUserId)
+    .maybeSingle();
+
+  if (lecRow?.id) return lecRow.id;
+
+  const { data: createdLec } = await sb
+    .from("lecturer_profiles")
+    .insert({
+      user_id: authUserId,
+      full_name: fullName,
+      institution_id: institutionUuid,
+      department: "Academic Department",
+      teaching_role: "Lecturer",
+      institutional_email: email,
+      verification_status: "approved",
+    })
+    .select("id")
+    .single();
+
+  return createdLec?.id || null;
+}
+
+/**
+ * Persists a newly published Document and DocumentVersion to Supabase PostgreSQL.
+ * Updates doc.id to the canonical Supabase UUID so all clients & storage stay aligned.
+ */
+export async function persistDocumentToSupabase(
+  doc: Document,
+  version: DocumentVersion | undefined,
+  author: {
+    userId: string;
+    email?: string;
+    fullName?: string;
+    courseName?: string;
+  }
+): Promise<boolean> {
+  if (!isSupabasePersistenceEnabled()) return false;
+
+  try {
+    const sb = getAdminSupabase();
+    const institutionUuid = await resolveInstitutionUuid(sb, doc.institutionId);
+    if (!institutionUuid) return false;
+
+    const courseUuid = await resolveOrCreateCourseUuid(
+      sb,
+      institutionUuid,
+      doc.courseUnitId,
+      author.courseName
+    );
+    if (!courseUuid) return false;
+
+    const lecturerUuid = await resolveOrCreateLecturerUuid(sb, {
+      userId: author.userId,
+      email: author.email,
+      fullName: author.fullName,
+      institutionUuid,
+    });
+    if (!lecturerUuid) return false;
+
+    const supabaseDocId = isUuid(doc.id) ? doc.id : crypto.randomUUID();
+    const originalAccessCode = doc.accessCode || doc.id;
+
+    const { error: docErr } = await sb.from("documents").upsert(
+      {
+        id: supabaseDocId,
+        lecturer_id: lecturerUuid,
+        title: doc.title,
+        description: doc.description,
+        institution_id: institutionUuid,
+        course_unit_id: courseUuid,
+        document_type: doc.documentType,
+        price_ugx: doc.priceUGX,
+        page_count: doc.pageCount,
+        file_size_bytes: doc.fileSizeBytes,
+        current_version: doc.currentVersion,
+        status: doc.status,
+        topics: doc.topics || [],
+        allowed_preview_pages: doc.allowedPreviewPages || [],
+        storage_key: doc.storageKey,
+        checksum_sha256: doc.checksumSha256,
+        views_count: doc.viewsCount || 0,
+        sales_count: doc.salesCount || 0,
+      },
+      { onConflict: "id" }
+    );
+
+    if (docErr) {
+      console.error("[Supabase Persistence] Document upsert failed:", docErr.message);
+      return false;
+    }
+
+    // Align in-memory document & version IDs with the canonical Supabase UUID
+    doc.id = supabaseDocId;
+    doc.accessCode = originalAccessCode;
+    if (version) {
+      version.documentId = supabaseDocId;
+    }
+
+    await sb.from("document_versions").upsert(
+      {
+        id: version && isUuid(version.id) ? version.id : crypto.randomUUID(),
+        document_id: supabaseDocId,
+        version_number: version?.versionNumber ?? doc.currentVersion ?? 1,
+        change_summary: version?.changeSummary || "Initial published edition",
+        storage_key: doc.storageKey,
+        page_count: doc.pageCount,
+        file_size_bytes: doc.fileSizeBytes,
+        checksum_sha256: doc.checksumSha256,
+        is_current: true,
+      },
+      { onConflict: "document_id,version_number" }
+    );
+
+    return true;
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting document:", err);
+    return false;
+  }
+}
+
+/**
+ * Updates editable document fields (title, description, price, status) in Supabase PostgreSQL.
+ */
+export async function updateDocumentInSupabase(doc: Document): Promise<void> {
+  if (!isSupabasePersistenceEnabled() || !isUuid(doc.id)) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb
+      .from("documents")
+      .update({
+        title: doc.title,
+        description: doc.description,
+        price_ugx: doc.priceUGX,
+        status: doc.status,
+        topics: doc.topics || [],
+        current_version: doc.currentVersion,
+        page_count: doc.pageCount,
+        file_size_bytes: doc.fileSizeBytes,
+        storage_key: doc.storageKey,
+        checksum_sha256: doc.checksumSha256,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", doc.id);
+  } catch (err) {
+    console.error("[Supabase Persistence] Error updating document:", err);
+  }
+}
+
+/**
+ * Deletes a document from Supabase PostgreSQL.
+ */
+export async function deleteDocumentInSupabase(documentId: string): Promise<void> {
+  if (!isSupabasePersistenceEnabled() || !isUuid(documentId)) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb.from("documents").delete().eq("id", documentId);
+  } catch (err) {
+    console.error("[Supabase Persistence] Error deleting document:", err);
+  }
+}
+
+/**
+ * Loads all documents from Supabase PostgreSQL and merges them into dbStore.documents
+ * so serverless cold starts always have the latest published catalog.
+ */
+export async function syncDocumentsFromSupabase(): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const { data, error } = await sb
+      .from("documents")
+      .select(
+        `
+        id,
+        lecturer_id,
+        title,
+        description,
+        institution_id,
+        programme_id,
+        course_unit_id,
+        document_type,
+        price_ugx,
+        page_count,
+        file_size_bytes,
+        current_version,
+        status,
+        topics,
+        allowed_preview_pages,
+        storage_key,
+        checksum_sha256,
+        views_count,
+        sales_count,
+        created_at,
+        updated_at,
+        institutions ( id, short_code, name ),
+        courses ( id, code, name ),
+        lecturer_profiles ( id, user_id, full_name, department, verification_status )
+      `
+      )
+      .order("created_at", { ascending: false });
+
+    if (error || !data) return;
+
+    for (const row of data as any[]) {
+      const instObj = Array.isArray(row.institutions) ? row.institutions[0] : row.institutions;
+      const courseObj = Array.isArray(row.courses) ? row.courses[0] : row.courses;
+      const lecObj = Array.isArray(row.lecturer_profiles)
+        ? row.lecturer_profiles[0]
+        : row.lecturer_profiles;
+
+      // Map institution back to local slug if available so UI filters match
+      const matchedLocalInst = dbStore.institutions.find(
+        (i) => i.shortCode.toUpperCase() === (instObj?.short_code || "").toUpperCase()
+      );
+      const institutionId = matchedLocalInst?.id || row.institution_id;
+
+      // Ensure course exists in dbStore.courses if it was custom-created in Supabase
+      let courseUnitId = row.course_unit_id;
+      if (courseObj?.id) {
+        const matchedLocalCourse = dbStore.courses.find(
+          (c) => c.code.toUpperCase() === (courseObj.code || "").toUpperCase()
+        );
+        if (matchedLocalCourse) {
+          courseUnitId = matchedLocalCourse.id;
+        } else if (!dbStore.courses.some((c) => c.id === courseObj.id)) {
+          dbStore.courses.push({
+            id: courseObj.id,
+            programmeId: row.programme_id || "prog-mak-bsc",
+            institutionId,
+            code: courseObj.code || "COURSE",
+            name: courseObj.name || "Academic Course Unit",
+            year: 1,
+            semester: 1,
+            createdAt: row.created_at || new Date().toISOString(),
+          });
+        }
+      }
+
+      // Ensure lecturer profile exists in dbStore.lecturerProfiles so lecturerName resolves
+      if (lecObj?.id && !dbStore.lecturerProfiles.some((l) => l.id === lecObj.id)) {
+        dbStore.lecturerProfiles.push({
+          id: lecObj.id,
+          userId: lecObj.user_id || lecObj.id,
+          fullName: lecObj.full_name || "Verified Lecturer",
+          institutionId,
+          department: lecObj.department || "Academic Department",
+          teachingRole: "Lecturer",
+          verificationStatus: lecObj.verification_status || "approved",
+          createdAt: row.created_at || new Date().toISOString(),
+          updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
+        });
+      }
+
+      const mappedDoc: Document = {
+        id: row.id,
+        accessCode: row.id,
+        lecturerId: row.lecturer_id,
+        title: row.title,
+        description: row.description,
+        institutionId,
+        programmeId: row.programme_id || undefined,
+        courseUnitId,
+        documentType: row.document_type as DocumentType,
+        priceUGX: row.price_ugx,
+        pageCount: row.page_count,
+        fileSizeBytes: Number(row.file_size_bytes),
+        currentVersion: row.current_version,
+        status: row.status,
+        topics: Array.isArray(row.topics) ? row.topics : [],
+        allowedPreviewPages: Array.isArray(row.allowed_preview_pages)
+          ? row.allowed_preview_pages
+          : [1, 2],
+        storageKey: row.storage_key,
+        checksumSha256: row.checksum_sha256,
+        viewsCount: row.views_count || 0,
+        salesCount: row.sales_count || 0,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      };
+
+      const existingIdx = dbStore.documents.findIndex(
+        (d) => d.id === mappedDoc.id || (mappedDoc.storageKey && d.storageKey === mappedDoc.storageKey)
+      );
+      if (existingIdx >= 0) {
+        dbStore.documents[existingIdx] = mappedDoc;
+      } else {
+        dbStore.documents.unshift(mappedDoc);
+      }
+    }
+  } catch (err) {
+    console.error("[Supabase Persistence] Error syncing documents:", err);
+  }
+}
+
+/**
+ * Syncs a user's wallet, orders, entitlements, and deposit attempts from Supabase PostgreSQL into dbStore.
+ */
+export async function syncWalletAndEntitlementsFromSupabase(
+  targetUserId: string,
+  walletType: "student" | "lecturer",
+  userInfo?: { email?: string; fullName?: string }
+): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const authUserId = await resolveOrCreateAuthUserUuid(sb, {
+      userId: targetUserId,
+      email: userInfo?.email,
+      fullName: userInfo?.fullName,
+      role: walletType,
+    });
+    if (!authUserId) return;
+
+    // 1. Sync Wallet Account
+    const { data: walletRow } = await sb
+      .from("wallet_accounts")
+      .select("*")
+      .eq("user_id", authUserId)
+      .maybeSingle();
+
+    if (walletRow) {
+      const existingIdx = dbStore.walletAccounts.findIndex(
+        (w) => w.userId === targetUserId && w.walletType === walletType
+      );
+      const syncedWallet: WalletAccount = {
+        id: walletRow.id,
+        userId: targetUserId,
+        walletType: (walletRow.wallet_type || walletType) as "student" | "lecturer",
+        currency: "UGX",
+        ledgerAccountId:
+          walletType === "lecturer" ? "acc-2020-lecturer-payables" : "acc-2010-student-wallets",
+        spendableBalanceUGX: Number(walletRow.spendable_balance_ugx || 0),
+        reservedBalanceUGX: Number(walletRow.reserved_balance_ugx || 0),
+        pinHash: walletRow.pin_hash || undefined,
+        pinAttempts: walletRow.pin_attempts || 0,
+        isLocked: Boolean(walletRow.is_locked),
+        createdAt: walletRow.created_at || new Date().toISOString(),
+        updatedAt: walletRow.updated_at || new Date().toISOString(),
+      };
+      if (existingIdx >= 0) {
+        dbStore.walletAccounts[existingIdx] = syncedWallet;
+      } else {
+        dbStore.walletAccounts.push(syncedWallet);
+      }
+    }
+
+    // 2. Sync Orders
+    const { data: orderRows } = await sb
+      .from("orders")
+      .select("*")
+      .eq("student_id", authUserId)
+      .order("created_at", { ascending: false });
+
+    for (const o of (orderRows || []) as any[]) {
+      if (!dbStore.orders.some((existing) => existing.id === o.id || existing.orderNumber === o.order_number)) {
+        dbStore.orders.push({
+          id: o.id,
+          orderNumber: o.order_number,
+          studentId: targetUserId,
+          documentId: o.document_id,
+          documentVersion: o.document_version,
+          grossAmountUGX: Number(o.gross_amount_ugx),
+          platformFeeUGX: Number(o.platform_fee_ugx),
+          platformFeePercent: o.platform_fee_percent,
+          lecturerEarningsUGX: Number(o.lecturer_earnings_ugx),
+          status: o.status,
+          ledgerTransactionId: o.ledger_transaction_id,
+          receiptReference: o.receipt_reference,
+          createdAt: o.created_at,
+        });
+      }
+    }
+
+    // 3. Sync Entitlements
+    const { data: entRows } = await sb
+      .from("entitlements")
+      .select("*")
+      .eq("student_id", authUserId);
+
+    for (const e of (entRows || []) as any[]) {
+      if (
+        !dbStore.entitlements.some(
+          (existing) =>
+            existing.id === e.id ||
+            (existing.studentId === targetUserId && existing.documentId === e.document_id)
+        )
+      ) {
+        dbStore.entitlements.push({
+          id: e.id,
+          studentId: targetUserId,
+          documentId: e.document_id,
+          documentVersion: e.document_version,
+          orderId: e.order_id,
+          grantedAt: e.granted_at,
+          isActive: Boolean(e.is_active),
+          revocationReason: e.revocation_reason || undefined,
+        });
+      }
+    }
+
+    // 4. Sync Deposit Attempts
+    const { data: depRows } = await sb
+      .from("deposit_attempts")
+      .select("*")
+      .eq("student_id", authUserId)
+      .order("created_at", { ascending: false });
+
+    for (const d of (depRows || []) as any[]) {
+      if (!dbStore.depositAttempts.some((existing) => existing.id === d.id || existing.reference === d.reference)) {
+        dbStore.depositAttempts.push({
+          id: d.id,
+          studentId: targetUserId,
+          reference: d.reference,
+          phoneNumber: d.phone_number,
+          provider: d.provider,
+          amountUGX: Number(d.amount_ugx),
+          status: d.status,
+          providerTransactionId: d.provider_transaction_id || undefined,
+          failureReason: d.failure_reason || undefined,
+          ledgerTransactionId: d.ledger_transaction_id || undefined,
+          createdAt: d.created_at,
+          completedAt: d.completed_at || undefined,
+        });
+      }
+    }
+  } catch (err) {
+    console.error("[Supabase Persistence] Error syncing wallet & entitlements:", err);
+  }
+}
+
+/**
+ * Persists a user's wallet balance & PIN state to Supabase PostgreSQL.
+ */
+export async function persistWalletStateToSupabase(
+  targetUserId: string,
+  wallet: WalletAccount,
+  userInfo?: { email?: string; fullName?: string }
+): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const authUserId = await resolveOrCreateAuthUserUuid(sb, {
+      userId: targetUserId,
+      email: userInfo?.email,
+      fullName: userInfo?.fullName,
+      role: wallet.walletType,
+    });
+    if (!authUserId) return;
+
+    const { error } = await sb.from("wallet_accounts").upsert(
+      {
+        id: isUuid(wallet.id) ? wallet.id : crypto.randomUUID(),
+        user_id: authUserId,
+        wallet_type: wallet.walletType,
+        currency: "UGX",
+        spendable_balance_ugx: Math.max(0, Math.round(wallet.spendableBalanceUGX)),
+        reserved_balance_ugx: Math.max(0, Math.round(wallet.reservedBalanceUGX)),
+        pin_hash: wallet.pinHash || null,
+        pin_attempts: wallet.pinAttempts || 0,
+        is_locked: Boolean(wallet.isLocked),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id" }
+    );
+
+    if (error) {
+      console.error("[Supabase Persistence] Wallet upsert failed:", error.message);
+    }
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting wallet:", err);
+  }
+}
+
+/**
+ * Persists a deposit attempt to Supabase PostgreSQL.
+ */
+export async function persistDepositAttemptToSupabase(
+  deposit: DepositAttempt,
+  userInfo?: { email?: string; fullName?: string }
+): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  try {
+    const sb = getAdminSupabase();
+    const authUserId = await resolveOrCreateAuthUserUuid(sb, {
+      userId: deposit.studentId,
+      email: userInfo?.email,
+      fullName: userInfo?.fullName,
+      role: "student",
+    });
+    if (!authUserId) return;
+
+    await sb.from("deposit_attempts").upsert(
+      {
+        id: isUuid(deposit.id) ? deposit.id : crypto.randomUUID(),
+        student_id: authUserId,
+        reference: deposit.reference,
+        phone_number: deposit.phoneNumber,
+        provider: deposit.provider,
+        amount_ugx: Math.round(deposit.amountUGX),
+        status: deposit.status,
+        provider_transaction_id: deposit.providerTransactionId || null,
+        failure_reason: deposit.failureReason || null,
+        completed_at: deposit.completedAt || null,
+      },
+      { onConflict: "reference" }
+    );
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting deposit:", err);
+  }
+}
+
+/**
+ * Persists a completed purchase order, entitlement, ledger transaction, and updated wallets to Supabase.
+ */
+export async function persistOrderAndEntitlementToSupabase(params: {
+  order: Order;
+  entitlement: Entitlement;
+  studentWallet?: WalletAccount;
+  lecturerUserId?: string;
+  lecturerWallet?: WalletAccount;
+  userInfo?: { email?: string; fullName?: string };
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+
+  const { order, entitlement, studentWallet, lecturerUserId, lecturerWallet, userInfo } = params;
+
+  try {
+    const sb = getAdminSupabase();
+    const studentAuthId = await resolveOrCreateAuthUserUuid(sb, {
+      userId: order.studentId,
+      email: userInfo?.email,
+      fullName: userInfo?.fullName,
+      role: "student",
+    });
+    if (!studentAuthId) return;
+
+    // 1. Update student wallet balance in Supabase
+    if (studentWallet) {
+      await persistWalletStateToSupabase(order.studentId, studentWallet, userInfo);
+    }
+
+    // 2. Update lecturer wallet balance in Supabase
+    if (lecturerUserId && lecturerWallet) {
+      await persistWalletStateToSupabase(lecturerUserId, lecturerWallet);
+    }
+
+    // Only write orders/entitlements rows if documentId is a valid Supabase UUID
+    if (!isUuid(order.documentId)) return;
+
+    const ledgerTxId = isUuid(order.ledgerTransactionId)
+      ? order.ledgerTransactionId
+      : crypto.randomUUID();
+
+    await sb.from("ledger_transactions").upsert(
+      {
+        id: ledgerTxId,
+        reference: order.orderNumber,
+        type: "purchase",
+        status: "posted",
+        description: `Purchase of document ${order.documentId}`,
+        posted_at: order.createdAt || new Date().toISOString(),
+      },
+      { onConflict: "reference" }
+    );
+
+    const orderId = isUuid(order.id) ? order.id : crypto.randomUUID();
+    const { error: orderErr } = await sb.from("orders").upsert(
+      {
+        id: orderId,
+        order_number: order.orderNumber,
+        student_id: studentAuthId,
+        document_id: order.documentId,
+        document_version: order.documentVersion,
+        gross_amount_ugx: order.grossAmountUGX,
+        platform_fee_ugx: order.platformFeeUGX,
+        platform_fee_percent: order.platformFeePercent,
+        lecturer_earnings_ugx: order.lecturerEarningsUGX,
+        status: order.status,
+        ledger_transaction_id: ledgerTxId,
+        receipt_reference: order.receiptReference,
+      },
+      { onConflict: "order_number" }
+    );
+
+    if (orderErr) {
+      console.error("[Supabase Persistence] Order upsert failed:", orderErr.message);
+      return;
+    }
+
+    await sb.from("entitlements").upsert(
+      {
+        id: isUuid(entitlement.id) ? entitlement.id : crypto.randomUUID(),
+        student_id: studentAuthId,
+        document_id: order.documentId,
+        document_version: entitlement.documentVersion,
+        order_id: orderId,
+        is_active: entitlement.isActive,
+      },
+      { onConflict: "student_id,document_id" }
+    );
+  } catch (err) {
+    console.error("[Supabase Persistence] Error persisting order & entitlement:", err);
+  }
+}

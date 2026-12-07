@@ -347,26 +347,52 @@ function LecturerDashboardContent() {
     }
 
     try {
-      const res = await fetch("/api/documents", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "publish_document",
-          userId: currentUser.id,
-          title: pubTitle,
-          description: pubDescription,
-          institutionId: pubInstitution,
-          courseUnitId: pubCourseName || "Academic Studies",
-          courseName: pubCourseName,
-          documentType: pubDocType,
-          priceUGX: Number(pubPriceUGX),
-          pageCount: Number(pubPageCount),
-          fileName: pubPdfName || undefined,
-          fileSizeBytes: pubPdfFile?.size || undefined,
-          topics: pubTopics.split(",").map((t) => t.trim()).filter(Boolean),
-          ownershipConfirmed: pubOwnershipConfirmed,
-        }),
-      });
+      let res: Response;
+      if (pubPdfFile) {
+        const formData = new FormData();
+        formData.append("action", "publish_document");
+        formData.append("userId", currentUser.id);
+        formData.append("lecturerName", currentUser.fullName || "Verified Lecturer");
+        formData.append("title", pubTitle);
+        formData.append("description", pubDescription);
+        formData.append("institutionId", pubInstitution);
+        formData.append("courseUnitId", pubCourseName || "Academic Studies");
+        formData.append("courseName", pubCourseName);
+        formData.append("documentType", pubDocType);
+        formData.append("priceUGX", String(Number(pubPriceUGX)));
+        formData.append("pageCount", String(Number(pubPageCount)));
+        formData.append("fileName", pubPdfName || pubPdfFile.name);
+        formData.append("topics", pubTopics);
+        formData.append("ownershipConfirmed", String(pubOwnershipConfirmed));
+        formData.append("file", pubPdfFile);
+
+        res = await fetch("/api/documents", {
+          method: "POST",
+          body: formData,
+        });
+      } else {
+        res = await fetch("/api/documents", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "publish_document",
+            userId: currentUser.id,
+            lecturerName: currentUser.fullName || "Verified Lecturer",
+            title: pubTitle,
+            description: pubDescription,
+            institutionId: pubInstitution,
+            courseUnitId: pubCourseName || "Academic Studies",
+            courseName: pubCourseName,
+            documentType: pubDocType,
+            priceUGX: Number(pubPriceUGX),
+            pageCount: Number(pubPageCount),
+            fileName: pubPdfName || undefined,
+            fileSizeBytes: undefined,
+            topics: pubTopics.split(",").map((t) => t.trim()).filter(Boolean),
+            ownershipConfirmed: pubOwnershipConfirmed,
+          }),
+        });
+      }
 
       const data = await res.json();
       if (!res.ok || !data.success) {

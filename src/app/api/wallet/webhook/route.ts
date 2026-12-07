@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { MarzPayProvider } from "@/lib/payments/marzpay-adapter";
 import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { dbStore } from "@/lib/db/in-memory-store";
+import {
+  persistDepositAttemptToSupabase,
+  persistWalletStateToSupabase,
+} from "@/lib/supabase/persistence";
 
 /**
  * Handles incoming webhooks from MarzPay for Mobile Money collections and disbursements.
@@ -44,6 +48,17 @@ export async function POST(req: NextRequest) {
       amountUGX: verification.amountUGX,
       failureReason: verification.status === "FAILED" ? "Reported failed by MarzPay gateway" : undefined,
     });
+
+    if (result.success) {
+      const updatedDep = dbStore.depositAttempts.find((d) => d.reference === targetReference);
+      if (updatedDep) {
+        await persistDepositAttemptToSupabase(updatedDep);
+        const wallet = dbStore.walletAccounts.find((w) => w.userId === updatedDep.studentId);
+        if (wallet) {
+          await persistWalletStateToSupabase(updatedDep.studentId, wallet);
+        }
+      }
+    }
 
     return NextResponse.json(
       {
