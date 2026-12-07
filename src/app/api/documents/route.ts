@@ -5,6 +5,7 @@ import { UserAuthContext } from "@/lib/auth/roles";
 import { DocumentType } from "@/types/domain";
 import { findUserById, verifySessionToken } from "@/lib/auth/user-store";
 import { getStorageAdapter } from "@/lib/storage/storage-adapter";
+import { extractPdfMetadataAndPages } from "@/lib/documents/pdf-extractor";
 import {
   persistDocumentToSupabase,
   syncDocumentsFromSupabase,
@@ -81,6 +82,14 @@ export async function POST(req: NextRequest) {
           : Buffer.from(`%PDF-1.7\n${body.title || "Academic Publication"}\n${Date.now()}`);
       const fileName = uploadedFileName || body.fileName || "publication.pdf";
 
+      let detectedPageCount = Number(body.pageCount || 15);
+      if (uploadedFileBuffer && uploadedFileBuffer.length > 0) {
+        const extracted = await extractPdfMetadataAndPages(uploadedFileBuffer);
+        if (extracted && extracted.pageCount >= 1) {
+          detectedPageCount = Math.min(extracted.pageCount, 100);
+        }
+      }
+
       const res = PublishingAndDeliveryService.publishDocument({
         authContext,
         title: body.title,
@@ -90,7 +99,7 @@ export async function POST(req: NextRequest) {
         courseUnitId: body.courseUnitId || "course-csc2101",
         documentType: (body.documentType || "lecture_notes") as DocumentType,
         priceUGX: Number(body.priceUGX),
-        pageCount: Number(body.pageCount || 15),
+        pageCount: detectedPageCount,
         fileBuffer: rawBuffer,
         fileName,
         topics: Array.isArray(body.topics)

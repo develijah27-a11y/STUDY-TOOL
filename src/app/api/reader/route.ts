@@ -5,6 +5,8 @@ import {
   syncDocumentsFromSupabase,
   syncWalletAndEntitlementsFromSupabase,
 } from "@/lib/supabase/persistence";
+import { getStorageAdapter } from "@/lib/storage/storage-adapter";
+import { extractSinglePdfPageText } from "@/lib/documents/pdf-extractor";
 
 export async function GET(req: NextRequest) {
   dbStore.loadCustomDocuments();
@@ -25,6 +27,25 @@ export async function GET(req: NextRequest) {
 
   if (!pageAccess.authorized) {
     return NextResponse.json(pageAccess, { status: 403 });
+  }
+
+  // Extract real page text from uploaded PDF in Supabase/Local storage when available
+  if (
+    !process.env.VITEST &&
+    pageAccess.pageData?.storageKey &&
+    pageAccess.pageData.storageKey.startsWith("docs/")
+  ) {
+    try {
+      const pdfBuffer = await getStorageAdapter().getDocumentBuffer(
+        pageAccess.pageData.storageKey
+      );
+      const realPageText = await extractSinglePdfPageText(pdfBuffer, pageNumber);
+      if (realPageText) {
+        pageAccess.pageData.bodyText = realPageText;
+      }
+    } catch {
+      // Keep fallback rendered content if storage file is unavailable
+    }
   }
 
   // Only return the calling student's own reading progress, bookmarks, and personal notes

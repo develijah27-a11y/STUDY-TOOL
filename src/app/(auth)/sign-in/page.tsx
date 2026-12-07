@@ -69,7 +69,14 @@ export default function SignInPage() {
 
       routeByRole(data.user?.roles || []);
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Authentication request failed.");
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.toLowerCase().includes("failed to fetch")) {
+        setErrorMsg(
+          "Could not reach the authentication server. Please check your internet connection or ensure the app server is running."
+        );
+      } else {
+        setErrorMsg(msg || "Authentication request failed.");
+      }
     } finally {
       setLoading(false);
     }

@@ -39,6 +39,19 @@ export async function POST(req: NextRequest) {
 
     const targetReference = deposit ? deposit.reference : verification.reference;
 
+    // Idempotency guard: if this deposit is already completed or failed, ignore duplicate webhook delivery
+    if (deposit && (deposit.status === "completed" || deposit.status === "failed")) {
+      return NextResponse.json(
+        {
+          received: true,
+          idempotentDuplicate: true,
+          reference: targetReference,
+          status: deposit.status,
+        },
+        { status: 200 }
+      );
+    }
+
     // Confirm deposit and post double-entry ledger entries
     const result = WalletAndLedgerService.confirmDepositWebhook({
       eventId: verification.eventId,
