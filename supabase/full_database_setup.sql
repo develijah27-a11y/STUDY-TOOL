@@ -395,7 +395,11 @@ ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entitlements ENABLE ROW LEVEL SECURITY;
 
 CREATE OR REPLACE FUNCTION is_admin(user_id UUID)
-RETURNS BOOLEAN AS $$
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
 BEGIN
     RETURN EXISTS (
         SELECT 1 FROM user_roles
@@ -403,10 +407,14 @@ BEGIN
         AND role IN ('admin', 'co_admin')
     );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 CREATE OR REPLACE FUNCTION is_approved_lecturer(user_id UUID)
-RETURNS BOOLEAN AS $$
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
 BEGIN
     RETURN EXISTS (
         SELECT 1 FROM lecturer_profiles
@@ -414,7 +422,7 @@ BEGIN
         AND verification_status = 'approved'
     );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 DROP POLICY IF EXISTS "Users can read their own profile" ON profiles;
 CREATE POLICY "Users can read their own profile"
@@ -464,6 +472,7 @@ CREATE OR REPLACE FUNCTION process_atomic_wallet_purchase(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_existing_order orders%ROWTYPE;
