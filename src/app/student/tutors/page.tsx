@@ -141,7 +141,7 @@ export default function FindTutorPage() {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3.5 top-3 h-3.5 w-3.5 text-slate-400" />
           <input
@@ -149,16 +149,16 @@ export default function FindTutorPage() {
             placeholder="Search by subject or tutor name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-[#147D78]"
+            className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#147D78]"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-bold text-slate-600">Subject Area:</span>
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Subject Area:</span>
           <select
             value={selectedSubject}
             onChange={(e) => setSelectedSubject(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 outline-none"
+            className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-800 outline-none"
           >
             <option value="all">All Disciplines</option>
             <option value="Algorithms">Algorithms &amp; Computing</option>
@@ -174,13 +174,13 @@ export default function FindTutorPage() {
         {filteredTutors.map((tutor) => (
           <div
             key={tutor.id}
-            className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between space-y-4 hover:border-[#147D78] transition"
+            className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm flex flex-col justify-between space-y-4 hover:border-[#147D78] transition"
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-base font-extrabold text-slate-900">
+                    <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
                       {tutor.name}
                     </h3>
                     {tutor.isVerified && (
@@ -189,7 +189,7 @@ export default function FindTutorPage() {
                       </span>
                     )}
                   </div>
-                  <span className="text-xs font-semibold text-slate-600 block">
+                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 block">
                     {tutor.title}
                   </span>
                   <span className="text-xs text-slate-500 block">
@@ -198,14 +198,14 @@ export default function FindTutorPage() {
                 </div>
 
                 <div className="text-right shrink-0">
-                  <span className="text-base font-black text-slate-900 block font-mono">
+                  <span className="text-base font-black text-slate-900 dark:text-white block font-mono">
                     {formatUGX(tutor.hourlyRateUGX)}
                   </span>
                   <span className="text-xs text-slate-500">per hour</span>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-600 leading-relaxed font-normal">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                 {tutor.bio}
               </p>
 
@@ -214,7 +214,7 @@ export default function FindTutorPage() {
                 {tutor.subjects.map((sub) => (
                   <span
                     key={sub}
-                    className="rounded-md bg-slate-100 text-slate-700 px-2.5 py-0.5 text-xs font-medium"
+                    className="rounded-md bg-slate-100 text-slate-700 dark:text-slate-300 px-2.5 py-0.5 text-xs font-medium"
                   >
                     {sub}
                   </span>
@@ -229,7 +229,7 @@ export default function FindTutorPage() {
                   <span className="text-slate-400 font-normal">({tutor.reviewsCount} reviews)</span>
                 </div>
 
-                <div className="flex items-center gap-1 text-slate-600 text-xs">
+                <div className="flex items-center gap-1 text-slate-600 dark:text-slate-400 text-xs">
                   <Clock className="h-3.5 w-3.5 text-slate-400" />
                   <span>{tutor.availability}</span>
                 </div>
@@ -250,10 +250,10 @@ export default function FindTutorPage() {
       {/* Inquiry Modal */}
       {selectedTutor && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl bg-white max-w-lg w-full p-6 space-y-4 shadow-2xl">
+          <div className="rounded-3xl bg-white dark:bg-slate-900 max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                   Request Tutoring: {selectedTutor.name}
                 </h3>
                 <span className="text-xs text-slate-500 font-mono">
@@ -263,7 +263,7 @@ export default function FindTutorPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTutor(null)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-600 dark:text-slate-400"
               >
                 ✕
               </button>
@@ -277,7 +277,7 @@ export default function FindTutorPage() {
             ) : (
               <form onSubmit={handleSendInquiry} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Your Phone Number (WhatsApp preferred) or Email *
                   </label>
                   <input
@@ -286,12 +286,12 @@ export default function FindTutorPage() {
                     placeholder="e.g. 0772 123 456 or name@student.ac.ug"
                     value={studentContact}
                     onChange={(e) => setStudentContact(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Topic / Course Unit You Need Help With *
                   </label>
                   <textarea
@@ -300,7 +300,7 @@ export default function FindTutorPage() {
                     placeholder="Mention your course unit, specific topic, and preferred meeting times..."
                     value={inquiryMessage}
                     onChange={(e) => setInquiryMessage(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -308,7 +308,7 @@ export default function FindTutorPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedTutor(null)}
-                    className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold"
+                    className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-300 font-bold"
                   >
                     Cancel
                   </button>

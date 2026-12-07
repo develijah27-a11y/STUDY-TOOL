@@ -311,7 +311,7 @@ export default function SignUpPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Grace Namukasa or Dr. David Okello"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:bg-slate-900 dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
                     required
                   />
                 </div>
@@ -319,7 +319,7 @@ export default function SignUpPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     {role === "lecturer" ? "Institutional Email" : "Email Address"}
                   </label>
                   <div className="relative">
@@ -329,14 +329,14 @@ export default function SignUpPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={role === "lecturer" ? "name@mak.ac.ug" : "name@email.com"}
-                      className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 outline-none transition"
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:bg-slate-900 focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 outline-none transition"
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1.5">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     {role === "lecturer" ? "Academic Institution" : "University / Vocational Institute"}
                   </label>
                   <div className="relative">
@@ -344,7 +344,7 @@ export default function SignUpPage() {
                     <select
                       value={institutionId}
                       onChange={(e) => setInstitutionId(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 focus:bg-white focus:border-[#0B192C] outline-none transition font-medium"
+                      className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:bg-slate-900 focus:border-[#0B192C] outline-none transition font-medium"
                     >
                       <optgroup label="Universities">
                         <option value="inst-mak">Makerere University (MAK)</option>
@@ -365,9 +365,9 @@ export default function SignUpPage() {
 
               {/* Student Academic Verification Profile (Institution, Faculty, Department, Programme, Year, Semester, Active Course Units) */}
               {role === "student" && (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
-                    <span className="font-bold text-slate-900 flex items-center gap-1.5">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1.5">
+                    <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <GraduationCap className="h-4 w-4 text-[#147D78]" />
                       <span>Academic Enrolment &amp; Active Course Units:</span>
                     </span>
@@ -378,34 +378,34 @@ export default function SignUpPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Faculty / School</label>
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Faculty / School</label>
                       <input
                         type="text"
                         value={faculty}
                         onChange={(e) => setFaculty(e.target.value)}
                         placeholder="e.g. School of Computing & IT, Faculty of Law"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#147D78]"
+                        className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none focus:border-[#147D78]"
                       />
                     </div>
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Department</label>
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Department</label>
                       <input
                         type="text"
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
                         placeholder="e.g. Computer Science, Accounting, Law"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#147D78]"
+                        className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none focus:border-[#147D78]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-1">
-                      <label className="block font-bold text-slate-700 mb-1">Programme of Study</label>
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Programme of Study</label>
                       <select
                         value={programmeId}
                         onChange={(e) => setProgrammeId(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none"
+                        className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none"
                       >
                         <option value="prog-bsse">B.Sc. Software Engineering</option>
                         <option value="prog-bcs">B.Sc. Computer Science</option>
@@ -421,11 +421,11 @@ export default function SignUpPage() {
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Year of Study</label>
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Year of Study</label>
                       <select
                         value={academicYear}
                         onChange={(e) => setAcademicYear(Number(e.target.value))}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none"
+                        className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none"
                       >
                         <option value={1}>Year 1</option>
                         <option value={2}>Year 2</option>
@@ -436,11 +436,11 @@ export default function SignUpPage() {
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1">Semester</label>
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Semester</label>
                       <select
                         value={semester}
                         onChange={(e) => setSemester(Number(e.target.value))}
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none"
+                        className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none"
                       >
                         <option value={1}>Semester I</option>
                         <option value={2}>Semester II</option>
@@ -489,13 +489,13 @@ export default function SignUpPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Create a strong password"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-10 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition font-medium"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-10 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:bg-slate-900 dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition font-medium"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 transition"
+                    className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 dark:text-slate-400 transition"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>

@@ -352,7 +352,7 @@ export default function ProtectedReaderPage() {
   };
 
   const themeClasses = {
-    light: "bg-white text-[#142B45] border-slate-200",
+    light: "bg-white dark:bg-slate-900 text-[#142B45] border-slate-200 dark:border-slate-800",
     sepia: "bg-[#FBF0D9] text-[#433422] border-[#E8D8B8]",
     dark: "bg-[#0E1B2B] text-slate-100 border-slate-800",
   };
@@ -363,11 +363,11 @@ export default function ProtectedReaderPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#F7F8FA] pb-12 select-none"
+      className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-12 select-none"
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Top Sticky Reader Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#142B45] text-white shadow-md">
+      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-[#142B45] text-white shadow-md">
         <div className="container mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
 
           {/* Left: Back & Document Metadata */}
@@ -464,7 +464,7 @@ export default function ProtectedReaderPage() {
               <button
                 type="button"
                 onClick={() => setTheme("light")}
-                className={`p-1.5 rounded-lg transition ${theme === "light" ? "bg-white text-[#142B45]" : "text-white hover:bg-white/20"}`}
+                className={`p-1.5 rounded-lg transition ${theme === "light" ? "bg-white dark:bg-slate-900 text-[#142B45]" : "text-white hover:bg-white/20"}`}
                 title="Light Mode"
               >
                 <Sun className="h-3.5 w-3.5" />
@@ -627,16 +627,16 @@ export default function ProtectedReaderPage() {
       {/* Main Reading Viewport */}
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         {!authorized ? (
-          <div className="rounded-3xl border-2 border-[#E9B949] bg-white p-8 md:p-12 text-center space-y-5 shadow-sm">
+          <div className="rounded-3xl border-2 border-[#E9B949] bg-white dark:bg-slate-900 p-8 md:p-12 text-center space-y-5 shadow-sm">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-800">
               <Lock className="h-8 w-8" />
             </div>
 
             <div className="space-y-2 max-w-md mx-auto">
-              <h2 className="text-xl font-black text-slate-900">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white">
                 {licenseExpired ? "Offline License Expired" : `Protected Page ${pageNumber} Locked`}
               </h2>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
                 {accessError}
               </p>
             </div>
@@ -644,7 +644,7 @@ export default function ProtectedReaderPage() {
             <div className="flex flex-col sm:flex-row justify-center gap-3 pt-3">
               <Link
                 href="/student/library"
-                className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-5 py-3 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition"
               >
                 Return to Study Library
               </Link>
@@ -678,7 +678,7 @@ export default function ProtectedReaderPage() {
                     {isOfflineCopy ? "Encrypted Offline Copy" : "Live Streaming"} • Page {pageNumber} of {totalPages}
                   </span>
                   {isCurrentPageBookmarked && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 border border-amber-500 shadow-sm">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 dark:text-white border border-amber-500 shadow-sm">
                       <BookmarkIcon className="h-3 w-3 fill-current" />
                       <span>Bookmarked</span>
                     </span>
@@ -794,7 +794,7 @@ export default function ProtectedReaderPage() {
             type="button"
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
             disabled={pageNumber <= 1}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-40 shadow-sm transition"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-4 py-3 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-40 shadow-sm transition"
           >
             <ChevronLeft className="h-4 w-4" />
             <span>Previous Page</span>
@@ -837,7 +837,7 @@ export default function ProtectedReaderPage() {
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>

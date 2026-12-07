@@ -148,7 +148,7 @@ export default function StudentCommunityPage() {
       </div>
 
       {/* Toolbar & Filters */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-center justify-between">
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3.5 top-3 h-3.5 w-3.5 text-slate-400" />
           <input
@@ -156,16 +156,16 @@ export default function StudentCommunityPage() {
             placeholder="Search discussion topics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs text-slate-900 outline-none focus:ring-2 focus:ring-[#147D78]"
+            className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-[#147D78]"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-bold text-slate-600">Course Unit:</span>
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Course Unit:</span>
           <select
             value={filterCourse}
             onChange={(e) => setFilterCourse(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 outline-none"
+            className="rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-800 outline-none"
           >
             <option value="all">All Course Units</option>
             <option value="CSC 2101">CSC 2101</option>
@@ -180,7 +180,7 @@ export default function StudentCommunityPage() {
         {filteredThreads.map((thread) => (
           <div
             key={thread.id}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-[#147D78] transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#147D78] transition flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
@@ -193,7 +193,7 @@ export default function StudentCommunityPage() {
                       ? "bg-purple-100 text-purple-800"
                       : thread.authorRole === "Tutor"
                       ? "bg-teal-100 text-teal-800"
-                      : "bg-slate-100 text-slate-700"
+                      : "bg-slate-100 text-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {thread.authorRole}
@@ -202,7 +202,7 @@ export default function StudentCommunityPage() {
                   By {thread.authorName} • {thread.lastActive}
                 </span>
               </div>
-              <h3 className="text-sm font-bold text-slate-900 leading-snug">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
                 {thread.topic}
               </h3>
             </div>
@@ -214,7 +214,7 @@ export default function StudentCommunityPage() {
               </span>
               <button
                 type="button"
-                className="px-3.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-[#147D78]"
+                className="px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 text-xs font-bold text-[#147D78]"
               >
                 View Discussion →
               </button>
@@ -226,15 +226,15 @@ export default function StudentCommunityPage() {
       {/* New Thread Modal */}
       {showNewThreadModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="rounded-3xl bg-white max-w-lg w-full p-6 space-y-4 shadow-2xl">
+          <div className="rounded-3xl bg-white dark:bg-slate-900 max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Start a Course Discussion
               </h3>
               <button
                 type="button"
                 onClick={() => setShowNewThreadModal(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-slate-400 hover:text-slate-600 dark:text-slate-400"
               >
                 ✕
               </button>
@@ -248,13 +248,13 @@ export default function StudentCommunityPage() {
             ) : (
               <form onSubmit={handleCreateThread} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Course Unit *
                   </label>
                   <select
                     value={newCourseCode}
                     onChange={(e) => setNewCourseCode(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
                   >
                     <option value="CSC 2101">CSC 2101: Data Structures &amp; Algorithms</option>
                     <option value="LAW 1101">LAW 1101: Law of Contract &amp; Torts</option>
@@ -263,7 +263,7 @@ export default function StudentCommunityPage() {
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Question / Discussion Topic Title *
                   </label>
                   <input
@@ -272,12 +272,12 @@ export default function StudentCommunityPage() {
                     placeholder="e.g. How to solve Dijkstra's shortest path with negative cycles?"
                     value={newTopic}
                     onChange={(e) => setNewTopic(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Details &amp; Context *
                   </label>
                   <textarea
@@ -286,7 +286,7 @@ export default function StudentCommunityPage() {
                     placeholder="Describe your question or discussion point in detail..."
                     value={newContent}
                     onChange={(e) => setNewContent(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
 
@@ -294,7 +294,7 @@ export default function StudentCommunityPage() {
                   <button
                     type="button"
                     onClick={() => setShowNewThreadModal(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold"
+                    className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 dark:text-slate-300 font-bold"
                   >
                     Cancel
                   </button>

@@ -379,7 +379,7 @@ export default function DocumentDetailPage() {
     return (
       <div className="container mx-auto px-4 py-20 text-center space-y-4">
         <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-amber-500 border-t-transparent"></div>
-        <p className="text-sm font-semibold text-slate-600">Loading publication details from database...</p>
+        <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">Loading publication details from database...</p>
       </div>
     );
   }
@@ -393,14 +393,14 @@ export default function DocumentDetailPage() {
       {/* Breadcrumb Navigation & Action Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-          <Link href="/catalogue" className="hover:text-slate-900 transition flex items-center gap-1">
+          <Link href="/catalogue" className="hover:text-slate-900 dark:text-white transition flex items-center gap-1">
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Catalogue</span>
           </Link>
           <ChevronRight className="h-3 w-3 text-slate-400" />
-          <span className="text-slate-700 font-bold">{doc.institutionShortCode}</span>
+          <span className="text-slate-700 dark:text-slate-300 font-bold">{doc.institutionShortCode}</span>
           <ChevronRight className="h-3 w-3 text-slate-400" />
-          <span className="text-slate-900 font-extrabold truncate max-w-[200px] sm:max-w-xs">{doc.courseCode}</span>
+          <span className="text-slate-900 dark:text-white font-extrabold truncate max-w-[200px] sm:max-w-xs">{doc.courseCode}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -416,7 +416,7 @@ export default function DocumentDetailPage() {
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition shadow-sm"
           >
             <Copy className="h-3.5 w-3.5 text-slate-500" />
             <span>{copiedShare ? "Link Copied!" : "Copy Direct Link"}</span>
@@ -438,7 +438,7 @@ export default function DocumentDetailPage() {
         <div className="lg:col-span-2 space-y-6">
           
           {/* Main Document Details Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-lg bg-[#0B192C] px-3 py-1 text-xs font-bold text-white shadow-sm">
                 <Building2 className="h-3.5 w-3.5 text-amber-400" />
@@ -459,11 +459,11 @@ export default function DocumentDetailPage() {
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
               {doc.title}
             </h1>
 
-            <p className="text-sm text-slate-700 leading-relaxed font-normal">
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
               {doc.description}
             </p>
 
@@ -486,7 +486,7 @@ export default function DocumentDetailPage() {
               </div>
 
               <div className="text-left sm:text-right">
-                <div className="flex items-center sm:justify-end gap-1 text-xs font-extrabold text-slate-900">
+                <div className="flex items-center sm:justify-end gap-1 text-xs font-extrabold text-slate-900 dark:text-white">
                   <Sparkles className="h-3.5 w-3.5 text-[#E9B949]" />
                   <span>{doc.salesCount} Student Readers</span>
                 </div>
@@ -498,15 +498,15 @@ export default function DocumentDetailPage() {
           </div>
 
           {/* Tabbed Interactive Section: Sample Preview vs Syllabus vs Integrity Check */}
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div className="flex border-b border-slate-200 bg-slate-50/80 px-4 pt-3 gap-2">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+            <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 px-4 pt-3 gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("preview")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-t-xl transition ${
                   activeTab === "preview"
-                    ? "bg-white text-slate-900 border-t-2 border-[#147D78] shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-white hover:bg-slate-100"
                 }`}
               >
                 <Eye className="h-3.5 w-3.5 text-[#147D78]" />
@@ -518,8 +518,8 @@ export default function DocumentDetailPage() {
                 onClick={() => setActiveTab("syllabus")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-t-xl transition ${
                   activeTab === "syllabus"
-                    ? "bg-white text-slate-900 border-t-2 border-[#147D78] shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-white hover:bg-slate-100"
                 }`}
               >
                 <FileText className="h-3.5 w-3.5 text-blue-600" />
@@ -531,8 +531,8 @@ export default function DocumentDetailPage() {
                 onClick={() => setActiveTab("integrity")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-t-xl transition ${
                   activeTab === "integrity"
-                    ? "bg-white text-slate-900 border-t-2 border-[#147D78] shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-white hover:bg-slate-100"
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
@@ -560,7 +560,7 @@ export default function DocumentDetailPage() {
                             className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                               previewPageNum === pNum
                                 ? "bg-[#142B45] text-white shadow-sm"
-                                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
                             }`}
                           >
                             Page {pNum}
@@ -575,14 +575,14 @@ export default function DocumentDetailPage() {
                   </div>
 
                   {doc.allowedPreviewPages.length === 0 && !isEntitled ? (
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 p-8 text-center space-y-3">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 text-slate-600">
+                    <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:text-slate-400">
                         <Lock className="h-6 w-6" />
                       </div>
-                      <h3 className="text-sm font-bold text-slate-900">
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                         Sample Preview Restricted for 1–2 Page Reference
                       </h3>
-                      <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
                         To preserve the study value of concise 1–2 page reference cheat sheets,
                         full body text is unlocked upon one-click purchase with your student wallet.
                       </p>
@@ -605,7 +605,7 @@ export default function DocumentDetailPage() {
                         previewContent
                       )}
 
-                      <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-sans">
+                      <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 font-sans">
                         <span>Showing Page {previewPageNum} of {doc.pageCount}</span>
                         <span>SomaUG Academic Watermark Active</span>
                       </div>
@@ -616,18 +616,18 @@ export default function DocumentDetailPage() {
 
               {activeTab === "syllabus" && (
                 <div className="space-y-4">
-                  <h3 className="text-sm font-extrabold text-slate-900">
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
                     Target Syllabus Topics Included in this Document
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {(doc.topics || []).map((topic, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5"
+                        className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 p-3.5"
                       >
                         <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                         <div>
-                          <span className="text-xs font-bold text-slate-900 block">{topic}</span>
+                          <span className="text-xs font-bold text-slate-900 dark:text-white block">{topic}</span>
                           <span className="text-xs text-slate-500">
                             Covered with worked examples and exam tips
                           </span>
@@ -639,8 +639,8 @@ export default function DocumentDetailPage() {
               )}
 
               {activeTab === "integrity" && (
-                <div className="space-y-4 text-xs text-slate-700 leading-relaxed">
-                  <div className="flex items-center gap-2 font-bold text-slate-900">
+                <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <ShieldCheck className="h-5 w-5 text-emerald-600" />
                     <span>Protected Study Material</span>
                   </div>
@@ -663,7 +663,7 @@ export default function DocumentDetailPage() {
 
         {/* Right Column: Checkout & Wallet Card */}
         <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md space-y-6 sticky top-24">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-md space-y-6 sticky top-24">
             
             {/* Price Header with 85/15 Fair Share Breakdown */}
             <div className="space-y-2">
@@ -679,15 +679,15 @@ export default function DocumentDetailPage() {
                 </span>
               </div>
 
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs">
-                <div className="flex items-center justify-between text-slate-700 font-medium">
+              <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-medium">
                   <span className="flex items-center gap-1">
                     <BadgePercent className="h-3.5 w-3.5 text-[#147D78]" />
                     Lecturer Share (85%):
                   </span>
                   <span className="font-bold text-emerald-800">{formatUGX(lecturerNet)}</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-600 text-xs">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
                   <span>Platform &amp; Payment Service (15%):</span>
                   <span>{formatUGX(platformFee)}</span>
                 </div>
@@ -697,7 +697,7 @@ export default function DocumentDetailPage() {
             {/* Active Student Switcher (Testing & Sandbox) */}
             <div className="space-y-1.5 pt-2 border-t border-slate-100">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700">
+                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   Student Account:
                 </label>
                 <span className="text-xs text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded">
@@ -711,7 +711,7 @@ export default function DocumentDetailPage() {
                   setPurchaseError(null);
                   setReceipt(null);
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-900 shadow-sm focus:ring-2 focus:ring-[#147D78]"
+                className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white shadow-sm focus:ring-2 focus:ring-[#147D78]"
               >
                 <option value="user-student-1">Grace Namukasa (Sufficient Balance)</option>
                 <option value="user-student-2">Ivan Mugisha (Low Balance Demo)</option>
@@ -795,14 +795,14 @@ export default function DocumentDetailPage() {
                   </button>
                 </div>
 
-                <div className="space-y-1 font-mono text-[11px] text-slate-700">
+                <div className="space-y-1 font-mono text-[11px] text-slate-700 dark:text-slate-300">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Ref:</span>
-                    <span className="font-bold text-slate-900">{receipt.receiptReference}</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{receipt.receiptReference}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Order:</span>
-                    <span className="font-bold text-slate-900">{receipt.orderNumber}</span>
+                    <span className="font-bold text-slate-900 dark:text-white">{receipt.orderNumber}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Amount Paid:</span>
@@ -843,14 +843,14 @@ export default function DocumentDetailPage() {
       {/* Checkout Modal: TWO CLEAR PAYMENT OPTIONS (Option A: Mobile Money / Option B: Pay with Wallet) */}
       {showCheckoutModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 sm:p-7 shadow-2xl space-y-5 border border-slate-200">
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-2xl space-y-5 border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
                   <CreditCard className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900">Purchase Learning Material</h3>
+                  <h3 className="text-base font-black text-slate-900 dark:text-white">Purchase Learning Material</h3>
                   <p className="text-xs text-slate-500 font-medium">Select your preferred payment method</p>
                 </div>
               </div>
@@ -861,15 +861,15 @@ export default function DocumentDetailPage() {
                   setPurchaseError(null);
                   setMomoUssdActive(false);
                 }}
-                className="text-slate-400 hover:text-slate-600 font-bold text-lg"
+                className="text-slate-400 hover:text-slate-600 dark:text-slate-400 font-bold text-lg"
               >
                 ✕
               </button>
             </div>
 
             {/* Document Summary Card */}
-            <div className="rounded-2xl bg-[#FAF8F5] border border-slate-200 p-4 space-y-2 text-xs">
-              <div className="flex justify-between items-start font-bold text-slate-900">
+            <div className="rounded-2xl bg-[#FAF8F5] border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs">
+              <div className="flex justify-between items-start font-bold text-slate-900 dark:text-white">
                 <span className="line-clamp-1">{doc.title}</span>
                 <span className="shrink-0 text-emerald-800 font-mono font-black text-sm ml-2">
                   {formatUGX(doc.priceUGX)}
@@ -889,7 +889,7 @@ export default function DocumentDetailPage() {
                 className={`flex-1 py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition ${
                   checkoutMethod === "wallet"
                     ? "bg-[#153F35] text-white shadow-xs"
-                    : "text-slate-700 hover:text-slate-900"
+                    : "text-slate-700 hover:text-slate-900 dark:text-white"
                 }`}
               >
                 <Wallet className="h-3.5 w-3.5" />
@@ -902,7 +902,7 @@ export default function DocumentDetailPage() {
                 className={`flex-1 py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition ${
                   checkoutMethod === "momo"
                     ? "bg-[#153F35] text-white shadow-xs"
-                    : "text-slate-700 hover:text-slate-900"
+                    : "text-slate-700 hover:text-slate-900 dark:text-white"
                 }`}
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -913,14 +913,14 @@ export default function DocumentDetailPage() {
             {/* TAB CONTENT: OPTION B — WALLET */}
             {checkoutMethod === "wallet" && (
               <div className="space-y-4">
-                <div className="rounded-xl border border-slate-200 p-3.5 bg-white space-y-2 text-xs">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 bg-white dark:bg-slate-900 space-y-2 text-xs">
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500">Available Wallet Balance:</span>
-                    <span className="font-mono font-bold text-slate-900">{formatUGX(walletBalance)}</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">{formatUGX(walletBalance)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-slate-500">Document Price:</span>
-                    <span className="font-mono font-bold text-slate-900">{formatUGX(doc.priceUGX)}</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">{formatUGX(doc.priceUGX)}</span>
                   </div>
                   <div className="flex justify-between items-center pt-1.5 border-t border-slate-100 font-bold">
                     <span>Balance After Purchase:</span>
@@ -946,7 +946,7 @@ export default function DocumentDetailPage() {
                       </button>
                       <Link
                         href="/student/wallet"
-                        className="flex-1 rounded-xl border border-amber-300 bg-white py-2.5 font-bold text-amber-950 text-center hover:bg-amber-50 transition"
+                        className="flex-1 rounded-xl border border-amber-300 bg-white dark:bg-slate-900 py-2.5 font-bold text-amber-950 text-center hover:bg-amber-50 transition"
                       >
                         + Top Up Wallet
                       </Link>
@@ -955,7 +955,7 @@ export default function DocumentDetailPage() {
                 ) : (
                   <form onSubmit={handleAtomicPurchase} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         Enter your 4-Digit Wallet Security PIN:
                       </label>
                       <input
@@ -964,7 +964,7 @@ export default function DocumentDetailPage() {
                         value={walletPin}
                         onChange={(e) => setWalletPin(e.target.value)}
                         placeholder="• • • •"
-                        className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-lg font-mono tracking-widest text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"
+                        className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-lg font-mono tracking-widest text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-600 outline-none"
                         autoFocus
                         required
                       />
@@ -981,7 +981,7 @@ export default function DocumentDetailPage() {
                       <button
                         type="button"
                         onClick={() => setShowCheckoutModal(false)}
-                        className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                        className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition"
                       >
                         Cancel
                       </button>
@@ -1038,33 +1038,33 @@ export default function DocumentDetailPage() {
                         className={`flex-1 flex items-center gap-2.5 p-3 rounded-xl border-2 transition cursor-pointer ${
                           momoProvider === "MTN"
                             ? "border-emerald-600 bg-emerald-50/40"
-                            : "border-slate-200 bg-slate-50/50 opacity-60"
+                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 opacity-60"
                         }`}
                         onClick={() => setMomoProvider("MTN")}
                       >
                         <span className="rounded-lg bg-amber-400 text-slate-950 font-black text-xs px-2 py-0.5">
                           MTN
                         </span>
-                        <span className="font-bold text-slate-900">MTN MoMo</span>
+                        <span className="font-bold text-slate-900 dark:text-white">MTN MoMo</span>
                       </div>
 
                       <div
                         className={`flex-1 flex items-center gap-2.5 p-3 rounded-xl border-2 transition cursor-pointer ${
                           momoProvider === "AIRTEL"
                             ? "border-emerald-600 bg-emerald-50/40"
-                            : "border-slate-200 bg-slate-50/50 opacity-60"
+                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 opacity-60"
                         }`}
                         onClick={() => setMomoProvider("AIRTEL")}
                       >
                         <span className="rounded-lg bg-red-600 text-white font-black text-xs px-2 py-0.5">
                           Airtel
                         </span>
-                        <span className="font-bold text-slate-900">Airtel Money</span>
+                        <span className="font-bold text-slate-900 dark:text-white">Airtel Money</span>
                       </div>
                     </div>
 
                     <div>
-                      <label className="block font-bold text-slate-700 mb-1.5">
+                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                         Registered Mobile Money Number:
                       </label>
                       <input
@@ -1072,7 +1072,7 @@ export default function DocumentDetailPage() {
                         value={momoPhone}
                         onChange={(e) => setMomoPhone(e.target.value)}
                         placeholder="e.g. 0772 123 456"
-                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 outline-none"
+                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-600 outline-none"
                         required
                       />
                     </div>
@@ -1088,7 +1088,7 @@ export default function DocumentDetailPage() {
                       <button
                         type="button"
                         onClick={() => setShowCheckoutModal(false)}
-                        className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+                        className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition"
                       >
                         Cancel
                       </button>
@@ -1146,7 +1146,7 @@ export default function DocumentDetailPage() {
               </div>
 
               {/* QR Image */}
-              <div className="bg-white rounded-2xl p-4 max-w-[220px] mx-auto shadow-xl border-4 border-amber-400 space-y-2">
+              <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 max-w-[220px] mx-auto shadow-xl border-4 border-amber-400 space-y-2">
                 <img
                   src={`https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=8&data=${encodeURIComponent(
                     typeof window !== "undefined"

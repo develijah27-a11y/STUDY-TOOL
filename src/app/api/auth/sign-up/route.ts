@@ -5,6 +5,7 @@ import { registerUser, createSessionToken } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { persistUserRegistrationToSupabase } from "@/lib/supabase/persistence";
+import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
 
 // Validates passwords: min 6 characters
 function isSufficientPassword(password: string): boolean {
@@ -191,6 +192,20 @@ export async function POST(req: NextRequest) {
         teachingRole: localUser.teachingRole,
         payoutMobileNumber: localUser.payoutMobileNumber,
         payoutMobileNetwork: localUser.payoutMobileNetwork,
+      });
+
+      await sendTransactionalNotification({
+        userId,
+        email,
+        category: "verification",
+        title:
+          role === "lecturer"
+            ? "Welcome to SomaUG Academic — Lecturer Application Received"
+            : "Welcome to SomaUG Academic!",
+        message:
+          role === "lecturer"
+            ? `Hello ${fullName}, thank you for applying as a lecturer on SomaUG Academic. Your credentials are under review and you will be notified once verified.`
+            : `Hello ${fullName}, your SomaUG Academic student account is ready! Explore university notes, preview pages for free, and top up with MTN or Airtel Mobile Money.`,
       });
     } catch (sbErr) {
       console.warn("Supabase background registration fallback:", sbErr);

@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-white transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Home</span>
@@ -46,41 +46,41 @@ export default function PrivacyPage() {
 
         {/* Core Principles Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
               <Lock className="h-4 w-4" />
             </div>
-            <h2 className="text-xs font-bold text-slate-900">Minimal Collection</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">Minimal Collection</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               We never ask for National ID Numbers (NIN), bank account passwords, or confidential private data.
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
               <Database className="h-4 w-4" />
             </div>
-            <h2 className="text-xs font-bold text-slate-900">Purpose Limitation</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">Purpose Limitation</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Your details are used strictly to deliver study notes, verify lecturer payouts, and confirm mobile money purchases.
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
               <UserCheck className="h-4 w-4" />
             </div>
-            <h2 className="text-xs font-bold text-slate-900">User Rights</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">User Rights</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               You have the statutory right under Ugandan law to access, rectify, or request deletion of your account records.
             </p>
           </div>
         </div>
 
         {/* Detailed Sections */}
-        <div className="space-y-6 text-sm leading-relaxed text-slate-700">
+        <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           {/* Section 1 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">1</span>
               <h2>Information We Collect</h2>
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
             <p>
               When you use SomaUG Academic, we collect only the minimal data required to provide study access:
             </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
+            <ul className="list-disc pl-5 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
               <li>
                 <strong className="text-slate-800">Account Credentials:</strong> Email address, mobile telephone number, and display name.
               </li>
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 2 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">2</span>
               <h2>Payment Security &amp; Mobile Money Data</h2>
@@ -116,14 +116,14 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 3 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">3</span>
               <h2>Cross-Border Data Transfer Disclosure</h2>
             </div>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex items-start gap-3">
-              <Globe2 className="h-5 w-5 text-slate-700 shrink-0 mt-0.5" />
-              <div className="text-xs text-slate-600 leading-relaxed">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-4 flex items-start gap-3">
+              <Globe2 className="h-5 w-5 text-slate-700 dark:text-slate-300 shrink-0 mt-0.5" />
+              <div className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 <span className="font-bold text-slate-800">Statutory Notice under Section 19 of the Uganda Data Protection and Privacy Act:</span>
                 {" "}SomaUG utilizes enterprise cloud infrastructure provided by Vercel and Supabase. While user interactions occur in Uganda, encrypted databases and application servers are hosted in secure data centers outside Uganda adhering to SOC 2 Type II and ISO 27001 data security standards. By creating an account, you acknowledge and consent to this technical transmission.
               </div>
@@ -131,7 +131,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 4 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">4</span>
               <h2>Your Rights as a Data Subject</h2>
@@ -140,19 +140,19 @@ export default function PrivacyPage() {
               Under Ugandan data protection law, you hold the following rights:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <strong className="text-slate-800 block mb-1">Right to Access</strong>
                 You can review your purchase history, profile details, and library at any time from your account dashboard.
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <strong className="text-slate-800 block mb-1">Right to Rectification</strong>
                 You may update incorrect phone numbers, course units, or names directly in your profile settings.
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <strong className="text-slate-800 block mb-1">Right to Erasure (Deletion)</strong>
                 You may request complete deletion of your account and personal identifiers by contacting privacy@somaug.org.
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <strong className="text-slate-800 block mb-1">Right to Object</strong>
                 You may opt out of non-essential academic notifications or promotional updates at any time.
               </div>
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
           </section>
 
           {/* Section 5 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">5</span>
               <h2>Data Retention &amp; Inquiries</h2>

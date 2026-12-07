@@ -39,7 +39,7 @@ export default function ContactPage() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-white transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Home</span>
@@ -66,13 +66,13 @@ export default function ContactPage() {
             href="https://wa.me/256700000000?text=Hello%20SomaUG%20Support,%20I%20need%20help%20with%20"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm hover:border-emerald-400 transition group space-y-2 block"
+            className="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-emerald-400 transition group space-y-2 block"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 group-hover:scale-110 transition">
               <MessageSquare className="h-5 w-5" />
             </div>
-            <h2 className="text-xs font-bold text-slate-900">WhatsApp Helpdesk</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">WhatsApp Helpdesk</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Fastest response for urgent mobile money transaction and unlock queries.
             </p>
             <span className="text-xs font-bold text-emerald-700 block pt-1">
@@ -82,13 +82,13 @@ export default function ContactPage() {
 
           <a
             href="mailto:support@somaug.org"
-            className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm hover:border-teal-400 transition group space-y-2 block"
+            className="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-teal-400 transition group space-y-2 block"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600 group-hover:scale-110 transition">
               <Mail className="h-5 w-5" />
             </div>
-            <h2 className="text-xs font-bold text-slate-900">Email Support</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">Email Support</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               For copyright inquiries, lecturer onboarding verification, or feedback.
             </p>
             <span className="text-xs font-bold text-teal-700 block pt-1">
@@ -96,12 +96,12 @@ export default function ContactPage() {
             </span>
           </a>
 
-          <div className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <Clock className="h-5 w-5" />
             </div>
-            <h2 className="text-xs font-bold text-slate-900">Support Hours</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <h2 className="text-xs font-bold text-slate-900 dark:text-white">Support Hours</h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Monday – Saturday<br />
               8:00 AM – 8:00 PM (East Africa Time, Kampala)
             </p>
@@ -112,7 +112,7 @@ export default function ContactPage() {
         </div>
 
         {/* Message Form */}
-        <div className="rounded-3xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
             Send Us a Message
           </h2>
@@ -141,7 +141,7 @@ export default function ContactPage() {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Your Name *
                   </label>
                   <input
@@ -150,11 +150,11 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="e.g. Kenneth Kato"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Phone Number or Email *
                   </label>
                   <input
@@ -163,19 +163,19 @@ export default function ContactPage() {
                     value={formData.contact}
                     onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
                     placeholder="e.g. 077... or 075... or email"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   What do you need help with? *
                 </label>
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white dark:bg-slate-900"
                 >
                   <option value="Payment / Mobile Money">Payment / Mobile Money Unlock Issue</option>
                   <option value="Document Access">Document Access / Offline Reading Issue</option>
@@ -186,7 +186,7 @@ export default function ContactPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Your Message or Question *
                 </label>
                 <textarea
@@ -195,7 +195,7 @@ export default function ContactPage() {
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Describe your issue or question clearly..."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 

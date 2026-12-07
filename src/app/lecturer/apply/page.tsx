@@ -94,12 +94,12 @@ export default function LecturerVerificationApplyPage() {
       </div>
 
       {status === "submitted" ? (
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-4 shadow-sm">
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4 shadow-sm">
           <div className="h-12 w-12 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mx-auto">
             <CheckCircle2 className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900">Application Received</h2>
-          <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Application Received</h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
             Thank you, {fullName || "Educator"}! We have received your application. Our team reviews educator details to ensure course unit relevance. You will receive an SMS or email notification once approved.
           </p>
           <div className="pt-2">
@@ -115,16 +115,16 @@ export default function LecturerVerificationApplyPage() {
       ) : (
         <form
           onSubmit={handleSubmitApplication}
-          className="rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-6 text-xs"
+          className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 md:p-8 shadow-sm space-y-6 text-xs"
         >
           <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-amber-600" />
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-base font-bold text-slate-900 dark:text-white">
                 Academic Appointment &amp; Institution
               </h2>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
               <Lock className="h-3 w-3 text-emerald-600" />
               Review by SomaUG Desk
             </span>
@@ -132,7 +132,7 @@ export default function LecturerVerificationApplyPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Full Academic Name &amp; Title *
               </label>
               <input
@@ -140,19 +140,19 @@ export default function LecturerVerificationApplyPage() {
                 placeholder="e.g. Dr. Jane Namubiru"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 University or Institute *
               </label>
               <select
                 value={institutionId}
                 onChange={(e) => setInstitutionId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
               >
                 <option value="inst-mak">Makerere University (MAK)</option>
                 <option value="inst-kyu">Kyambogo University (KYU)</option>
@@ -168,7 +168,7 @@ export default function LecturerVerificationApplyPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Faculty / Department *
               </label>
               <input
@@ -176,19 +176,19 @@ export default function LecturerVerificationApplyPage() {
                 placeholder="e.g. Department of Computer Science"
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block font-bold text-slate-700 mb-1">
+              <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                 Teaching Role *
               </label>
               <select
                 value={teachingRole}
                 onChange={(e) => setTeachingRole(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
               >
                 <option value="Professor">Professor</option>
                 <option value="Associate Professor">Associate Professor</option>
@@ -202,7 +202,7 @@ export default function LecturerVerificationApplyPage() {
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 mb-1">
+            <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
               Contact Email Address *
             </label>
             <input
@@ -210,7 +210,7 @@ export default function LecturerVerificationApplyPage() {
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
               placeholder="e.g. name@mak.ac.ug or personal email"
-              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
               required
             />
           </div>
@@ -219,7 +219,7 @@ export default function LecturerVerificationApplyPage() {
           <div className="pt-2 border-t border-slate-100 space-y-4">
             <div className="flex items-center gap-2">
               <Smartphone className="h-5 w-5 text-amber-600" />
-              <h3 className="text-sm font-bold text-slate-900">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Mobile Money Withdrawal Account
               </h3>
             </div>
@@ -229,13 +229,13 @@ export default function LecturerVerificationApplyPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Mobile Money Provider *
                 </label>
                 <select
                   value={payoutNetwork}
                   onChange={(e) => setPayoutNetwork(e.target.value as "MTN" | "AIRTEL")}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-bold text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
                 >
                   <option value="MTN">MTN Mobile Money</option>
                   <option value="AIRTEL">Airtel Money</option>
@@ -243,7 +243,7 @@ export default function LecturerVerificationApplyPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Mobile Money Phone Number *
                 </label>
                 <input
@@ -251,7 +251,7 @@ export default function LecturerVerificationApplyPage() {
                   placeholder="e.g. 0772 123 456"
                   value={payoutPhone}
                   onChange={(e) => setPayoutPhone(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono text-slate-900 outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 font-mono text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-teal-500"
                   required
                 />
               </div>

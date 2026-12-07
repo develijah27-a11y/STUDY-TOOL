@@ -20,7 +20,7 @@ export default function RefundsPage() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-white transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Home</span>
@@ -42,32 +42,32 @@ export default function RefundsPage() {
         </div>
 
         {/* Eligible Situations */}
-        <div className="space-y-6 text-sm leading-relaxed text-slate-700">
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
+        <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Eligible Grounds for a Full Refund (Within 24 Hours)
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 space-y-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <strong className="text-slate-900 block">Corrupted / Inaccessible File</strong>
-                <p className="text-slate-600">
+                <strong className="text-slate-900 dark:text-white block">Corrupted / Inaccessible File</strong>
+                <p className="text-slate-600 dark:text-slate-400">
                   The document fails to open, contains unreadable pages, or produces technical errors on your device.
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 space-y-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <strong className="text-slate-900 block">Material Misdescription</strong>
-                <p className="text-slate-600">
+                <strong className="text-slate-900 dark:text-white block">Material Misdescription</strong>
+                <p className="text-slate-600 dark:text-slate-400">
                   The document covers an entirely different syllabus, course unit, or level than described in the author title.
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 space-y-1.5">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <strong className="text-slate-900 block">Duplicate Billing</strong>
-                <p className="text-slate-600">
+                <strong className="text-slate-900 dark:text-white block">Duplicate Billing</strong>
+                <p className="text-slate-600 dark:text-slate-400">
                   A mobile money glitch caused double deduction for a single document unlock.
                 </p>
               </div>
@@ -75,11 +75,11 @@ export default function RefundsPage() {
           </section>
 
           {/* Ineligible Situations */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               Ineligible Circumstances
             </h2>
-            <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600">
+            <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600 dark:text-slate-400">
               <li>Change of mind after fully reading or downloading the complete document.</li>
               <li>Failure to check the free preview pages prior to checkout where the preview accurately reflected the content.</li>
               <li>Refund claims submitted after the 24-hour window from the transaction timestamp.</li>
@@ -87,27 +87,27 @@ export default function RefundsPage() {
           </section>
 
           {/* How to Claim */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-4">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
               How to Request a Refund
             </h2>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               To request a refund within 24 hours of purchase, follow these steps:
             </p>
-            <div className="space-y-3 text-xs text-slate-700">
-              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 font-bold text-[11px] shrink-0">1</span>
                 <div>
                   <strong>Locate Your Transaction Reference:</strong> Keep the Mobile Money SMS confirmation (MTN Txn ID or Airtel Money Ref) and your document title or code.
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 font-bold text-[11px] shrink-0">2</span>
                 <div>
                   <strong>Contact Support:</strong> Reach out via WhatsApp or email (details below) stating your phone number, document ID, and the issue experienced.
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 font-bold text-[11px] shrink-0">3</span>
                 <div>
                   <strong>Resolution:</strong> Upon validation, funds are credited back to your originating mobile money account within 24 to 48 business hours.

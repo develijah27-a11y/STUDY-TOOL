@@ -231,13 +231,13 @@ export default function StudentAcademicProfilePage() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   University / Institution
                 </label>
                 <select
                   value={institution}
                   onChange={(e) => setInstitution(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-medium"
+                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
                 >
                   <optgroup label="Universities">
                     <option value="inst-mak">Makerere University (MAK)</option>
@@ -258,13 +258,13 @@ export default function StudentAcademicProfilePage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Degree Programme
                 </label>
                 <select
                   value={programme}
                   onChange={(e) => setProgramme(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-medium"
+                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
                 >
                   <option value="prog-bsse">BSSE — B.Sc. Software Engineering</option>
                   <option value="prog-bcs">BCS — B.Sc. Computer Science</option>
@@ -277,13 +277,13 @@ export default function StudentAcademicProfilePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Academic Year
                 </label>
                 <select
                   value={academicYear}
                   onChange={(e) => setAcademicYear(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-medium"
+                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
                 >
                   {[1, 2, 3, 4, 5].map((y) => (
                     <option key={y} value={y}>
@@ -294,13 +294,13 @@ export default function StudentAcademicProfilePage() {
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Semester / Term
                 </label>
                 <select
                   value={semester}
                   onChange={(e) => setSemester(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-medium"
+                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
                 >
                   <option value={1}>Semester I</option>
                   <option value={2}>Semester II</option>
@@ -311,7 +311,7 @@ export default function StudentAcademicProfilePage() {
 
             <div className="space-y-3">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Active Course Units (Enrolled Semester Units)
                 </label>
                 <p className="text-[11px] text-slate-500 mb-2">
@@ -403,27 +403,27 @@ export default function StudentAcademicProfilePage() {
         </div>
 
         {/* Preserved Academic History Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <History className="h-4 w-4 text-amber-600" />
             <span>Preserved Academic History</span>
           </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             Your previous semesters are preserved so you can always revisit foundational course
             materials and past examination guides.
           </p>
 
           <div className="space-y-3 pt-2 text-xs">
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
-              <span className="font-bold text-slate-900 block">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1">
+              <span className="font-bold text-slate-900 dark:text-white block">
                 Year 2, Semester I (Current — 2026/2027)
               </span>
-              <span className="text-slate-600 block">
+              <span className="text-slate-600 dark:text-slate-400 block">
                 Makerere University • Software Engineering • Data Structures, Software Architecture
               </span>
             </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1">
               <span className="font-bold text-slate-800 block">
                 Year 1, Semester II (Completed — 2025/2026)
               </span>

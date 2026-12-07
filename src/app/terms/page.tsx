@@ -20,7 +20,7 @@ export default function TermsPage() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-white transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Home</span>
@@ -53,9 +53,9 @@ export default function TermsPage() {
         </div>
 
         {/* Content Sections */}
-        <div className="space-y-6 text-sm leading-relaxed text-slate-700">
+        <div className="space-y-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
           {/* Section 1 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">1</span>
               <h2>About the Platform</h2>
@@ -66,7 +66,7 @@ export default function TermsPage() {
           </section>
 
           {/* Section 2 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">2</span>
               <h2>Lecturer Publishing &amp; Author Ownership</h2>
@@ -77,7 +77,7 @@ export default function TermsPage() {
             <p className="font-semibold text-slate-800">
               Mandatory Authorship Warranty:
             </p>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-xs font-medium text-slate-700 italic">
+            <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-4 text-xs font-medium text-slate-700 dark:text-slate-300 italic">
               &quot;I confirm that I wrote this material, I have the legal right to sell it, and it does not breach my employer&apos;s institutional policy, contractual obligations, or any third party&apos;s copyright.&quot;
             </div>
             <p className="text-xs text-slate-500">
@@ -120,7 +120,7 @@ export default function TermsPage() {
           </section>
 
           {/* Section 4 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">4</span>
               <h2>Student Purchases &amp; Permitted Use</h2>
@@ -128,7 +128,7 @@ export default function TermsPage() {
             <p>
               When a student purchases a document, they receive a personal, non-exclusive, non-transferable license to view, highlight, annotate, and study the material for their own individual educational revision.
             </p>
-            <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600">
+            <ul className="list-disc pl-5 space-y-1 text-xs text-slate-600 dark:text-slate-400">
               <li>Purchases are processed per document directly using mobile money (MTN or Airtel).</li>
               <li>Students may not resell, publicly distribute, upload to file-sharing websites, or mass-distribute materials in social media groups.</li>
               <li>SomaUG applies personalized identification markers to documents to prevent unauthorized leakage and protect lecturer intellectual property.</li>
@@ -136,7 +136,7 @@ export default function TermsPage() {
           </section>
 
           {/* Section 5 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">5</span>
               <h2>Refunds &amp; File Integrity</h2>
@@ -150,7 +150,7 @@ export default function TermsPage() {
           </section>
 
           {/* Section 6 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">6</span>
               <h2>Copyright Complaints &amp; Takedown Procedure</h2>
@@ -164,7 +164,7 @@ export default function TermsPage() {
           </section>
 
           {/* Section 7 */}
-          <section className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-3">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold">7</span>
               <h2>Limitation of Liability &amp; Disclaimers</h2>
@@ -176,7 +176,7 @@ export default function TermsPage() {
         </div>
 
         {/* Contact Strip */}
-        <div className="mt-8 rounded-2xl bg-slate-100 p-6 text-center text-xs text-slate-600 border border-slate-200">
+        <div className="mt-8 rounded-2xl bg-slate-100 p-6 text-center text-xs text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800">
           Questions regarding these terms? Contact our team at{" "}
           <Link href="/contact" className="text-teal-700 font-bold hover:underline">
             Support &amp; Contact

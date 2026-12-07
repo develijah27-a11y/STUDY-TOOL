@@ -41,7 +41,7 @@ export default function CopyrightPage() {
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 dark:text-white transition"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Home</span>
@@ -64,54 +64,54 @@ export default function CopyrightPage() {
 
         {/* Key Policies Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <div className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-teal-800 font-bold text-sm">
               <FileCheck className="h-5 w-5 text-teal-600" />
               <h3>Author Ownership &amp; Originality</h3>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Every educator publishing on SomaUG must explicitly certify that they personally authored the material, have the legal right to sell it, and that publication does not breach institutional employment policies or third-party rights.
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-slate-900 p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
               <AlertTriangle className="h-5 w-5 text-amber-600" />
               <h3>Policy on Examination Question Papers</h3>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Official past examination question papers are the intellectual property of their respective institutions or examining bodies. SomaUG does not accept or distribute unauthorized university exam question papers.
             </p>
           </div>
         </div>
 
         {/* Detailed Takedown Process */}
-        <div className="rounded-2xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm space-y-4 mb-8">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 mb-8">
           <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-base">
             <ShieldAlert className="h-5 w-5 text-orange-500" />
             <h2>48-Hour Notice and Takedown Procedure</h2>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             If you are a copyright owner, author, or authorized institutional representative and believe that any study material available on SomaUG infringes your copyright, please notify us immediately. Our compliance protocol is as follows:
           </p>
-          <div className="space-y-2 text-xs text-slate-700">
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="font-bold text-slate-900 shrink-0">Step 1:</span>
+          <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
+              <span className="font-bold text-slate-900 dark:text-white shrink-0">Step 1:</span>
               <span>Submit the notice below or email <strong>copyright@somaug.org</strong> with the material&apos;s URL or document code.</span>
             </div>
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="font-bold text-slate-900 shrink-0">Step 2:</span>
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
+              <span className="font-bold text-slate-900 dark:text-white shrink-0">Step 2:</span>
               <span>Our moderation desk reviews the claim and disables public access to the document within <strong>48 hours</strong>.</span>
             </div>
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="font-bold text-slate-900 shrink-0">Step 3:</span>
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800">
+              <span className="font-bold text-slate-900 dark:text-white shrink-0">Step 3:</span>
               <span>The publishing user is notified and given an opportunity to provide evidence of authorship or license. If unsubstantiated, the material is permanently removed.</span>
             </div>
           </div>
         </div>
 
         {/* Takedown Submission Form */}
-        <div className="rounded-3xl bg-white p-6 md:p-8 border border-slate-200 shadow-sm">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
             Submit a Copyright Takedown Request
           </h2>
@@ -140,7 +140,7 @@ export default function CopyrightPage() {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Your Full Name / Authorized Representative *
                   </label>
                   <input
@@ -149,11 +149,11 @@ export default function CopyrightPage() {
                     value={formData.claimantName}
                     onChange={(e) => setFormData({ ...formData, claimantName: e.target.value })}
                     placeholder="e.g. Dr. Jane Namubiru"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Email Address *
                   </label>
                   <input
@@ -162,14 +162,14 @@ export default function CopyrightPage() {
                     value={formData.claimantEmail}
                     onChange={(e) => setFormData({ ...formData, claimantEmail: e.target.value })}
                     placeholder="you@institution.ac.ug or personal email"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Institution or Organization (If Applicable)
                   </label>
                   <input
@@ -177,11 +177,11 @@ export default function CopyrightPage() {
                     value={formData.organization}
                     onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
                     placeholder="e.g. Faculty of Law / Independent Author"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                     Document URL or Title on SomaUG *
                   </label>
                   <input
@@ -190,13 +190,13 @@ export default function CopyrightPage() {
                     value={formData.documentUrl}
                     onChange={(e) => setFormData({ ...formData, documentUrl: e.target.value })}
                     placeholder="e.g. somaug.org/d/MAK-CSC2101 or Unit Code"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Description of Copyright Ownership &amp; Infringement *
                 </label>
                 <textarea
@@ -205,12 +205,12 @@ export default function CopyrightPage() {
                   value={formData.infringementDescription}
                   onChange={(e) => setFormData({ ...formData, infringementDescription: e.target.value })}
                   placeholder="Explain why this upload is unauthorized and describe your original work..."
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                   Electronic Signature (Type Your Full Legal Name) *
                 </label>
                 <input
@@ -219,7 +219,7 @@ export default function CopyrightPage() {
                   value={formData.signature}
                   onChange={(e) => setFormData({ ...formData, signature: e.target.value })}
                   placeholder="I declare under penalty of perjury that I am the copyright owner or authorized agent"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 

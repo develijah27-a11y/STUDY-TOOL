@@ -858,7 +858,7 @@ function LecturerDashboardContent() {
                             setSelectedShareDoc(doc);
                             setActiveTab("share");
                           }}
-                          className="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600"
+                          className="p-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
                           title="Share Link"
                         >
                           <Share2 className="h-4 w-4" />
@@ -872,15 +872,15 @@ function LecturerDashboardContent() {
 
             {/* Right 4 cols: Useful Alerts & Quick Actions */}
             <div className="lg:col-span-4 space-y-4">
-              <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div className="glass-card rounded-3xl p-5 shadow-sm space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Quick Actions
                 </h3>
                 <div className="space-y-2">
                   <button
                     type="button"
                     onClick={() => setActiveTab("publish")}
-                    className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition"
+                    className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 transition"
                   >
                     <span>Upload New Lecture Notes</span>
                     <PlusCircle className="h-4 w-4 text-teal-700" />
@@ -1441,19 +1441,19 @@ function LecturerDashboardContent() {
 
       {/* 5. TAB: SHARE MATERIALS */}
       {activeTab === "share" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-extrabold text-[#142B45]">
+        <div className="glass-card rounded-3xl p-6 shadow-sm space-y-6">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Share Materials with Your Students
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Generate formatted WhatsApp links, copy direct preview URLs, or view QR codes for lecture slides.
             </p>
           </div>
 
           {/* Select Publication to Share */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
               Select Material to Share:
             </label>
             <select
@@ -1463,42 +1463,42 @@ function LecturerDashboardContent() {
                 setSelectedShareDoc(found || null);
                 setCopiedLink(false);
               }}
-              className="w-full max-w-lg rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 outline-none"
+              className="w-full max-w-lg rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-xs font-bold text-slate-900 dark:text-white outline-none"
             >
               <option value="">-- Choose a published document --</option>
               {myDocuments.map((d) => (
                 <option key={d.id} value={d.id}>
-                  {d.courseCode}: {d.title} ({formatUGX(d.priceUGX)})
+                  {d.title} ({formatUGX(d.priceUGX)})
                 </option>
               ))}
             </select>
           </div>
 
           {selectedShareDoc ? (
-            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 space-y-4 max-w-2xl">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-5 space-y-4 max-w-2xl">
+              <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
                 <div>
-                  <span className="font-mono text-xs font-bold bg-[#142B45] text-white px-2 py-0.5 rounded">
-                    {selectedShareDoc.courseCode}
+                  <span className="font-bold text-xs bg-sky-600 text-white px-2.5 py-0.5 rounded">
+                    {selectedShareDoc.courseCode || "Academic Notes"}
                   </span>
-                  <h3 className="text-sm font-bold text-slate-900 mt-1">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white mt-1">
                     {selectedShareDoc.title}
                   </h3>
                 </div>
-                <span className="text-xs font-bold text-teal-800">
+                <span className="text-xs font-bold text-orange-600 dark:text-orange-400">
                   {formatUGX(selectedShareDoc.priceUGX)}
                 </span>
               </div>
 
               {/* Direct Link Box */}
               <div className="space-y-1.5 text-xs">
-                <span className="font-bold text-slate-700 block">Direct Access Link:</span>
+                <span className="font-bold text-slate-700 dark:text-slate-300 block">Direct Access Link:</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     readOnly
                     value={`https://somaug.org/d/${selectedShareDoc.accessCode}`}
-                    className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-800"
+                    className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs text-slate-800 dark:text-slate-100"
                   />
                   <button
                     type="button"
@@ -1507,7 +1507,7 @@ function LecturerDashboardContent() {
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 2000);
                     }}
-                    className="rounded-xl bg-[#142B45] text-white px-4 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0"
+                    className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-xs font-bold flex items-center gap-1.5 shrink-0"
                   >
                     {copiedLink ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
                     <span>{copiedLink ? "Copied" : "Copy"}</span>
@@ -2207,12 +2207,12 @@ function LecturerDashboardContent() {
 
       {/* 10. TAB: SETTINGS & SECURITY */}
       {activeTab === "settings" && (
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6 max-w-xl">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-lg font-extrabold text-[#142B45]">
+        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 max-w-xl">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Security &amp; PIN Settings
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Configure your 4-digit transaction PIN to protect withdrawals and account operations.
             </p>
           </div>
@@ -2277,7 +2277,7 @@ function LecturerDashboardContent() {
 
 export default function LecturerDashboardPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 dark:bg-slate-950" />}>
       <LecturerDashboardContent />
     </Suspense>
   );
