@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   ChevronRight,
   TrendingUp,
+  ArrowLeft,
 } from "lucide-react";
 
 interface EnrichedDoc {
@@ -59,6 +60,7 @@ export default function CataloguePage() {
   const [courses, setCourses] = useState<Array<{ id: string; code: string; name: string; institutionId: string }>>([]);
   const [loading, setLoading] = useState(true);
 
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [studentSession, setStudentSession] = useState<{
     institutionId?: string;
     institutionName?: string;
@@ -80,6 +82,7 @@ export default function CataloguePage() {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         const u = JSON.parse(cached);
+        if (u.role) setUserRole(u.role);
         if (u.role === "student" && (u.institutionId || u.activeCourseUnits?.length)) {
           setStudentSession({
             institutionId: u.institutionId,
@@ -209,6 +212,25 @@ export default function CataloguePage() {
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-8">
+      {/* Easy Exit Navigation */}
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href={
+            userRole === "lecturer"
+              ? "/lecturer/dashboard"
+              : userRole === "admin" || userRole === "co_admin"
+                ? "/admin/dashboard"
+                : userRole === "student"
+                  ? "/student/dashboard"
+                  : "/"
+          }
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 transition shadow-2xs"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>{userRole ? "Back to Dashboard" : "Back to Home"}</span>
+        </Link>
+      </div>
+
       {/* Hero Header */}
       <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-2 max-w-2xl">
@@ -479,25 +501,35 @@ export default function CataloguePage() {
               No publications found
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
-              No study notes matched your search criteria. Try clearing filters or search for another course unit or topic. If your course is not yet listed, you can request it or apply to publish.
+              No study notes matched your search criteria. Try clearing your filters or searching for another course unit or topic.
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link
-              href="/lecturer/apply"
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 px-5 py-2.5 text-xs font-bold text-white transition shadow-sm"
-            >
-              <CheckCircle2 className="h-4 w-4 text-orange-300" />
-              <span>Apply to Publish Notes</span>
-            </Link>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-5 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 px-5 py-2.5 text-xs font-bold text-white transition shadow-sm"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Filters</span>
             </button>
+            {userRole === "lecturer" ? (
+              <Link
+                href="/lecturer/dashboard?tab=publish"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-5 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+              >
+                <CheckCircle2 className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                <span>Publish Study Material</span>
+              </Link>
+            ) : (
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-5 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-200 transition"
+              >
+                <BookOpen className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                <span>Request Course Material</span>
+              </Link>
+            )}
           </div>
         </div>
       ) : (

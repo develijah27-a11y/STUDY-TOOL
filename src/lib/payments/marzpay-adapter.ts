@@ -112,6 +112,7 @@ export class MarzPayProvider implements UgandaPaymentProvider {
           phone_number: formattedPhone,
           country: "UG",
           reference: marzReference,
+          callback_url: `${process.env.NEXT_PUBLIC_APP_URL || "https://study-tool-lime.vercel.app"}/api/wallet/webhook`,
           description: `SomaUG Academic - Deposit for ${req.studentId}`,
         }),
       });

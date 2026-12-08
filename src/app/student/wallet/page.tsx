@@ -193,45 +193,59 @@ export default function StudentWalletPage() {
         amountUGX: Number(depositAmount),
       });
 
-      setDepositMessage("Payment prompt sent to your phone. Approve to complete.");
+      setDepositMessage(
+        data.instructions ||
+          `A ${data.deposit.provider} Mobile Money prompt has been sent to ${depositPhone}. Approve it on your phone.`
+      );
       await loadWalletData();
     } catch {
       setDepositError("Network error. Please try again.");
     }
   };
 
-  const handleApproveUssdPrompt = async () => {
+  const handleCheckDepositStatus = useCallback(async (isAutoPoll = false) => {
     if (!activeUssdPrompt) return;
-    setUssdProcessing(true);
+    if (!isAutoPoll) setUssdProcessing(true);
 
     try {
       const res = await fetch("/api/wallet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "deposit_confirm_webhook",
-          eventId: `EVT-${activeUssdPrompt.reference}`,
+          action: "deposit_check_status",
           reference: activeUssdPrompt.reference,
-          provider: activeUssdPrompt.provider,
-          status: "SUCCESSFUL",
-          amountUGX: activeUssdPrompt.amountUGX,
+          studentId: selectedStudentId,
         }),
       });
 
-      const data = await res.json();
-      if (data.success) {
-        setDepositMessage(`${formatUGX(activeUssdPrompt.amountUGX)} added to wallet.`);
+      const data = await res.json().catch(() => ({}));
+      if (data.status === "completed") {
+        setDepositMessage(`${formatUGX(activeUssdPrompt.amountUGX)} added to your wallet!`);
         setActiveUssdPrompt(null);
         await loadWalletData();
-      } else {
-        setDepositError(data.error || "Approval failed.");
+      } else if (data.status === "failed") {
+        setDepositError(data.error || "Mobile Money prompt was declined or cancelled.");
+        setActiveUssdPrompt(null);
+        await loadWalletData();
+      } else if (!isAutoPoll) {
+        setDepositMessage(
+          `Still waiting for approval on ${activeUssdPrompt.phoneNumber}. Please enter your Mobile Money PIN on your phone.`
+        );
       }
     } catch {
-      setDepositError("Network error validating payment.");
+      if (!isAutoPoll) setDepositError("Network error checking payment status.");
     } finally {
-      setUssdProcessing(false);
+      if (!isAutoPoll) setUssdProcessing(false);
     }
-  };
+  }, [activeUssdPrompt, loadWalletData, selectedStudentId]);
+
+  useEffect(() => {
+    if (!activeUssdPrompt) return;
+    const interval = setInterval(() => {
+      handleCheckDepositStatus(true);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, [activeUssdPrompt, handleCheckDepositStatus]);
 
   // Withdraw handler
   const handleStudentWithdraw = async (e: React.FormEvent) => {
@@ -708,27 +722,21 @@ export default function StudentWalletPage() {
               </button>
             </div>
 
-            <div className="space-y-1 text-center py-2">
-              <span className="text-xs text-slate-500">Amount to approve:</span>
+            <div className="space-y-1.5 text-center py-2">
+              <span className="text-xs text-slate-500">Approve on your phone:</span>
               <div className="text-2xl font-black text-slate-900 dark:text-white font-mono">
                 {formatUGX(activeUssdPrompt.amountUGX)}
               </div>
-              <span className="text-xs text-slate-500 font-mono">
+              <span className="inline-block text-xs text-slate-700 dark:text-slate-200 font-mono font-bold bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">
                 {activeUssdPrompt.phoneNumber}
               </span>
-            </div>
-
-            <div className="space-y-2">
-              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                Enter Mobile Money PIN:
-              </label>
-              <input
-                type="password"
-                maxLength={4}
-                value={ussdPin}
-                onChange={(e) => setUssdPin(e.target.value)}
-                className="w-full h-11 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-lg font-mono tracking-widest outline-none focus:border-sky-500"
-              />
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
+                Check your phone (<strong className="font-mono">{activeUssdPrompt.phoneNumber}</strong>) for the{" "}
+                <strong>{activeUssdPrompt.provider}</strong> USSD push prompt and enter your PIN on your handset to complete the deposit.
+              </p>
+              <p className="text-[10px] text-sky-600 dark:text-sky-400 font-semibold">
+                Checking payment status automatically...
+              </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-2">
@@ -737,15 +745,15 @@ export default function StudentWalletPage() {
                 onClick={() => setActiveUssdPrompt(null)}
                 className="py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                Cancel
+                Close
               </button>
               <button
                 type="button"
-                onClick={handleApproveUssdPrompt}
+                onClick={() => handleCheckDepositStatus(false)}
                 disabled={ussdProcessing}
                 className="py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white text-xs font-bold transition shadow-xs"
               >
-                {ussdProcessing ? "Approving..." : "Approve"}
+                {ussdProcessing ? "Checking..." : "Check Status"}
               </button>
             </div>
           </div>

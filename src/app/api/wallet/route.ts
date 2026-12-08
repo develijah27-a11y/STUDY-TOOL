@@ -4,6 +4,7 @@ import { dbStore } from "@/lib/db/in-memory-store";
 import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
 import { verifyUserCredentials, findUserById } from "@/lib/auth/user-store";
+import { MarzPayProvider } from "@/lib/payments/marzpay-adapter";
 import {
   persistDepositAttemptToSupabase,
   persistOrderAndEntitlementToSupabase,
@@ -325,6 +326,55 @@ export async function POST(req: NextRequest) {
         });
       }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
+    }
+
+    if (action === "deposit_check_status") {
+      const { reference } = body;
+      const dep = dbStore.depositAttempts.find((d) => d.reference === reference);
+      if (!dep) {
+        return NextResponse.json({ success: false, status: "not_found", error: "Deposit reference not found." }, { status: 404 });
+      }
+      if (dep.status === "completed") {
+        const wallet = dbStore.walletAccounts.find((w) => w.userId === dep.studentId);
+        return NextResponse.json({ success: true, status: "completed", newBalanceUGX: wallet?.spendableBalanceUGX });
+      }
+      if (dep.status === "failed") {
+        return NextResponse.json({ success: false, status: "failed", error: dep.failureReason || "Deposit failed or cancelled on handset." });
+      }
+
+      const marz = new MarzPayProvider(dep.provider);
+      const txStatus = await marz.checkTransactionStatus(dep.providerTransactionId || dep.reference);
+      if (txStatus === "completed") {
+        const confirmRes = WalletAndLedgerService.confirmDepositWebhook({
+          eventId: `POLL-${dep.reference}`,
+          reference: dep.reference,
+          provider: dep.provider,
+          status: "SUCCESSFUL",
+          amountUGX: dep.amountUGX,
+        });
+        if (confirmRes.success) {
+          const studentUser = findUserById(dep.studentId);
+          await persistDepositAttemptToSupabase(dep, { email: studentUser?.email, fullName: studentUser?.fullName });
+          const wallet = dbStore.walletAccounts.find((w) => w.userId === dep.studentId);
+          if (wallet) {
+            await persistWalletStateToSupabase(dep.studentId, wallet, { email: studentUser?.email, fullName: studentUser?.fullName });
+          }
+          return NextResponse.json({ success: true, status: "completed", newBalanceUGX: confirmRes.newBalanceUGX });
+        }
+      } else if (txStatus === "failed") {
+        WalletAndLedgerService.confirmDepositWebhook({
+          eventId: `POLL-FAIL-${dep.reference}`,
+          reference: dep.reference,
+          provider: dep.provider,
+          status: "FAILED",
+          amountUGX: dep.amountUGX,
+          failureReason: "Declined or cancelled on Mobile Money handset",
+        });
+        await persistDepositAttemptToSupabase(dep);
+        return NextResponse.json({ success: false, status: "failed", error: "Payment was declined or cancelled on your phone." });
+      }
+
+      return NextResponse.json({ success: true, status: "pending" });
     }
 
     if (action === "deposit_confirm_webhook") {

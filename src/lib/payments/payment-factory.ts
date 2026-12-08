@@ -17,8 +17,8 @@ export function getPaymentProvider(
     process.env.MARZPAY_API_KEY || process.env.MARZPAY_AUTH_HEADER
   );
 
-  // If gateway is explicitly marzpay or MarzPay credentials exist and gateway is not explicitly simulated
-  if (gateway === "marzpay" || (hasMarzKey && gateway !== "simulated")) {
+  // Use MarzPay in production/non-test environments unless explicitly set to simulated
+  if (gateway === "marzpay" || (gateway !== "simulated" && (!process.env.VITEST || hasMarzKey))) {
     return new MarzPayProvider(network);
   }
 
