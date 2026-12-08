@@ -25,6 +25,7 @@ import { formatUGX } from "@/lib/utils";
 import { offlineStorage } from "@/lib/offline/offline-storage";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { DailyVerificationReminder } from "@/components/verification/DailyVerificationReminder";
 
 export default function StudentLayout({
   children,
@@ -40,6 +41,7 @@ export default function StudentLayout({
     email: string;
     institutionName?: string;
     avatarUrl?: string;
+    verificationStatus?: string;
   }>({
     id: "student",
     fullName: "Student",
@@ -80,6 +82,7 @@ export default function StudentLayout({
           email: u.email || "",
           institutionName: resolvedInst,
           avatarUrl: u.avatarUrl,
+          verificationStatus: u.verificationStatus,
         });
       }
     } catch { }
@@ -97,6 +100,7 @@ export default function StudentLayout({
               email: data.user.email || "",
               institutionName: resolvedInst,
               avatarUrl: data.user.avatarUrl || prev.avatarUrl,
+              verificationStatus: data.user.verificationStatus,
             }));
 
             // Merge with existing localStorage without overwriting student details
@@ -437,6 +441,12 @@ export default function StudentLayout({
       <main className="dashboard-main-scroll overscroll-contain overflow-x-hidden pb-8">
         {children}
       </main>
+
+      <DailyVerificationReminder
+        workspace="student"
+        userId={student.id}
+        verificationStatus={student.verificationStatus}
+      />
     </div>
   );
 }

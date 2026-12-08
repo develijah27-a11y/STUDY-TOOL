@@ -66,7 +66,15 @@ export function StudentVerificationCard({
         return;
       }
 
-      setStatus(data.verificationStatus || "pending_verification");
+      const nextStatus = data.verificationStatus || "pending_verification";
+      setStatus(nextStatus);
+      try {
+        const cached = JSON.parse(localStorage.getItem("somaug_user_session") || "{}");
+        localStorage.setItem(
+          "somaug_user_session",
+          JSON.stringify({ ...cached, verificationStatus: nextStatus })
+        );
+      } catch { }
       setSuccessMsg(
         data.message || "Student verification submitted and is now under review."
       );

@@ -25,7 +25,8 @@ export async function middleware(request: NextRequest) {
   const isLecturerDashboard =
     pathname.startsWith("/lecturer/dashboard") ||
     pathname.startsWith("/lecturer/publish") ||
-    pathname.startsWith("/lecturer/support");
+    pathname.startsWith("/lecturer/support") ||
+    pathname.startsWith("/lecturer/verify");
   const isAdminRoute = pathname.startsWith("/admin");
   const isProtectedRoute = isStudentRoute || isLecturerDashboard || isAdminRoute;
 

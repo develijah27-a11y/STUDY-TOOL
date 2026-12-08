@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { ThemeToggle } from "@/components/common/theme-toggle";
+import { DailyVerificationReminder } from "@/components/verification/DailyVerificationReminder";
 
 function LecturerLayoutContent({
   children,
@@ -42,6 +43,7 @@ function LecturerLayoutContent({
     institutionName?: string;
     department?: string;
     avatarUrl?: string;
+    verificationStatus?: string;
   }>({
     id: "lecturer",
     fullName: "Lecturer",
@@ -79,6 +81,7 @@ function LecturerLayoutContent({
           institutionName: u.institutionName || "Makerere University",
           department: u.department || "Academic Faculty",
           avatarUrl: u.avatarUrl,
+          verificationStatus: u.verificationStatus,
         });
       }
     } catch { }
@@ -96,6 +99,7 @@ function LecturerLayoutContent({
               institutionName: data.user.institutionName || "Makerere University",
               department: data.user.department || "Academic Faculty",
               avatarUrl: data.user.avatarUrl || prev.avatarUrl,
+              verificationStatus: data.user.verificationStatus,
             }));
             localStorage.setItem("somaug_user_session", JSON.stringify(data.user));
 
@@ -380,6 +384,12 @@ function LecturerLayoutContent({
       <main className="dashboard-main-scroll overscroll-contain overflow-x-hidden pb-16 md:pb-8">
         {children}
       </main>
+
+      <DailyVerificationReminder
+        workspace="lecturer"
+        userId={lecturer.id}
+        verificationStatus={lecturer.verificationStatus}
+      />
     </div>
   );
 }
