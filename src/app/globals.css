@@ -112,7 +112,7 @@
 
 /* Print and watermarking styles */
 @media print {
-  body {
+  body:not(.allow-print) {
     display: none !important;
   }
 }

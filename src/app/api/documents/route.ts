@@ -99,6 +99,12 @@ export async function POST(req: NextRequest) {
         courseUnitId: body.courseUnitId || "course-csc2101",
         documentType: (body.documentType || "lecture_notes") as DocumentType,
         priceUGX: Number(body.priceUGX),
+        isFree:
+          body.isFree === true ||
+          body.isFree === "true" ||
+          Number(body.priceUGX) === 0,
+        allowPrinting:
+          body.allowPrinting === true || body.allowPrinting === "true",
         pageCount: detectedPageCount,
         fileBuffer: rawBuffer,
         fileName,

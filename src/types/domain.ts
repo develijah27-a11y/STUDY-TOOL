@@ -106,7 +106,9 @@ export interface Document {
   programmeId?: string;
   courseUnitId: string;
   documentType: DocumentType;
-  priceUGX: number; // Exact integer UGX amount (e.g. 5000)
+  priceUGX: number; // Exact integer UGX amount (e.g. 5000, or 0 if free)
+  isFree?: boolean;
+  allowPrinting?: boolean;
   pageCount: number;
   fileSizeBytes: number;
   currentVersion: number;

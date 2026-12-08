@@ -77,6 +77,8 @@ export class PublishingAndDeliveryService {
     courseUnitId: string;
     documentType: DocumentType;
     priceUGX: number;
+    isFree?: boolean;
+    allowPrinting?: boolean;
     pageCount: number;
     fileBuffer: Buffer;
     fileName: string;
@@ -105,15 +107,18 @@ export class PublishingAndDeliveryService {
       };
     }
 
-    // 2. Validate Price on Server
+    // 2. Validate Price on Server (allow UGX 0 when marked free of charge)
+    const isFreePublication = Boolean(params.isFree) || params.priceUGX === 0;
+    const effectivePriceUGX = isFreePublication ? 0 : params.priceUGX;
     if (
-      !Number.isInteger(params.priceUGX) ||
-      params.priceUGX < dbStore.settings.minDocumentPriceUGX ||
-      params.priceUGX > dbStore.settings.maxDocumentPriceUGX
+      !isFreePublication &&
+      (!Number.isInteger(effectivePriceUGX) ||
+        effectivePriceUGX < dbStore.settings.minDocumentPriceUGX ||
+        effectivePriceUGX > dbStore.settings.maxDocumentPriceUGX)
     ) {
       return {
         success: false,
-        error: `Price must be an integer between UGX ${dbStore.settings.minDocumentPriceUGX.toLocaleString()} and UGX ${dbStore.settings.maxDocumentPriceUGX.toLocaleString()}`,
+        error: `Price must be an integer between UGX ${dbStore.settings.minDocumentPriceUGX.toLocaleString()} and UGX ${dbStore.settings.maxDocumentPriceUGX.toLocaleString()} (or mark as Free)`,
       };
     }
 
@@ -153,7 +158,9 @@ export class PublishingAndDeliveryService {
       programmeId: params.programmeId,
       courseUnitId: params.courseUnitId,
       documentType: params.documentType,
-      priceUGX: params.priceUGX,
+      priceUGX: effectivePriceUGX,
+      isFree: isFreePublication,
+      allowPrinting: Boolean(params.allowPrinting),
       pageCount: params.pageCount,
       fileSizeBytes: params.fileBuffer.length,
       currentVersion: 1,
@@ -427,6 +434,7 @@ export class PublishingAndDeliveryService {
   }): {
     authorized: boolean;
     accessMode?: "entitled_full_access" | "permitted_preview" | "lecturer_owner";
+    allowPrinting?: boolean;
     watermarkText?: string;
     pageData?: {
       documentId: string;
@@ -455,10 +463,22 @@ export class PublishingAndDeliveryService {
         return {
           authorized: true,
           accessMode: "lecturer_owner",
+          allowPrinting: true,
           watermarkText: `AUTHOR COPY — ${lec.fullName} (${doc.title})`,
           pageData: this.buildRenderedPagePayload(doc, params.pageNumber),
         };
       }
+    }
+
+    // 1b. Free-of-charge publications grant full access immediately
+    if (doc.priceUGX === 0 || doc.isFree) {
+      return {
+        authorized: true,
+        accessMode: "entitled_full_access",
+        allowPrinting: Boolean(doc.allowPrinting),
+        watermarkText: `FREE ACCESS — ${doc.title} (${doc.accessCode || doc.id})`,
+        pageData: this.buildRenderedPagePayload(doc, params.pageNumber),
+      };
     }
 
     // 2. Check if caller is a Student with an active Purchase Entitlement
@@ -482,6 +502,7 @@ export class PublishingAndDeliveryService {
         return {
           authorized: true,
           accessMode: "entitled_full_access",
+          allowPrinting: Boolean(doc.allowPrinting),
           watermarkText,
           pageData: this.buildRenderedPagePayload(
             doc,

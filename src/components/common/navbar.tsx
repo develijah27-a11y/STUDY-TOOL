@@ -87,7 +87,7 @@ export function Navbar() {
     setAuthenticatedUser(null);
     setMobileMenuOpen(false);
     await Promise.race([
-      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => {}),
+      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => { }),
       new Promise((resolve) => setTimeout(resolve, 150)),
     ]);
     router.replace("/sign-in");
@@ -117,24 +117,55 @@ export function Navbar() {
 
         {/* Desktop Primary Navigation */}
         <nav className="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
-          <Link
-            href="/catalogue"
-            className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
-          >
-            Explore Materials
-          </Link>
-          <Link
-            href="/#how-it-works"
-            className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
-          >
-            How It Works
-          </Link>
-          <Link
-            href="/lecturer/apply"
-            className="px-3.5 py-2 rounded-xl liquid-interactive bg-orange-50 dark:bg-orange-500/15 hover:bg-orange-100 dark:hover:bg-orange-500/25 text-orange-700 dark:text-orange-300 font-bold border border-orange-200 dark:border-orange-400/25"
-          >
-            For Lecturers
-          </Link>
+          {authenticatedUser && !isAuthRoute && pathname !== "/" ? (
+            <>
+              <Link
+                href={
+                  authenticatedUser.role === "lecturer"
+                    ? "/lecturer/dashboard"
+                    : authenticatedUser.role === "admin"
+                      ? "/admin/dashboard"
+                      : "/student/dashboard"
+                }
+                className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/catalogue"
+                className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
+              >
+                Explore Materials
+              </Link>
+              <Link
+                href={authenticatedUser.role === "lecturer" ? "/lecturer/support" : "/student/support"}
+                className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
+              >
+                Help &amp; Issues
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/catalogue"
+                className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
+              >
+                Explore Materials
+              </Link>
+              <Link
+                href="/#how-it-works"
+                className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
+              >
+                How It Works
+              </Link>
+              <Link
+                href="/lecturer/apply"
+                className="px-3.5 py-2 rounded-xl liquid-interactive bg-orange-50 dark:bg-orange-500/15 hover:bg-orange-100 dark:hover:bg-orange-500/25 text-orange-700 dark:text-orange-300 font-bold border border-orange-200 dark:border-orange-400/25"
+              >
+                For Lecturers
+              </Link>
+            </>
+          )}
         </nav>
 
         {/* Desktop Actions */}
@@ -262,20 +293,32 @@ export function Navbar() {
             >
               Explore Materials
             </Link>
-            <Link
-              href="/#how-it-works"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              How It Works
-            </Link>
-            <Link
-              href="/lecturer/apply"
-              onClick={() => setMobileMenuOpen(false)}
-              className="py-2.5 px-3 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/40 text-orange-600 dark:text-orange-400 font-bold"
-            >
-              For Lecturers
-            </Link>
+            {authenticatedUser && !isAuthRoute && pathname !== "/" ? (
+              <Link
+                href={authenticatedUser.role === "lecturer" ? "/lecturer/support" : "/student/support"}
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                Help &amp; Issues
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/#how-it-works"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  How It Works
+                </Link>
+                <Link
+                  href="/lecturer/apply"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="py-2.5 px-3 rounded-lg hover:bg-orange-50 dark:hover:bg-orange-950/40 text-orange-600 dark:text-orange-400 font-bold"
+                >
+                  For Lecturers
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">

@@ -365,6 +365,8 @@ function LecturerDashboardContent() {
   const [pubTitle, setPubTitle] = useState("");
   const [pubDescription, setPubDescription] = useState("");
   const [pubPriceUGX, setPubPriceUGX] = useState(3000);
+  const [pubIsFree, setPubIsFree] = useState(false);
+  const [pubAllowPrinting, setPubAllowPrinting] = useState(false);
   const [pubPageCount, setPubPageCount] = useState(25);
   const [pubTopics, setPubTopics] = useState("");
   const [pubPdfFile, setPubPdfFile] = useState<File | null>(null);
@@ -427,7 +429,9 @@ function LecturerDashboardContent() {
         formData.append("courseUnitId", pubCourseName || "Academic Studies");
         formData.append("courseName", pubCourseName);
         formData.append("documentType", pubDocType);
-        formData.append("priceUGX", String(Number(pubPriceUGX)));
+        formData.append("priceUGX", String(pubIsFree ? 0 : Number(pubPriceUGX)));
+        formData.append("isFree", String(pubIsFree));
+        formData.append("allowPrinting", String(pubAllowPrinting));
         formData.append("pageCount", String(Number(pubPageCount)));
         formData.append("fileName", pubPdfName || pubPdfFile.name);
         formData.append("topics", pubTopics);
@@ -452,7 +456,9 @@ function LecturerDashboardContent() {
             courseUnitId: pubCourseName || "Academic Studies",
             courseName: pubCourseName,
             documentType: pubDocType,
-            priceUGX: Number(pubPriceUGX),
+            priceUGX: pubIsFree ? 0 : Number(pubPriceUGX),
+            isFree: pubIsFree,
+            allowPrinting: pubAllowPrinting,
             pageCount: Number(pubPageCount),
             fileName: pubPdfName || undefined,
             fileSizeBytes: undefined,
@@ -496,6 +502,8 @@ function LecturerDashboardContent() {
       setPubCourseName("");
       setPubPdfFile(null);
       setPubPdfName("");
+      setPubIsFree(false);
+      setPubAllowPrinting(false);
     } catch {
       setPublishError("Network interruption while publishing.");
     } finally {
@@ -1345,14 +1353,60 @@ function LecturerDashboardContent() {
                     </label>
                     <input
                       type="number"
-                      min={1000}
+                      min={pubIsFree ? 0 : 1000}
                       step={500}
-                      required
-                      value={pubPriceUGX}
+                      required={!pubIsFree}
+                      disabled={pubIsFree}
+                      value={pubIsFree ? 0 : pubPriceUGX}
                       onChange={(e) => setPubPriceUGX(Number(e.target.value))}
-                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 font-mono font-bold text-slate-900 dark:text-white"
+                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 font-mono font-bold text-slate-900 dark:text-white disabled:opacity-60"
                     />
                   </div>
+                </div>
+
+                {/* Free-of-charge & Print Authorization Options */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={pubIsFree}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setPubIsFree(checked);
+                        if (checked) {
+                          setPubPriceUGX(0);
+                        } else if (pubPriceUGX < 1000) {
+                          setPubPriceUGX(3000);
+                        }
+                      }}
+                      className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                    />
+                    <div className="text-xs">
+                      <span className="block font-bold text-slate-800 dark:text-slate-100">
+                        Leave free of charge (UGX 0)
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Students can read all pages without paying.
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={pubAllowPrinting}
+                      onChange={(e) => setPubAllowPrinting(e.target.checked)}
+                      className="mt-0.5 rounded text-sky-600 focus:ring-sky-500"
+                    />
+                    <div className="text-xs">
+                      <span className="block font-bold text-slate-800 dark:text-slate-100">
+                        Authorize printing
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Allow students to print a copy after unlocking.
+                      </span>
+                    </div>
+                  </label>
                 </div>
 
                 <div>

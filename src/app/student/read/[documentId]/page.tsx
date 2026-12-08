@@ -28,6 +28,7 @@ import {
   Highlighter,
   Check,
   Sparkles,
+  Printer,
 } from "lucide-react";
 import { offlineStorage, StudyAnnotation } from "@/lib/offline/offline-storage";
 import { OfflineLicenseService } from "@/lib/offline/offline-license";
@@ -56,6 +57,7 @@ export default function ProtectedReaderPage() {
 
   const [authorized, setAuthorized] = useState<boolean>(true);
   const [accessMode, setAccessMode] = useState<string>("permitted_preview");
+  const [allowPrinting, setAllowPrinting] = useState<boolean>(false);
   const [watermarkText, setWatermarkText] = useState<string>("");
   const [docTitle, setDocTitle] = useState<string>("Loading academic publication...");
   const [pageBodyText, setPageBodyText] = useState<string>("");
@@ -189,6 +191,7 @@ export default function ProtectedReaderPage() {
       setAuthorized(true);
       setAccessError(null);
       setAccessMode(data.accessMode || "permitted_preview");
+      setAllowPrinting(Boolean(data.allowPrinting));
       setWatermarkText(data.watermarkText || "");
       setDocTitle(data.pageData?.title || "Academic Publication");
       setTotalPages(data.pageData?.totalPages || 48);
@@ -221,6 +224,14 @@ export default function ProtectedReaderPage() {
   useEffect(() => {
     loadPageContent();
   }, [loadPageContent]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.classList.toggle("allow-print", allowPrinting && accessMode !== "permitted_preview");
+    return () => {
+      document.body.classList.remove("allow-print");
+    };
+  }, [allowPrinting, accessMode]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -456,6 +467,18 @@ export default function ProtectedReaderPage() {
                 <span>
                   {downloadingOffline ? `Downloading ${downloadProgressPercent}%` : "Download Offline"}
                 </span>
+              </button>
+            )}
+
+            {allowPrinting && accessMode !== "permitted_preview" && (
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-1.5 text-xs font-bold text-white transition border border-white/15"
+                title="Print Publication"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Print</span>
               </button>
             )}
 
