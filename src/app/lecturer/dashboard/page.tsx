@@ -702,17 +702,9 @@ function LecturerDashboardContent() {
           </h1>
         </div>
 
-        {/* Action Button: Quick Publish & Notifications */}
+        {/* Notifications */}
         <div className="flex items-center gap-3">
           <NotificationBell userId={currentUser.id} />
-          <button
-            type="button"
-            onClick={() => setActiveTab("publish")}
-            className="inline-flex items-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm transition"
-          >
-            <PlusCircle className="h-4 w-4 text-white" />
-            <span>Publish Material</span>
-          </button>
         </div>
       </div>
 
