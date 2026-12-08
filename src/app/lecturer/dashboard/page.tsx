@@ -681,21 +681,11 @@ function LecturerDashboardContent() {
       {/* 1. Header Workspace Bar */}
       <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 text-orange-200 px-3 py-0.5 text-xs font-bold border border-orange-300/30">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>
-                {currentUser.verificationStatus === "verified"
-                  ? "Verified Educator"
-                  : currentUser.verificationStatus === "rejected"
-                    ? "Application Rejected"
-                    : "Verification In Review"}
-              </span>
-            </span>
-            <span className="text-xs text-white/95 font-semibold">
+          {(currentUser.department || currentUser.institutionName) && (
+            <span className="text-xs text-white/95 font-semibold block">
               {currentUser.department || currentUser.institutionName}
             </span>
-          </div>
+          )}
 
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
             {getGreeting()}, {currentUser.fullName}
@@ -1095,6 +1085,73 @@ function LecturerDashboardContent() {
                   {savingEdit ? "Saving..." : "Save Changes"}
                 </button>
               </div>
+            </form>
+          </div>
+
+          {/* Wallet Security PIN Card (Directly inside Wallet & Earnings) */}
+          <div id="wallet-pin-settings" className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 max-w-2xl">
+            <div className="border-b border-slate-100 dark:border-white/[0.08] pb-3">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Wallet Security PIN
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Set or update your 4-digit PIN used to authorize Mobile Money wallet withdrawals.
+              </p>
+            </div>
+
+            {pinMsg && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>{pinMsg}</span>
+              </div>
+            )}
+
+            {pinError && (
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                <span>{pinError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSetPin} className="flex flex-wrap items-end gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  New 4-Digit Wallet PIN
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  required
+                  placeholder="••••"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value)}
+                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Confirm 4-Digit PIN
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  required
+                  placeholder="••••"
+                  value={confirmPin}
+                  onChange={(e) => setConfirmPin(e.target.value)}
+                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 font-bold transition shadow-sm"
+              >
+                Update Wallet PIN
+              </button>
             </form>
           </div>
         </div>
@@ -1969,13 +2026,12 @@ function LecturerDashboardContent() {
                     <label className="block font-bold text-slate-700 dark:text-slate-300">
                       Wallet PIN
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("settings")}
+                    <a
+                      href="#wallet-pin-settings"
                       className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline"
                     >
-                      Set / Change PIN →
-                    </button>
+                      Set / Change PIN ↓
+                    </a>
                   </div>
                   <input
                     type="password"
@@ -1998,6 +2054,73 @@ function LecturerDashboardContent() {
                   {withdrawing ? "Processing..." : `Withdraw ${formatUGX(withdrawAmount)}`}
                 </button>
               </div>
+            </form>
+          </div>
+
+          {/* Wallet Security PIN Card (Directly inside Wallet & Earnings) */}
+          <div id="wallet-pin-settings" className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 max-w-2xl">
+            <div className="border-b border-slate-100 dark:border-white/[0.08] pb-3">
+              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
+                Wallet Security PIN
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Set or update your 4-digit PIN used to authorize Mobile Money wallet withdrawals.
+              </p>
+            </div>
+
+            {pinMsg && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <span>{pinMsg}</span>
+              </div>
+            )}
+
+            {pinError && (
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                <span>{pinError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSetPin} className="flex flex-wrap items-end gap-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  New 4-Digit Wallet PIN
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  required
+                  placeholder="••••"
+                  value={newPin}
+                  onChange={(e) => setNewPin(e.target.value)}
+                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Confirm 4-Digit PIN
+                </label>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  required
+                  placeholder="••••"
+                  value={confirmPin}
+                  onChange={(e) => setConfirmPin(e.target.value)}
+                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 font-bold transition shadow-sm"
+              >
+                Update Wallet PIN
+              </button>
             </form>
           </div>
         </div>
@@ -2197,70 +2320,81 @@ function LecturerDashboardContent() {
         </div>
       )}
 
-      {/* 10. TAB: SETTINGS & SECURITY */}
+      {/* 10. TAB: WORKSPACE & ACCOUNT SETTINGS */}
       {activeTab === "settings" && (
-        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 max-w-xl">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6 max-w-2xl">
+          <div className="border-b border-slate-100 dark:border-white/[0.08] pb-4">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Security &amp; PIN Settings
+              Workspace &amp; Account Settings
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Configure your 4-digit transaction PIN to protect withdrawals and account operations.
+              Manage your notification preferences, appearance, and account shortcuts.
             </p>
           </div>
 
-          {pinMsg && (
-            <div className="p-3.5 rounded-xl bg-teal-50 border border-teal-200 text-xs font-bold text-teal-900 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0" />
-              <span>{pinMsg}</span>
-            </div>
-          )}
-
-          {pinError && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-800 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
-              <span>{pinError}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSetPin} className="space-y-4 text-xs">
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">
-                New 4-Digit Security PIN
-              </label>
-              <input
-                type="password"
-                maxLength={4}
-                required
-                placeholder="••••"
-                value={newPin}
-                onChange={(e) => setNewPin(e.target.value)}
-                className="w-32 rounded-xl border border-slate-300 px-3 py-2 text-center font-mono font-bold text-base text-slate-900"
-              />
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
+              <div>
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Email Alerts for Sales &amp; Payouts
+                </span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Receive instant Resend email alerts when students buy your notes or payouts settle.
+                </span>
+              </div>
+              <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-3 py-1 font-bold text-[11px]">
+                Active
+              </span>
             </div>
 
-            <div>
-              <label className="block font-bold text-slate-700 mb-1">
-                Confirm 4-Digit PIN
-              </label>
-              <input
-                type="password"
-                maxLength={4}
-                required
-                placeholder="••••"
-                value={confirmPin}
-                onChange={(e) => setConfirmPin(e.target.value)}
-                className="w-32 rounded-xl border border-slate-300 px-3 py-2 text-center font-mono font-bold text-base text-slate-900"
-              />
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
+              <div>
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Wallet Transaction PIN
+                </span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Your 4-digit withdrawal PIN is managed directly inside your Earnings &amp; Wallet page.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab("earnings")}
+                className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 font-bold transition shrink-0"
+              >
+                Open Wallet →
+              </button>
             </div>
 
-            <button
-              type="submit"
-              className="rounded-xl bg-[#142B45] hover:bg-[#1A3859] text-white px-5 py-2.5 font-bold transition shadow-sm"
-            >
-              Update Security PIN
-            </button>
-          </form>
+            <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
+              <div>
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Academic Profile &amp; Verification
+                </span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  Update your institution, department, academic title, and profile photo.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab("profile")}
+                className="rounded-xl border border-slate-300 dark:border-white/[0.12] bg-white dark:bg-white/[0.06] text-slate-800 dark:text-slate-100 px-4 py-2 font-bold transition shrink-0"
+              >
+                Edit Profile →
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-[11px] font-bold text-sky-600 dark:text-sky-400">
+              <Link href="/terms#royalty-policy" className="hover:underline">
+                Royalty Settlement Policy (90% / 10%)
+              </Link>
+              <Link href="/copyright" className="hover:underline">
+                Copyright &amp; Takedown Policy
+              </Link>
+              <Link href="/privacy" className="hover:underline">
+                Privacy Policy
+              </Link>
+            </div>
+          </div>
         </div>
       )}
     </div>
