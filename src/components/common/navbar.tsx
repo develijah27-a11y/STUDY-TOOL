@@ -41,10 +41,14 @@ export function Navbar() {
     pathname.startsWith("/lecturer") ||
     pathname.startsWith("/admin")
   );
+  const isAuthRoute = pathname === "/sign-in" || pathname === "/sign-up";
 
-  // Sync authentication state only when Navbar is visible
+  // Sync authentication state only when Navbar is visible and not on auth routes
   useEffect(() => {
-    if (isDashboardRoute) return;
+    if (isDashboardRoute || isAuthRoute) {
+      if (isAuthRoute) setAuthenticatedUser(null);
+      return;
+    }
 
     try {
       const cached = localStorage.getItem("somaug_user_session");
@@ -76,7 +80,7 @@ export function Navbar() {
     return () => {
       active = false;
     };
-  }, [isDashboardRoute]);
+  }, [isDashboardRoute, isAuthRoute]);
 
   const handleSignOut = async () => {
     localStorage.removeItem("somaug_user_session");
@@ -136,7 +140,7 @@ export function Navbar() {
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2.5">
           <ThemeToggle />
-          {pathname === "/" ? (
+          {pathname === "/" || isAuthRoute ? (
             <div className="flex items-center gap-2">
               <Link
                 href="/sign-in"
@@ -220,12 +224,12 @@ export function Navbar() {
         {/* Mobile Actions: Theme Toggle + Prominent Sign In + Hamburger */}
         <div className="md:hidden flex items-center gap-1.5">
           <ThemeToggle className="h-8 w-8" />
-          {!authenticatedUser ? (
+          {isAuthRoute || !authenticatedUser ? (
             <Link
-              href="/sign-in"
+              href={pathname === "/sign-in" ? "/sign-up" : "/sign-in"}
               className="px-3 py-1.5 rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition shadow-2xs"
             >
-              Sign In
+              {pathname === "/sign-in" ? "Create Account" : "Sign In"}
             </Link>
           ) : (
             <Link
@@ -275,7 +279,7 @@ export function Navbar() {
           </div>
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
-            {authenticatedUser ? (
+            {!isAuthRoute && authenticatedUser ? (
               <>
                 <Link
                   href={authenticatedUser.role === "lecturer" ? "/lecturer/dashboard" : "/student/dashboard"}

@@ -21,13 +21,20 @@ export function MobileBottomNav() {
     role?: string;
   } | null>(null);
 
-  // Hide persistent bottom bar inside protected dashboard routes or on the landing page for phones & tablets
+  // Hide persistent floating bottom bar on dashboards, auth pages, landing page, and catalogue
+  // so mobile navigation stays uniform with the top header & drawer shell.
   const isDashboardRoute = Boolean(
     pathname.startsWith("/student") ||
     pathname.startsWith("/lecturer") ||
     pathname.startsWith("/admin")
   );
-  const shouldHide = isDashboardRoute || pathname === "/";
+  const shouldHide =
+    isDashboardRoute ||
+    pathname === "/" ||
+    pathname === "/sign-in" ||
+    pathname === "/sign-up" ||
+    pathname.startsWith("/catalogue") ||
+    pathname.startsWith("/d");
 
   // Sync auth state only when MobileBottomNav is actually shown
   useEffect(() => {
