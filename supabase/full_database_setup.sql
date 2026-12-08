@@ -427,40 +427,40 @@ $$;
 DROP POLICY IF EXISTS "Users can read their own profile" ON profiles;
 CREATE POLICY "Users can read their own profile"
     ON profiles FOR SELECT
-    USING (auth.uid() = id OR is_admin(auth.uid()));
+    USING ((select auth.uid()) = id OR is_admin((select auth.uid())));
 
 DROP POLICY IF EXISTS "Users can update their own profile" ON profiles;
 CREATE POLICY "Users can update their own profile"
     ON profiles FOR UPDATE
-    USING (auth.uid() = id);
+    USING ((select auth.uid()) = id);
 
 DROP POLICY IF EXISTS "Public can view published documents" ON documents;
 CREATE POLICY "Public can view published documents"
     ON documents FOR SELECT
-    USING (status = 'published' OR (auth.uid() IS NOT NULL AND lecturer_id IN (SELECT id FROM lecturer_profiles WHERE user_id = auth.uid())) OR is_admin(auth.uid()));
+    USING (status = 'published' OR ((select auth.uid()) IS NOT NULL AND lecturer_id IN (SELECT id FROM lecturer_profiles WHERE user_id = (select auth.uid()))) OR is_admin((select auth.uid())));
 
 DROP POLICY IF EXISTS "Verified lecturers can insert documents" ON documents;
 CREATE POLICY "Verified lecturers can insert documents"
     ON documents FOR INSERT
     WITH CHECK (
-        is_approved_lecturer(auth.uid()) AND
-        lecturer_id IN (SELECT id FROM lecturer_profiles WHERE user_id = auth.uid())
+        is_approved_lecturer((select auth.uid())) AND
+        lecturer_id IN (SELECT id FROM lecturer_profiles WHERE user_id = (select auth.uid()))
     );
 
 DROP POLICY IF EXISTS "Users can view own wallet balance" ON wallet_accounts;
 CREATE POLICY "Users can view own wallet balance"
     ON wallet_accounts FOR SELECT
-    USING (auth.uid() = user_id OR is_admin(auth.uid()));
+    USING ((select auth.uid()) = user_id OR is_admin((select auth.uid())));
 
 DROP POLICY IF EXISTS "Students view own orders" ON orders;
 CREATE POLICY "Students view own orders"
     ON orders FOR SELECT
-    USING (auth.uid() = student_id OR is_admin(auth.uid()));
+    USING ((select auth.uid()) = student_id OR is_admin((select auth.uid())));
 
 DROP POLICY IF EXISTS "Students view own entitlements" ON entitlements;
 CREATE POLICY "Students view own entitlements"
     ON entitlements FOR SELECT
-    USING (auth.uid() = student_id OR is_admin(auth.uid()));
+    USING ((select auth.uid()) = student_id OR is_admin((select auth.uid())));
 
 -- Atomic Wallet Purchase Stored Procedure
 CREATE OR REPLACE FUNCTION process_atomic_wallet_purchase(
