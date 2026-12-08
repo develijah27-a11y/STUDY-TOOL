@@ -212,15 +212,11 @@ export default function CataloguePage() {
       {/* Hero Header */}
       <div className="rounded-2xl bg-sky-600 dark:bg-sky-900 text-white p-6 md:p-10 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-sky-500/30">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/20 border border-orange-300/30 px-3.5 py-1 text-xs font-bold text-orange-200">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Course Notes &amp; Revision Guides</span>
-          </div>
           <h1 className="text-2xl md:text-4xl font-extrabold tracking-tight">
-            Browse Study Materials in UGX.
+            Explore Academic Study Materials
           </h1>
           <p className="text-xs md:text-sm text-sky-100 leading-relaxed">
-            Lecture notes, summaries, and revision guides from educators and tutors. Preview sample pages before paying with mobile money.
+            Lecture notes, past paper guides, and revision handbooks from verified lecturers and tutors. Preview sample pages before unlocking.
           </p>
         </div>
 

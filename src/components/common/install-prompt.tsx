@@ -19,14 +19,39 @@ export default function InstallPrompt() {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    // 1. Check if already installed / running standalone
+    // 1. Check if already installed (standalone display mode, TWA referrer, or persisted flag)
     const isStandalone =
       window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      window.matchMedia("(display-mode: minimal-ui)").matches ||
+      window.matchMedia("(display-mode: window-controls-overlay)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+      document.referrer.startsWith("android-app://") ||
+      localStorage.getItem("somaug_app_installed") === "true";
 
     if (isStandalone) {
+      localStorage.setItem("somaug_app_installed", "true");
       setIsInstalled(true);
+      setShowPrompt(false);
       return;
+    }
+
+    let cancelled = false;
+
+    // Check installed related apps API (Chrome/Edge on Android & Desktop)
+    const nav = window.navigator as Navigator & {
+      getInstalledRelatedApps?: () => Promise<Array<{ platform?: string; url?: string; id?: string }>>;
+    };
+    if (typeof nav.getInstalledRelatedApps === "function") {
+      nav
+        .getInstalledRelatedApps()
+        .then((apps) => {
+          if (!cancelled && Array.isArray(apps) && apps.length > 0) {
+            localStorage.setItem("somaug_app_installed", "true");
+            setIsInstalled(true);
+            setShowPrompt(false);
+          }
+        })
+        .catch(() => {});
     }
 
     // 2. Check if already dismissed recently
@@ -34,7 +59,6 @@ export default function InstallPrompt() {
     if (dismissedTime) {
       const hoursSinceDismissed = (Date.now() - Number(dismissedTime)) / (1000 * 60 * 60);
       if (hoursSinceDismissed < 72) {
-        // Dismissed within last 3 days
         return;
       }
     }
@@ -44,22 +68,30 @@ export default function InstallPrompt() {
     const isIosDevice = /iphone|ipad|ipod/.test(userAgent);
     setIsIOS(isIosDevice);
 
-    // 4. Capture native beforeinstallprompt for Android/Chrome/Edge
+    // 4. Capture native beforeinstallprompt for Android/Chrome/Edge (browsers suppress this if already installed)
+    let promptTimer: ReturnType<typeof setTimeout> | null = null;
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
+      if (cancelled || localStorage.getItem("somaug_app_installed") === "true") return;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      // New user prompt trigger
-      setTimeout(() => setShowPrompt(true), 2500);
+      promptTimer = setTimeout(() => {
+        if (!cancelled && localStorage.getItem("somaug_app_installed") !== "true") {
+          setShowPrompt(true);
+        }
+      }, 2500);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
 
-    // If on iOS or browsers without beforeinstallprompt event, prompt after 3s for new users
-    const fallbackTimer = setTimeout(() => {
-      if (!isStandalone) {
-        setShowPrompt(true);
-      }
-    }, 3000);
+    // On iOS Safari (no beforeinstallprompt event), show prompt after 3s only if not installed
+    let iosTimer: ReturnType<typeof setTimeout> | null = null;
+    if (isIosDevice) {
+      iosTimer = setTimeout(() => {
+        if (!cancelled && localStorage.getItem("somaug_app_installed") !== "true") {
+          setShowPrompt(true);
+        }
+      }, 3000);
+    }
 
     // Listen for appinstalled
     const handleAppInstalled = () => {
@@ -71,9 +103,11 @@ export default function InstallPrompt() {
     window.addEventListener("appinstalled", handleAppInstalled);
 
     return () => {
+      cancelled = true;
       window.removeEventListener("beforeinstallprompt", handleBeforeInstall);
       window.removeEventListener("appinstalled", handleAppInstalled);
-      clearTimeout(fallbackTimer);
+      if (promptTimer) clearTimeout(promptTimer);
+      if (iosTimer) clearTimeout(iosTimer);
     };
   }, []);
 
