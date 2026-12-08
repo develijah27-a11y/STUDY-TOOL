@@ -105,75 +105,58 @@ export default function StudentDashboardPage() {
     async function loadDashboard() {
       setLoading(true);
       try {
-        try {
-          const profileRes = await fetch("/api/auth/profile");
-          if (profileRes.ok) {
-            const profData = await profileRes.json();
-            if (profData?.user) {
-              const u = profData.user;
-              currentId = u.id;
-              if (u.fullName) setStudentName(u.fullName);
-              const inst = getInstitutionName(u.institutionName || u.institutionId);
-              if (inst) setInstitution(inst);
-              const prog = getProgrammeName(u.programme || u.programmeId);
-              if (prog) setProgramme(prog);
-              if (u.academicYear) setAcademicYear(Number(u.academicYear));
-              if (u.semester) setSemester(Number(u.semester));
-              const units = u.activeCourseUnits || u.selectedCourses;
-              if (Array.isArray(units) && units.length > 0) {
-                setActiveCourseUnits(
-                  units.map((c: string) => getSubjectNameInWords(c, c))
-                );
-              }
-
-              // Update localStorage with validated details
-              try {
-                const existing = JSON.parse(localStorage.getItem("somaug_user_session") || "{}");
-                localStorage.setItem(
-                  "somaug_user_session",
-                  JSON.stringify({
-                    ...existing,
-                    ...u,
-                    institutionName: inst,
-                    programme: prog,
-                  })
-                );
-              } catch { }
-            }
-          } else {
-            // Fallback to /api/auth/session
-            const sessRes = await fetch("/api/auth/session");
-            if (sessRes.ok) {
-              const sessData = await sessRes.json();
-              if (sessData?.user) {
-                const u = sessData.user;
-                currentId = u.id;
-                if (u.fullName) setStudentName(u.fullName);
-                const inst = getInstitutionName(u.institutionName || u.institutionId);
-                if (inst) setInstitution(inst);
-                const prog = getProgrammeName(u.programme || u.programmeId);
-                if (prog) setProgramme(prog);
-                if (u.academicYear) setAcademicYear(Number(u.academicYear));
-                if (u.semester) setSemester(Number(u.semester));
-                const units = u.activeCourseUnits || u.selectedCourses;
-                if (Array.isArray(units) && units.length > 0) {
-                  setActiveCourseUnits(
-                    units.map((c: string) => getSubjectNameInWords(c, c))
-                  );
-                }
-              }
-            }
-          }
-        } catch { }
-
-        setStudentUserId(currentId);
-
-        const [walletRes, catRes] = await Promise.all([
+        // Fetch profile, wallet, and catalogue in parallel instead of a sequential waterfall
+        const [profileRes, initialWalletRes, catRes] = await Promise.all([
+          fetch("/api/auth/profile").catch(() => null),
           fetch(
             `/api/wallet?userId=${currentId}&targetUserId=${currentId}&walletType=student`
           ),
           fetch("/api/catalogue"),
         ]);
+
+        let resolvedId = currentId;
+        if (profileRes && profileRes.ok) {
+          const profData = await profileRes.json();
+          if (profData?.user) {
+            const u = profData.user;
+            resolvedId = u.id;
+            if (u.fullName) setStudentName(u.fullName);
+            const inst = getInstitutionName(u.institutionName || u.institutionId);
+            if (inst) setInstitution(inst);
+            const prog = getProgrammeName(u.programme || u.programmeId);
+            if (prog) setProgramme(prog);
+            if (u.academicYear) setAcademicYear(Number(u.academicYear));
+            if (u.semester) setSemester(Number(u.semester));
+            const units = u.activeCourseUnits || u.selectedCourses;
+            if (Array.isArray(units) && units.length > 0) {
+              setActiveCourseUnits(
+                units.map((c: string) => getSubjectNameInWords(c, c))
+              );
+            }
+
+            try {
+              const existing = JSON.parse(localStorage.getItem("somaug_user_session") || "{}");
+              localStorage.setItem(
+                "somaug_user_session",
+                JSON.stringify({
+                  ...existing,
+                  ...u,
+                  institutionName: inst,
+                  programme: prog,
+                })
+              );
+            } catch { }
+          }
+        }
+
+        setStudentUserId(resolvedId);
+
+        const walletRes =
+          resolvedId !== currentId
+            ? await fetch(
+                `/api/wallet?userId=${resolvedId}&targetUserId=${resolvedId}&walletType=student`
+              )
+            : initialWalletRes;
 
         const walletData = await walletRes.json();
         const catData = await catRes.json();

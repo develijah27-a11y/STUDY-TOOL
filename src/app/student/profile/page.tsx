@@ -71,7 +71,7 @@ export default function StudentAcademicProfilePage() {
       try {
         const res = await fetch("/api/auth/profile");
         if (res.ok) {
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (data?.user) {
             const u = data.user;
             if (u.fullName) setStudentName(u.fullName);
@@ -126,7 +126,7 @@ export default function StudentAcademicProfilePage() {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
         setSavedMessage(data.error || "Failed to persist profile to database.");
         return;

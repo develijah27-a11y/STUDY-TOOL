@@ -113,14 +113,16 @@ function LecturerLayoutContent({
       } catch { }
     }
     fetchLecturerData();
-  }, [pathname, currentTab]);
+  }, []);
 
   const handleSignOut = async () => {
-    try {
-      await fetch("/api/auth/sign-out", { method: "POST" });
-    } catch { }
     localStorage.removeItem("somaug_user_session");
-    window.location.href = "/sign-in";
+    setIsMobileMenuOpen(false);
+    await Promise.race([
+      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 150)),
+    ]);
+    router.replace("/sign-in");
   };
 
   const navItems = [

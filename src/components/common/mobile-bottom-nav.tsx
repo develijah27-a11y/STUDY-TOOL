@@ -21,18 +21,32 @@ export function MobileBottomNav() {
     role?: string;
   } | null>(null);
 
-  // Sync auth state
+  // Hide persistent bottom bar inside protected dashboard routes or on the landing page for phones & tablets
+  const isDashboardRoute = Boolean(
+    pathname.startsWith("/student") ||
+    pathname.startsWith("/lecturer") ||
+    pathname.startsWith("/admin")
+  );
+  const shouldHide = isDashboardRoute || pathname === "/";
+
+  // Sync auth state only when MobileBottomNav is actually shown
   useEffect(() => {
+    if (shouldHide) return;
+
     try {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         setAuthenticatedUser(JSON.parse(cached));
+      } else {
+        setAuthenticatedUser(null);
       }
     } catch { }
 
+    let active = true;
     async function checkSession() {
       try {
         const res = await fetch("/api/auth/session");
+        if (!active) return;
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
@@ -44,16 +58,12 @@ export function MobileBottomNav() {
       } catch { }
     }
     checkSession();
-  }, [pathname]);
+    return () => {
+      active = false;
+    };
+  }, [shouldHide]);
 
-  // Hide persistent bottom bar inside protected dashboard routes or on the landing page for phones & tablets
-  const isDashboardRoute = Boolean(
-    pathname.startsWith("/student") ||
-    pathname.startsWith("/lecturer") ||
-    pathname.startsWith("/admin")
-  );
-
-  if (isDashboardRoute || pathname === "/") {
+  if (shouldHide) {
     return null;
   }
 

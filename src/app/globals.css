@@ -75,6 +75,16 @@
     @apply border-border;
   }
 
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased min-h-screen selection:bg-sky-500/30 selection:text-orange-600 dark:selection:text-orange-400 leading-normal;
     background-image:
@@ -196,10 +206,31 @@
 }
 
 .liquid-interactive {
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* Mobile GPU & Scroll Performance Optimizations */
+@media (max-width: 768px) {
+  body,
+  .dark body {
+    background-attachment: scroll;
+  }
+
+  .glass-card,
+  .liquid-glass {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .glass-nav,
+  .liquid-glass-nav,
+  .liquid-glass-modal {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 }
 
 .liquid-interactive:active {

@@ -134,7 +134,7 @@ function LecturerDashboardContent() {
     setProfileError(null);
     try {
       const res = await fetch("/api/auth/profile", {
-        method: "POST",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: editFullName.trim(),
@@ -143,7 +143,7 @@ function LecturerDashboardContent() {
           teachingRole: editTeachingRole.trim(),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
         setProfileError(data.error || "Failed to update profile.");
         return;
@@ -270,10 +270,13 @@ function LecturerDashboardContent() {
   const loadLecturerData = useCallback(async () => {
     setLoading(true);
     try {
-      // 1. Fast Balance fetch
-      const walRes = await fetch(
-        `/api/wallet?userId=${currentUser.id}&targetUserId=${currentUser.id}&walletType=lecturer&type=balance`
-      );
+      // 1. Fast Balance + Catalogue fetch in parallel
+      const [walRes, catRes] = await Promise.all([
+        fetch(
+          `/api/wallet?userId=${currentUser.id}&targetUserId=${currentUser.id}&walletType=lecturer&type=balance`
+        ),
+        fetch("/api/catalogue"),
+      ]);
       if (walRes.ok) {
         const walData = await walRes.json();
         if (walData.wallet) {
@@ -284,8 +287,7 @@ function LecturerDashboardContent() {
         }
       }
 
-      // 2. Fetch catalogue documents + merge locally persisted publications
-      const catRes = await fetch("/api/catalogue");
+      // 2. Merge catalogue documents + locally persisted publications
       let apiDocs: PublishedDoc[] = [];
       if (catRes.ok) {
         const catData = await catRes.json();

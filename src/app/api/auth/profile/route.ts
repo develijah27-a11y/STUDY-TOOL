@@ -156,32 +156,35 @@ export async function PATCH(req: NextRequest) {
       memProfile.updatedAt = new Date().toISOString();
     }
 
-    // 3. Background Supabase update for metadata persistence
-    try {
-      const adminSb = createAdminClient();
-      const { data: userList } = await adminSb.auth.admin.listUsers();
-      const found = userList?.users.find((u) => u.email?.toLowerCase() === (userEmail || updatedUser.email).toLowerCase());
-      if (found) {
-        await adminSb.auth.admin.updateUserById(found.id, {
-          user_metadata: {
-            ...found.user_metadata,
-            full_name: updatedUser.fullName,
-            institutionId: updatedUser.institutionId,
-            institutionName: updatedUser.institutionName || getInstitutionName(updatedUser.institutionId),
-            programmeId: updatedUser.programmeId,
-            programme: updatedUser.programme || getProgrammeName(updatedUser.programmeId),
-            academicYear: updatedUser.academicYear,
-            semester: updatedUser.semester,
-            activeCourseUnits: updatedUser.activeCourseUnits,
-            faculty: updatedUser.faculty,
-            department: updatedUser.department,
-            teachingRole: updatedUser.teachingRole,
-          },
-        });
+    // 3. Best-effort Supabase update for metadata persistence (bounded so it never stalls profile save)
+    const syncSupabaseMetadata = (async () => {
+      try {
+        const adminSb = createAdminClient();
+        const { data: userList } = await adminSb.auth.admin.listUsers();
+        const found = userList?.users.find((u) => u.email?.toLowerCase() === (userEmail || updatedUser.email).toLowerCase());
+        if (found) {
+          await adminSb.auth.admin.updateUserById(found.id, {
+            user_metadata: {
+              ...found.user_metadata,
+              full_name: updatedUser.fullName,
+              institutionId: updatedUser.institutionId,
+              institutionName: updatedUser.institutionName || getInstitutionName(updatedUser.institutionId),
+              programmeId: updatedUser.programmeId,
+              programme: updatedUser.programme || getProgrammeName(updatedUser.programmeId),
+              academicYear: updatedUser.academicYear,
+              semester: updatedUser.semester,
+              activeCourseUnits: updatedUser.activeCourseUnits,
+              faculty: updatedUser.faculty,
+              department: updatedUser.department,
+              teachingRole: updatedUser.teachingRole,
+            },
+          });
+        }
+      } catch (sbErr) {
+        console.warn("Supabase background profile update:", sbErr);
       }
-    } catch (sbErr) {
-      console.warn("Supabase background profile update:", sbErr);
-    }
+    })();
+    await Promise.race([syncSupabaseMetadata, new Promise((resolve) => setTimeout(resolve, 400))]);
 
     // 4. Issue refreshed session cookie
     const newSessionToken = createSessionToken(updatedUser);
@@ -225,4 +228,6 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
+
+export const POST = PATCH;
 

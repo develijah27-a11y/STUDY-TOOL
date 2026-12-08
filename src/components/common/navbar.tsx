@@ -42,18 +42,24 @@ export function Navbar() {
     pathname.startsWith("/admin")
   );
 
-  // Sync authentication state
+  // Sync authentication state only when Navbar is visible
   useEffect(() => {
+    if (isDashboardRoute) return;
+
     try {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         setAuthenticatedUser(JSON.parse(cached));
+      } else {
+        setAuthenticatedUser(null);
       }
     } catch { }
 
+    let active = true;
     async function checkSession() {
       try {
         const res = await fetch("/api/auth/session");
+        if (!active) return;
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
@@ -67,16 +73,20 @@ export function Navbar() {
       } catch { }
     }
     checkSession();
-  }, [pathname]);
+    return () => {
+      active = false;
+    };
+  }, [isDashboardRoute]);
 
   const handleSignOut = async () => {
-    try {
-      await fetch("/api/auth/sign-out", { method: "POST" });
-    } catch { }
     localStorage.removeItem("somaug_user_session");
     setAuthenticatedUser(null);
     setMobileMenuOpen(false);
-    router.push("/sign-in");
+    await Promise.race([
+      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 150)),
+    ]);
+    router.replace("/sign-in");
   };
 
   if (isDashboardRoute) {

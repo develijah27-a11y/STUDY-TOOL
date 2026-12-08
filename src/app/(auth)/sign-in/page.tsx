@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -23,6 +23,11 @@ import {
 export default function SignInPage() {
   const router = useRouter();
 
+  useEffect(() => {
+    router.prefetch("/student/dashboard");
+    router.prefetch("/lecturer/dashboard");
+  }, [router]);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -38,11 +43,7 @@ export default function SignInPage() {
       dest = "/lecturer/dashboard";
     }
 
-    if (typeof window !== "undefined") {
-      window.location.href = dest;
-    } else {
-      router.push(dest);
-    }
+    router.replace(dest);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {

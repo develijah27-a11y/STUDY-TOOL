@@ -161,59 +161,62 @@ export async function POST(req: NextRequest) {
       updatedAt: now,
     });
 
-    // 4. Also register in Supabase Auth with pre-confirmed email (bypasses email confirmation gate)
-    try {
-      const adminSupabase = createAdminClient();
-      const sbMeta = {
-        full_name: fullName,
-        phone_number: phoneNumber || "",
-        role,
-        institutionId: localUser.institutionId,
-        institutionName: localUser.institutionName || getInstitutionName(localUser.institutionId),
-        programmeId: localUser.programmeId,
-        programme: localUser.programme || getProgrammeName(localUser.programmeId),
-        academicYear: localUser.academicYear,
-        semester: localUser.semester,
-        activeCourseUnits: localUser.activeCourseUnits || [],
-        faculty: localUser.faculty || "",
-        department: localUser.department || "",
-      };
+    // 4. Register in Supabase Auth & send notification in parallel (bounded so sign-up stays fast)
+    const backgroundTasks = (async () => {
+      try {
+        const adminSupabase = createAdminClient();
+        const sbMeta = {
+          full_name: fullName,
+          phone_number: phoneNumber || "",
+          role,
+          institutionId: localUser.institutionId,
+          institutionName: localUser.institutionName || getInstitutionName(localUser.institutionId),
+          programmeId: localUser.programmeId,
+          programme: localUser.programme || getProgrammeName(localUser.programmeId),
+          academicYear: localUser.academicYear,
+          semester: localUser.semester,
+          activeCourseUnits: localUser.activeCourseUnits || [],
+          faculty: localUser.faculty || "",
+          department: localUser.department || "",
+        };
 
-      await adminSupabase.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: sbMeta,
-      });
-
-      await persistUserRegistrationToSupabase({
-        userId,
-        email,
-        fullName,
-        role,
-        institutionId: localUser.institutionId,
-        department: localUser.department,
-        teachingRole: localUser.teachingRole,
-        payoutMobileNumber: localUser.payoutMobileNumber,
-        payoutMobileNetwork: localUser.payoutMobileNetwork,
-      });
-
-      await sendTransactionalNotification({
-        userId,
-        email,
-        category: "verification",
-        title:
-          role === "lecturer"
-            ? "Welcome to SomaUG Academic — Lecturer Application Received"
-            : "Welcome to SomaUG Academic!",
-        message:
-          role === "lecturer"
-            ? `Hello ${fullName}, thank you for applying as a lecturer on SomaUG Academic. Your credentials are under review and you will be notified once verified.`
-            : `Hello ${fullName}, your SomaUG Academic student account is ready! Explore university notes, preview pages for free, and top up with MTN or Airtel Mobile Money.`,
-      });
-    } catch (sbErr) {
-      console.warn("Supabase background registration fallback:", sbErr);
-    }
+        await Promise.allSettled([
+          adminSupabase.auth.admin.createUser({
+            email,
+            password,
+            email_confirm: true,
+            user_metadata: sbMeta,
+          }),
+          persistUserRegistrationToSupabase({
+            userId,
+            email,
+            fullName,
+            role,
+            institutionId: localUser.institutionId,
+            department: localUser.department,
+            teachingRole: localUser.teachingRole,
+            payoutMobileNumber: localUser.payoutMobileNumber,
+            payoutMobileNetwork: localUser.payoutMobileNetwork,
+          }),
+          sendTransactionalNotification({
+            userId,
+            email,
+            category: "verification",
+            title:
+              role === "lecturer"
+                ? "Welcome to SomaUG Academic — Lecturer Application Received"
+                : "Welcome to SomaUG Academic!",
+            message:
+              role === "lecturer"
+                ? `Hello ${fullName}, thank you for applying as a lecturer on SomaUG Academic. Your credentials are under review and you will be notified once verified.`
+                : `Hello ${fullName}, your SomaUG Academic student account is ready! Explore university notes, preview pages for free, and top up with MTN or Airtel Mobile Money.`,
+          }),
+        ]);
+      } catch (sbErr) {
+        console.warn("Supabase background registration fallback:", sbErr);
+      }
+    })();
+    await Promise.race([backgroundTasks, new Promise((resolve) => setTimeout(resolve, 800))]);
 
     // 5. Create session token and HTTP-only cookie
     const sessionToken = createSessionToken(localUser);
