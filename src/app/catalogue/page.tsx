@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { formatUGX } from "@/lib/utils";
+import { scorePublicationMatch } from "@/lib/search/publication-search";
 import {
   Search,
   Filter,
@@ -149,23 +150,18 @@ export default function CataloguePage() {
     }
     list = list.filter((d) => (d.priceUGX ?? 0) <= maxPrice);
 
+    let searchScores: Map<string, number> | null = null;
     if (searchQuery.trim()) {
-      const terms = searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      list = list.filter((d) => {
-        const searchable = [
-          d.title || "",
-          d.description || "",
-          d.courseCode || "",
-          d.courseName || "",
-          d.lecturerName || "",
-          d.institutionName || "",
-          d.institutionShortCode || "",
-          ...(Array.isArray(d.topics) ? d.topics : []),
-        ]
-          .join(" ")
-          .toLowerCase();
-        return terms.every((term) => searchable.includes(term));
-      });
+      searchScores = new Map();
+      const scored: EnrichedDoc[] = [];
+      for (const doc of list) {
+        const score = scorePublicationMatch(doc, searchQuery);
+        if (score > 0) {
+          searchScores.set(doc.id, score);
+          scored.push(doc);
+        }
+      }
+      list = scored;
     }
 
     if (sortBy === "price_asc") {
@@ -174,6 +170,8 @@ export default function CataloguePage() {
       list.sort((a, b) => (b.priceUGX ?? 0) - (a.priceUGX ?? 0));
     } else if (sortBy === "sales") {
       list.sort((a, b) => (b.salesCount ?? 0) - (a.salesCount ?? 0));
+    } else if (searchScores) {
+      list.sort((a, b) => (searchScores!.get(b.id) ?? 0) - (searchScores!.get(a.id) ?? 0));
     } else if (prioritizeAcademicProfile && studentSession) {
       const studentUnits = studentSession.courseUnits || [];
       const studentInst = studentSession.institutionId;
@@ -205,7 +203,7 @@ export default function CataloguePage() {
     setSelectedInstitution("all");
     setSelectedCourse("all");
     setSelectedType("all");
-    setMaxPrice(50000);
+    setMaxPrice(100000);
     setSortBy("relevant");
   };
 
