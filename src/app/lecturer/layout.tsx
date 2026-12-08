@@ -19,6 +19,7 @@ import {
   X,
   HardDrive,
   User,
+  LifeBuoy,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -179,6 +180,12 @@ function LecturerLayoutContent({
       label: "Settings & Security",
       icon: ShieldCheck,
       isActive: pathname === "/lecturer/dashboard" && currentTab === "settings",
+    },
+    {
+      href: "/lecturer/support",
+      label: "Help & Issues",
+      icon: LifeBuoy,
+      isActive: pathname === "/lecturer/support",
     },
   ];
 

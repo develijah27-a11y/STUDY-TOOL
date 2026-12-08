@@ -19,6 +19,7 @@ import {
   ArrowRight,
   HardDrive,
   Highlighter,
+  LifeBuoy,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage } from "@/lib/offline/offline-storage";
@@ -171,6 +172,7 @@ export default function StudentLayout({
     },
     { href: "/student/wallet", label: "Wallet", icon: Wallet },
     { href: "/student/profile", label: "Profile", icon: User },
+    { href: "/student/support", label: "Help & Issues", icon: LifeBuoy },
   ];
 
   return (
