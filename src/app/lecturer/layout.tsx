@@ -181,7 +181,7 @@ function LecturerLayoutContent({
   ];
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-slate-50 dark:bg-[#0A0D14] flex flex-col md:flex-row overflow-hidden">
+    <div className="h-[100dvh] max-h-[100dvh] bg-transparent flex flex-col md:flex-row overflow-hidden">
       {/* Desktop Sidebar (Matches App Sky Blue & Radiant Orange Palette with Liquid Glass) */}
       <aside className="hidden md:flex flex-col w-64 liquid-glass-nav text-slate-900 dark:text-slate-100 border-r border-slate-200/70 dark:border-white/[0.08] shrink-0 h-full max-h-full overflow-hidden">
         {/* Brand Header */}

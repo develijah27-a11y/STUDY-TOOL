@@ -28,7 +28,7 @@ export function MobileBottomNav() {
       if (cached) {
         setAuthenticatedUser(JSON.parse(cached));
       }
-    } catch {}
+    } catch { }
 
     async function checkSession() {
       try {
@@ -41,7 +41,7 @@ export function MobileBottomNav() {
           }
         }
         setAuthenticatedUser(null);
-      } catch {}
+      } catch { }
     }
     checkSession();
   }, [pathname]);
@@ -165,11 +165,10 @@ export function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 transition ${
-                item.isActive
-                  ? "text-sky-600 dark:text-sky-400 font-bold"
-                  : "text-slate-500 dark:text-slate-400 hover:text-orange-500 dark:hover:text-orange-400 font-medium"
-              }`}
+              className={`flex flex-col items-center justify-center gap-1 transition ${item.isActive
+                ? "text-sky-600 dark:text-sky-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-orange-500 dark:hover:text-orange-400 font-medium"
+                }`}
             >
               <Icon className={`h-5 w-5 ${item.isActive ? "stroke-[2.5]" : "stroke-2"}`} />
               <span className="text-[11px] leading-none">{item.label}</span>
