@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldCheck, UploadCloud, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { getProgrammeName } from "@/lib/constants/academic";
 
 export function StudentVerificationCard({
   userId,
@@ -19,7 +20,9 @@ export function StudentVerificationCard({
   const [institutionId, setInstitutionId] = useState(defaultInstitutionId || "inst-mak");
   const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
-  const [programmeId, setProgrammeId] = useState(defaultProgrammeId || "prog-bsse");
+  const [programmeId, setProgrammeId] = useState(
+    defaultProgrammeId ? getProgrammeName(defaultProgrammeId) : "Bachelor of Science in Software Engineering"
+  );
   const [academicYear, setAcademicYear] = useState<number>(defaultYear || 2);
   const [registrationNumber, setRegistrationNumber] = useState("");
   const [studentIdFile, setStudentIdFile] = useState<File | null>(null);
@@ -86,7 +89,7 @@ export function StudentVerificationCard({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-5">
+    <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">

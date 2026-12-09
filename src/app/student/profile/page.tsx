@@ -32,7 +32,17 @@ export default function StudentAcademicProfilePage() {
   const [customCourseInput, setCustomCourseInput] = useState("");
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [profileTab, setProfileTab] = useState<"details" | "verification" | "history">("details");
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab === "verification" || tab === "history" || tab === "details") {
+      setProfileTab(tab);
+    }
+  }, []);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -194,8 +204,49 @@ export default function StudentAcademicProfilePage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-        <div className="md:col-span-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs space-y-5">
+      {/* Profile Sub-Navigation */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <button
+          type="button"
+          onClick={() => setProfileTab("details")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+            profileTab === "details"
+              ? "bg-sky-600 text-white shadow-xs"
+              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+          }`}
+        >
+          Academic Profile
+        </button>
+        <button
+          type="button"
+          onClick={() => setProfileTab("verification")}
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+            profileTab === "verification"
+              ? "bg-sky-600 text-white shadow-xs"
+              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+          }`}
+        >
+          <span>Account Verification</span>
+          {verificationStatus !== "verified" && (
+            <span className="h-2 w-2 rounded-full bg-amber-400" />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setProfileTab("history")}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+            profileTab === "history"
+              ? "bg-sky-600 text-white shadow-xs"
+              : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+          }`}
+        >
+          Academic History
+        </button>
+      </div>
+
+      <div className="max-w-3xl">
+        {profileTab === "details" && (
+        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
           <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <Building2 className="h-5 w-5 text-orange-500" />
             <span>Profile Photo &amp; Academic Details</span>
@@ -393,31 +444,37 @@ export default function StudentAcademicProfilePage() {
             <div className="pt-2 flex items-center gap-3">
               <button
                 type="submit"
-                className="rounded-xl bg-[#0B192C] px-5 py-2.5 text-xs font-bold text-white hover:bg-slate-800"
+                disabled={saving}
+                className="rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-5 py-2.5 text-xs font-bold text-white transition shadow-xs"
               >
-                Save Academic Profile
+                {saving ? "Saving..." : "Save Academic Profile"}
               </button>
               <Link
                 href="/catalogue"
-                className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
               >
-                Skip for now →
+                Explore Catalogue →
               </Link>
             </div>
           </form>
         </div>
+        )}
 
         {/* Student Account Verification */}
-        <StudentVerificationCard
-          userId={studentId}
-          defaultInstitutionId={institution}
-          defaultProgrammeId={programme}
-          defaultYear={academicYear}
-          initialStatus={verificationStatus}
-        />
+        {profileTab === "verification" && (
+          <StudentVerificationCard
+            key={studentId || "student-verify"}
+            userId={studentId}
+            defaultInstitutionId={institution}
+            defaultProgrammeId={programme}
+            defaultYear={academicYear}
+            initialStatus={verificationStatus}
+          />
+        )}
 
         {/* Preserved Academic History Card */}
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">
+        {profileTab === "history" && (
+        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <History className="h-4 w-4 text-amber-600" />
             <span>Preserved Academic History</span>
@@ -454,6 +511,7 @@ export default function StudentAcademicProfilePage() {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

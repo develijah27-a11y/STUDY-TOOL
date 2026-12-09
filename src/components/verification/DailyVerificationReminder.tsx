@@ -19,7 +19,10 @@ export function DailyVerificationReminder({
   const pathname = usePathname() || "";
   const [open, setOpen] = useState(false);
 
-  const verifyPath = workspace === "lecturer" ? "/lecturer/verify" : "/student/verify";
+  const verifyPath =
+    workspace === "lecturer"
+      ? "/lecturer/dashboard?tab=profile&section=verification"
+      : "/student/profile?tab=verification";
   const storageKey = `somaug_daily_verify_reminder_${workspace}_${userId || "default"}`;
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export function DailyVerificationReminder({
       setOpen(false);
       return;
     }
-    if (pathname.startsWith(verifyPath)) {
+    if (pathname.startsWith("/student/verify") || pathname.startsWith("/lecturer/verify") || pathname.startsWith("/student/profile")) {
       setOpen(false);
       return;
     }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { formatUGX, formatDate, compressProfileImage, formatWalletAccountNumber } from "@/lib/utils";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { LecturerVerificationCard } from "@/components/verification/LecturerVerificationCard";
 import {
   LayoutDashboard,
   UploadCloud,
@@ -194,6 +195,7 @@ function LecturerDashboardContent() {
   };
 
   const [activeTab, setActiveTab] = useState<LecturerTab>("overview");
+  const [profileSection, setProfileSection] = useState<"details" | "verification">("details");
   const [walletBalance, setWalletBalance] = useState(0);
   const [reservedBalance, setReservedBalance] = useState(0);
   const [totalWithdrawn, setTotalWithdrawn] = useState(0);
@@ -220,6 +222,10 @@ function LecturerDashboardContent() {
       ].includes(tab)
     ) {
       setActiveTab(tab);
+    }
+    const sec = searchParams?.get("section");
+    if (sec === "verification" || sec === "details") {
+      setProfileSection(sec);
     }
   }, [searchParams]);
 
@@ -2240,7 +2246,45 @@ function LecturerDashboardContent() {
 
       {/* 9. TAB: PROFILE */}
       {activeTab === "profile" && (
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-6 max-w-2xl">
+        <div className="space-y-5 max-w-3xl">
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <button
+              type="button"
+              onClick={() => setProfileSection("details")}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                profileSection === "details"
+                  ? "bg-sky-600 text-white shadow-xs"
+                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+              }`}
+            >
+              Academic Profile
+            </button>
+            <button
+              type="button"
+              onClick={() => setProfileSection("verification")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+                profileSection === "verification"
+                  ? "bg-sky-600 text-white shadow-xs"
+                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+              }`}
+            >
+              <span>Account Verification</span>
+              {currentUser.verificationStatus !== "verified" && (
+                <span className="h-2 w-2 rounded-full bg-amber-400" />
+              )}
+            </button>
+          </div>
+
+          {profileSection === "verification" ? (
+            <LecturerVerificationCard
+              key={currentUser.id}
+              userId={currentUser.id}
+              defaultDepartment={currentUser.department}
+              defaultTeachingRole={currentUser.teachingRole}
+              initialStatus={currentUser.verificationStatus}
+            />
+          ) : (
+        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
               Academic Profile &amp; Verification
@@ -2373,6 +2417,8 @@ function LecturerDashboardContent() {
               </button>
             </div>
           </form>
+        </div>
+          )}
         </div>
       )}
 
