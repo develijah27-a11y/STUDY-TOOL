@@ -72,6 +72,7 @@ export default function DocumentDetailPage() {
 
   const [doc, setDoc] = useState<CatalogueDoc | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState("user-student-1");
+  const [hasRealSession, setHasRealSession] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number>(25000);
   const [isEntitled, setIsEntitled] = useState(false);
   const [walletPin, setWalletPin] = useState("");
@@ -83,6 +84,7 @@ export default function DocumentDetailPage() {
   const [momoProvider, setMomoProvider] = useState<"MTN" | "AIRTEL">("MTN");
   const [momoProcessing, setMomoProcessing] = useState(false);
   const [momoUssdActive, setMomoUssdActive] = useState(false);
+  const [momoDepositRef, setMomoDepositRef] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<{
     orderNumber: string;
     receiptReference: string;
@@ -107,7 +109,10 @@ export default function DocumentDetailPage() {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         const u = JSON.parse(cached);
-        if (u.id) setSelectedStudentId(u.id);
+        if (u.id) {
+          setSelectedStudentId(u.id);
+          setHasRealSession(true);
+        }
       }
     } catch {}
   }, []);
@@ -280,6 +285,7 @@ export default function DocumentDetailPage() {
         return;
       }
 
+      setMomoDepositRef(depData.deposit?.reference || null);
       setMomoUssdActive(true);
     } catch {
       setPurchaseError("Network error connecting to Mobile Money gateway.");
@@ -288,24 +294,35 @@ export default function DocumentDetailPage() {
     }
   };
 
-  const handleConfirmMomoPrompt = async () => {
-    if (!doc) return;
-    setMomoProcessing(true);
+  const handleConfirmMomoPrompt = React.useCallback(async (isAutoPoll = false) => {
+    if (!doc || !momoDepositRef) return;
+    if (!isAutoPoll) setMomoProcessing(true);
 
     try {
-      const depRef = `DEP-MOMO-${Date.now()}`;
-      await fetch("/api/wallet", {
+      const checkRes = await fetch("/api/wallet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "deposit_confirm_webhook",
-          eventId: `EVT-${depRef}`,
-          reference: depRef,
-          provider: momoProvider,
-          status: "SUCCESSFUL",
-          amountUGX: doc.priceUGX,
+          action: "deposit_check_status",
+          reference: momoDepositRef,
+          studentId: selectedStudentId,
         }),
       });
+      const checkData = await checkRes.json().catch(() => ({}));
+
+      if (checkData.status === "failed") {
+        setPurchaseError(checkData.error || "Mobile Money payment was declined on your phone.");
+        setMomoUssdActive(false);
+        setMomoDepositRef(null);
+        return;
+      }
+
+      if (checkData.status !== "completed") {
+        if (!isAutoPoll) {
+          setPurchaseError("Still waiting for approval on your phone. Enter your Mobile Money PIN on your handset.");
+        }
+        return;
+      }
 
       const idempotencyKey = `PUR-MOMO-${selectedStudentId}-${doc.id}-${Date.now()}`;
       const purRes = await fetch("/api/wallet", {
@@ -316,7 +333,6 @@ export default function DocumentDetailPage() {
           studentId: selectedStudentId,
           documentId: doc.id,
           idempotencyKey,
-          pin: "1234",
         }),
       });
 
@@ -341,15 +357,24 @@ export default function DocumentDetailPage() {
         }
         setShowCheckoutModal(false);
         setMomoUssdActive(false);
+        setMomoDepositRef(null);
       } else {
         setPurchaseError(purData.error || "Purchase failed after payment.");
       }
     } catch {
-      setPurchaseError("Failed to complete Mobile Money purchase.");
+      if (!isAutoPoll) setPurchaseError("Failed to check Mobile Money payment status.");
     } finally {
-      setMomoProcessing(false);
+      if (!isAutoPoll) setMomoProcessing(false);
     }
-  };
+  }, [doc, momoDepositRef, selectedStudentId]);
+
+  useEffect(() => {
+    if (!momoUssdActive || !momoDepositRef) return;
+    const timer = setInterval(() => {
+      handleConfirmMomoPrompt(true);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [momoUssdActive, momoDepositRef, handleConfirmMomoPrompt]);
 
   const handleShareToWhatsApp = () => {
     if (!doc || typeof window === "undefined") return;
@@ -672,31 +697,34 @@ export default function DocumentDetailPage() {
                 Course Material Price
               </span>
               <div className="flex items-baseline justify-between">
-                <span className="text-3xl font-black text-[#142B45] tracking-tight">
-                  {formatUGX(doc.priceUGX)}
+                <span className="text-3xl font-black text-[#142B45] dark:text-white tracking-tight">
+                  {doc.priceUGX === 0 ? "Free" : formatUGX(doc.priceUGX)}
                 </span>
                 <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
-                  Instant Unlock
+                  {doc.priceUGX === 0 ? "Free Access" : "Instant Unlock"}
                 </span>
               </div>
 
-              <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 text-xs">
+              {doc.priceUGX > 0 && (
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 text-xs">
                 <div className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-medium">
                   <span className="flex items-center gap-1">
                     <BadgePercent className="h-3.5 w-3.5 text-[#147D78]" />
                     Lecturer Share (85%):
                   </span>
-                  <span className="font-bold text-emerald-800">{formatUGX(lecturerNet)}</span>
+                  <span className="font-bold text-emerald-800 dark:text-emerald-400">{formatUGX(lecturerNet)}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
                   <span>Platform &amp; Payment Service (15%):</span>
                   <span>{formatUGX(platformFee)}</span>
                 </div>
               </div>
+              )}
             </div>
 
-            {/* Active Student Switcher (Testing & Sandbox) */}
-            <div className="space-y-1.5 pt-2 border-t border-slate-100">
+            {/* Active Student Switcher (Testing & Sandbox only when no real session) */}
+            {!hasRealSession && doc.priceUGX > 0 && (
+            <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                   Student Account:
@@ -718,8 +746,10 @@ export default function DocumentDetailPage() {
                 <option value="user-student-2">Ivan Mugisha (Low Balance Demo)</option>
               </select>
             </div>
+            )}
 
-            {/* Wallet Balance Status */}
+            {/* Wallet Balance Status (only for paid docs) */}
+            {doc.priceUGX > 0 && (
             <div className="rounded-xl bg-[#142B45] text-white p-4 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-300 flex items-center gap-1.5 font-medium">
@@ -737,9 +767,30 @@ export default function DocumentDetailPage() {
                 </p>
               )}
             </div>
+            )}
 
             {/* Primary Action Button or Entitlement Status */}
-            {isEntitled ? (
+            {doc.priceUGX === 0 ? (
+              <div className="space-y-3">
+                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-4 text-xs text-emerald-900 dark:text-emerald-200 space-y-1.5">
+                  <div className="flex items-center gap-1.5 font-extrabold text-sm text-emerald-950 dark:text-emerald-100">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    <span>Free Academic Publication</span>
+                  </div>
+                  <p className="text-emerald-800 dark:text-emerald-300 text-xs">
+                    This lecturer made all {doc.pageCount} pages available free of charge.
+                  </p>
+                </div>
+
+                <Link
+                  href={`/student/read/${doc.id}`}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#147D78] px-4 py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#116965] active:scale-[0.99] transition"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>Open Full Study Reader (Free)</span>
+                </Link>
+              </div>
+            ) : isEntitled ? (
               <div className="space-y-3">
                 <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900 space-y-1.5">
                   <div className="flex items-center gap-1.5 font-extrabold text-sm text-emerald-950">
@@ -991,11 +1042,11 @@ export default function DocumentDetailPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={handleConfirmMomoPrompt}
+                        onClick={() => handleConfirmMomoPrompt(false)}
                         disabled={momoProcessing}
                         className="flex-1 rounded-xl bg-amber-500 py-2.5 text-xs font-black text-slate-950 hover:bg-amber-400 transition shadow-sm"
                       >
-                        {momoProcessing ? "Confirming..." : "Simulate USSD PIN Approval"}
+                        {momoProcessing ? "Checking..." : "I've Approved — Check Status"}
                       </button>
                     </div>
                   </div>

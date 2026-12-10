@@ -565,7 +565,7 @@ export default function CataloguePage() {
                       })()}
                     </span>
                     <span className="text-base font-bold text-orange-600 dark:text-orange-400">
-                      {formatUGX(doc.priceUGX)}
+                      {doc.priceUGX === 0 ? "Free" : formatUGX(doc.priceUGX)}
                     </span>
                   </div>
 
