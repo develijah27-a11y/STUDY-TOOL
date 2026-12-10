@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { formatUGX } from "@/lib/utils";
 import { DocumentReviews } from "@/components/reviews/DocumentReviews";
@@ -15,21 +15,16 @@ import {
   ShieldCheck,
   ShieldAlert,
   Share2,
-  Receipt,
   ArrowLeft,
   AlertCircle,
   Eye,
   Sparkles,
   Download,
   Copy,
-  ExternalLink,
   ChevronRight,
   FileText,
   BadgePercent,
   Smartphone,
-  Info,
-  Clock,
-  Printer,
   KeyRound,
   QrCode,
   CreditCard,
@@ -67,7 +62,6 @@ const DOCUMENT_TYPE_LABELS: Record<string, string> = {
 
 export default function DocumentDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const docId = String(params?.id || "doc-csc2101-notes");
 
   const [doc, setDoc] = useState<CatalogueDoc | null>(null);
@@ -100,7 +94,6 @@ export default function DocumentDetailPage() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<"preview" | "syllabus" | "integrity">("preview");
   const [copiedShare, setCopiedShare] = useState(false);
-  const [copiedReceipt, setCopiedReceipt] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
 
   // Initialize student session ID
@@ -391,14 +384,6 @@ export default function DocumentDetailPage() {
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2500);
     }
-  };
-
-  const handleCopyReceipt = () => {
-    if (!receipt || !doc) return;
-    const text = `SomaUG Academic Receipt\nRef: ${receipt.receiptReference}\nOrder: ${receipt.orderNumber}\nDocument: ${doc.title}\nAmount: ${formatUGX(receipt.grossAmountUGX)}\nLecturer Share: ${formatUGX(receipt.lecturerEarningsUGX)}\nStatus: COMPLETED (Verified Purchase)`;
-    navigator.clipboard.writeText(text);
-    setCopiedReceipt(true);
-    setTimeout(() => setCopiedReceipt(false), 2500);
   };
 
   if (!doc) {

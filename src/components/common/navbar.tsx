@@ -10,11 +10,9 @@ import {
   Menu,
   X,
   UserCheck,
-  LogIn,
   LogOut,
   UploadCloud,
   Library,
-  BookOpen,
   ArrowRight,
 } from "lucide-react";
 

@@ -8,7 +8,6 @@ import {
   Order,
   Entitlement,
   DepositAttempt,
-  PayoutBatch,
   PayoutItem,
   RefundRecord,
   LedgerTransaction,

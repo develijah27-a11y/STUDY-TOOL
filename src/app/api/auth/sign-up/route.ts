@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { registerUser, createSessionToken } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";

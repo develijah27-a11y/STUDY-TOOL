@@ -6,7 +6,6 @@ import { formatUGX } from "@/lib/utils";
 import { scorePublicationMatch } from "@/lib/search/publication-search";
 import {
   Search,
-  Filter,
   RotateCcw,
   CheckCircle2,
   FileText,
@@ -14,8 +13,6 @@ import {
   GraduationCap,
   Sparkles,
   SlidersHorizontal,
-  ChevronRight,
-  TrendingUp,
   ArrowLeft,
 } from "lucide-react";
 

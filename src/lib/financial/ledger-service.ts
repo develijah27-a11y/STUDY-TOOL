@@ -1,5 +1,4 @@
 import {
-  LedgerAccount,
   LedgerTransaction,
   LedgerEntry,
   TransactionType,

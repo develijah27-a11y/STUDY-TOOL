@@ -73,7 +73,6 @@ export default function StudentDashboardPage() {
   const [entitlements, setEntitlements] = useState<EntitlementItem[]>([]);
   const [recommendedDocs, setRecommendedDocs] = useState<CatalogueDocument[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let currentId = "user-student-1";
@@ -103,7 +102,6 @@ export default function StudentDashboardPage() {
     }
 
     async function loadDashboard() {
-      setLoading(true);
       try {
         // Fetch profile, wallet, and catalogue in parallel instead of a sequential waterfall
         const [profileRes, initialWalletRes, catRes] = await Promise.all([
@@ -191,8 +189,6 @@ export default function StudentDashboardPage() {
         setRecommendedDocs(recommended.slice(0, 3));
       } catch (err) {
         console.error("Dashboard failed to initialize:", err);
-      } finally {
-        setLoading(false);
       }
     }
 

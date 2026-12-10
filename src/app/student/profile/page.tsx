@@ -11,7 +11,6 @@ import {
   History,
   Plus,
   X,
-  Trash2,
   Camera,
   User,
 } from "lucide-react";
@@ -209,22 +208,20 @@ export default function StudentAcademicProfilePage() {
         <button
           type="button"
           onClick={() => setProfileTab("details")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-            profileTab === "details"
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${profileTab === "details"
               ? "bg-sky-600 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
-          }`}
+            }`}
         >
           Academic Profile
         </button>
         <button
           type="button"
           onClick={() => setProfileTab("verification")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            profileTab === "verification"
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${profileTab === "verification"
               ? "bg-sky-600 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
-          }`}
+            }`}
         >
           <span>Account Verification</span>
           {verificationStatus !== "verified" && (
@@ -234,11 +231,10 @@ export default function StudentAcademicProfilePage() {
         <button
           type="button"
           onClick={() => setProfileTab("history")}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-            profileTab === "history"
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition ${profileTab === "history"
               ? "bg-sky-600 text-white shadow-xs"
               : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
-          }`}
+            }`}
         >
           Academic History
         </button>
@@ -246,218 +242,218 @@ export default function StudentAcademicProfilePage() {
 
       <div className="max-w-3xl">
         {profileTab === "details" && (
-        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
-          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <Building2 className="h-5 w-5 text-orange-500" />
-            <span>Profile Photo &amp; Academic Details</span>
-          </h2>
+          <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <Building2 className="h-5 w-5 text-orange-500" />
+              <span>Profile Photo &amp; Academic Details</span>
+            </h2>
 
-          <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
-            {/* Profile Photo Upload */}
-            <div className="flex items-center gap-4 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-              <input
-                ref={avatarInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleAvatarUpload}
-                className="hidden"
-              />
-              <div
-                onClick={() => avatarInputRef.current?.click()}
-                className="h-14 w-14 rounded-full bg-sky-100 dark:bg-sky-900 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
-              >
-                {avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatarUrl} alt="Profile preview" className="h-full w-full object-cover" />
-                ) : (
-                  <Camera className="h-6 w-6 text-sky-600 dark:text-sky-400" />
-                )}
-              </div>
-              <div className="space-y-1">
-                <span className="block font-bold text-slate-900 dark:text-white">Profile Photo</span>
-                <button
-                  type="button"
+            <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+              {/* Profile Photo Upload */}
+              <div className="flex items-center gap-4 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  className="hidden"
+                />
+                <div
                   onClick={() => avatarInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 text-[11px] font-bold transition shadow-xs"
+                  className="h-14 w-14 rounded-full bg-sky-100 dark:bg-sky-900 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
                 >
-                  <Camera className="h-3.5 w-3.5" />
-                  <span>{avatarUrl ? "Change Photo" : "Upload Photo"}</span>
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  University / Institution
-                </label>
-                <select
-                  value={institution}
-                  onChange={(e) => setInstitution(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
-                >
-                  <optgroup label="Universities">
-                    <option value="inst-mak">Makerere University (MAK)</option>
-                    <option value="inst-kyu">Kyambogo University (KYU)</option>
-                    <option value="inst-must">Mbarara University of Science &amp; Tech (MUST)</option>
-                    <option value="inst-ucu">Uganda Christian University (UCU)</option>
-                    <option value="inst-mubs">Makerere University Business School (MUBS)</option>
-                    <option value="inst-kiu">Kampala International University (KIU)</option>
-                  </optgroup>
-                  <optgroup label="Vocational &amp; Technical Institutes">
-                    <option value="inst-bribte">Buganda Royal Institute (BRIBTE)</option>
-                    <option value="inst-uict">UICT Nakawa</option>
-                    <option value="inst-kpm">Kampala Polytechnic Mengo (KPM)</option>
-                    <option value="inst-htti">Hotel &amp; Tourism Training Institute (HTTI Jinja)</option>
-                    <option value="inst-ymca">YMCA Comprehensive Institute Kampala</option>
-                  </optgroup>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Degree Programme
-                </label>
-                <select
-                  value={programme}
-                  onChange={(e) => setProgramme(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
-                >
-                  <option value="prog-bsse">BSSE — B.Sc. Software Engineering</option>
-                  <option value="prog-bcs">BCS — B.Sc. Computer Science</option>
-                  <option value="prog-llb">LLB — Bachelor of Laws</option>
-                  <option value="prog-bba">BBA — Bachelor of Business Administration</option>
-                  <option value="prog-beng">BENG — B.Eng. Civil &amp; Building</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Academic Year
-                </label>
-                <select
-                  value={academicYear}
-                  onChange={(e) => setAcademicYear(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
-                >
-                  {[1, 2, 3, 4, 5].map((y) => (
-                    <option key={y} value={y}>
-                      Year {y}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Semester / Term
-                </label>
-                <select
-                  value={semester}
-                  onChange={(e) => setSemester(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
-                >
-                  <option value={1}>Semester I</option>
-                  <option value={2}>Semester II</option>
-                  <option value={3}>Recess / Term III</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Active Course Units (Enrolled Semester Units)
-                </label>
-                <p className="text-[11px] text-slate-500 mb-2">
-                  Type your current course units in words to prioritize matching notes and past papers.
-                </p>
-
-                {/* Course Unit Input Form */}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={customCourseInput}
-                    onChange={(e) => setCustomCourseInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleAddCourseUnit();
-                      }
-                    }}
-                    placeholder="Type course unit (e.g. Data Structures, Constitutional Law)..."
-                    className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-semibold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
-                  />
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={avatarUrl} alt="Profile preview" className="h-full w-full object-cover" />
+                  ) : (
+                    <Camera className="h-6 w-6 text-sky-600 dark:text-sky-400" />
+                  )}
+                </div>
+                <div className="space-y-1">
+                  <span className="block font-bold text-slate-900 dark:text-white">Profile Photo</span>
                   <button
                     type="button"
-                    onClick={handleAddCourseUnit}
-                    disabled={!customCourseInput.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white px-4 py-2.5 text-xs font-bold transition shadow-xs shrink-0"
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 text-[11px] font-bold transition shadow-xs"
                   >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Add Unit</span>
+                    <Camera className="h-3.5 w-3.5" />
+                    <span>{avatarUrl ? "Change Photo" : "Upload Photo"}</span>
                   </button>
                 </div>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    University / Institution
+                  </label>
+                  <select
+                    value={institution}
+                    onChange={(e) => setInstitution(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
+                  >
+                    <optgroup label="Universities">
+                      <option value="inst-mak">Makerere University (MAK)</option>
+                      <option value="inst-kyu">Kyambogo University (KYU)</option>
+                      <option value="inst-must">Mbarara University of Science &amp; Tech (MUST)</option>
+                      <option value="inst-ucu">Uganda Christian University (UCU)</option>
+                      <option value="inst-mubs">Makerere University Business School (MUBS)</option>
+                      <option value="inst-kiu">Kampala International University (KIU)</option>
+                    </optgroup>
+                    <optgroup label="Vocational &amp; Technical Institutes">
+                      <option value="inst-bribte">Buganda Royal Institute (BRIBTE)</option>
+                      <option value="inst-uict">UICT Nakawa</option>
+                      <option value="inst-kpm">Kampala Polytechnic Mengo (KPM)</option>
+                      <option value="inst-htti">Hotel &amp; Tourism Training Institute (HTTI Jinja)</option>
+                      <option value="inst-ymca">YMCA Comprehensive Institute Kampala</option>
+                    </optgroup>
+                  </select>
+                </div>
 
-              {/* Active Enrolled Course Unit Badges */}
-              <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block">
-                  Your Enrolled Course Units ({selectedCourses.length}):
-                </span>
-                {selectedCourses.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">
-                    No course units added yet. Type your own course units above.
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {selectedCourses.map((unit) => (
-                      <span
-                        key={unit}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 text-white px-3 py-1.5 text-xs font-bold shadow-xs"
-                      >
-                        <span>{unit}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeCourse(unit)}
-                          className="p-0.5 rounded-full hover:bg-white/20 text-sky-100 hover:text-white transition"
-                          title={`Remove ${unit}`}
-                          aria-label={`Remove ${unit}`}
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </span>
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Degree Programme
+                  </label>
+                  <select
+                    value={programme}
+                    onChange={(e) => setProgramme(e.target.value)}
+                    className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
+                  >
+                    <option value="prog-bsse">BSSE — B.Sc. Software Engineering</option>
+                    <option value="prog-bcs">BCS — B.Sc. Computer Science</option>
+                    <option value="prog-llb">LLB — Bachelor of Laws</option>
+                    <option value="prog-bba">BBA — Bachelor of Business Administration</option>
+                    <option value="prog-beng">BENG — B.Eng. Civil &amp; Building</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Academic Year
+                  </label>
+                  <select
+                    value={academicYear}
+                    onChange={(e) => setAcademicYear(Number(e.target.value))}
+                    className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
+                  >
+                    {[1, 2, 3, 4, 5].map((y) => (
+                      <option key={y} value={y}>
+                        Year {y}
+                      </option>
                     ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Semester / Term
+                  </label>
+                  <select
+                    value={semester}
+                    onChange={(e) => setSemester(Number(e.target.value))}
+                    className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
+                  >
+                    <option value={1}>Semester I</option>
+                    <option value={2}>Semester II</option>
+                    <option value={3}>Recess / Term III</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    Active Course Units (Enrolled Semester Units)
+                  </label>
+                  <p className="text-[11px] text-slate-500 mb-2">
+                    Type your current course units in words to prioritize matching notes and past papers.
+                  </p>
+
+                  {/* Course Unit Input Form */}
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={customCourseInput}
+                      onChange={(e) => setCustomCourseInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddCourseUnit();
+                        }
+                      }}
+                      placeholder="Type course unit (e.g. Data Structures, Constitutional Law)..."
+                      className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white font-semibold focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddCourseUnit}
+                      disabled={!customCourseInput.trim()}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-40 text-white px-4 py-2.5 text-xs font-bold transition shadow-xs shrink-0"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add Unit</span>
+                    </button>
                   </div>
-                )}
-              </div>
-            </div>
+                </div>
 
-            {savedMessage && (
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-semibold flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>{savedMessage}</span>
+                {/* Active Enrolled Course Unit Badges */}
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block">
+                    Your Enrolled Course Units ({selectedCourses.length}):
+                  </span>
+                  {selectedCourses.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic">
+                      No course units added yet. Type your own course units above.
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap gap-2">
+                      {selectedCourses.map((unit) => (
+                        <span
+                          key={unit}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 text-white px-3 py-1.5 text-xs font-bold shadow-xs"
+                        >
+                          <span>{unit}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeCourse(unit)}
+                            className="p-0.5 rounded-full hover:bg-white/20 text-sky-100 hover:text-white transition"
+                            title={`Remove ${unit}`}
+                            aria-label={`Remove ${unit}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
 
-            <div className="pt-2 flex items-center gap-3">
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-5 py-2.5 text-xs font-bold text-white transition shadow-xs"
-              >
-                {saving ? "Saving..." : "Save Academic Profile"}
-              </button>
-              <Link
-                href="/catalogue"
-                className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-              >
-                Explore Catalogue →
-              </Link>
-            </div>
-          </form>
-        </div>
+              {savedMessage && (
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span>{savedMessage}</span>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-5 py-2.5 text-xs font-bold text-white transition shadow-xs"
+                >
+                  {saving ? "Saving..." : "Save Academic Profile"}
+                </button>
+                <Link
+                  href="/catalogue"
+                  className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                >
+                  Explore Catalogue →
+                </Link>
+              </div>
+            </form>
+          </div>
         )}
 
         {/* Student Account Verification */}
@@ -474,46 +470,45 @@ export default function StudentAcademicProfilePage() {
 
         {/* Preserved Academic History Card */}
         {profileTab === "history" && (
-        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <History className="h-4 w-4 text-amber-600" />
-            <span>Preserved Academic History</span>
-          </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Your previous semesters are preserved so you can always revisit foundational course
-            materials and past examination guides.
-          </p>
+          <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <History className="h-4 w-4 text-amber-600" />
+              <span>Preserved Academic History</span>
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Your previous semesters are preserved so you can always revisit foundational course
+              materials and past examination guides.
+            </p>
 
-          <div className="space-y-3 pt-2 text-xs">
-            <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-              <span className="font-bold text-slate-900 dark:text-white block">
-                Year 2, Semester I (Current — 2026/2027)
-              </span>
-              <span className="text-slate-600 dark:text-slate-400 block">
-                Makerere University • Software Engineering • Data Structures, Software Architecture
-              </span>
-            </div>
+            <div className="space-y-3 pt-2 text-xs">
+              <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1">
+                <span className="font-bold text-slate-900 dark:text-white block">
+                  Year 2, Semester I (Current — 2026/2027)
+                </span>
+                <span className="text-slate-600 dark:text-slate-400 block">
+                  Makerere University • Software Engineering • Data Structures, Software Architecture
+                </span>
+              </div>
 
-            <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-              <span className="font-bold text-slate-800 block">
-                Year 1, Semester II (Completed — 2025/2026)
-              </span>
-              <span className="text-slate-500 block">
-                Makerere University • Software Engineering • Programming Fundamentals, Discrete Mathematics
-              </span>
-              <Link
-                href="/catalogue"
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 hover:underline pt-1"
-              >
-                <BookOpen className="h-3 w-3" />
-                View Year 1 Materials
-              </Link>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-3 space-y-1">
+                <span className="font-bold text-slate-800 block">
+                  Year 1, Semester II (Completed — 2025/2026)
+                </span>
+                <span className="text-slate-500 block">
+                  Makerere University • Software Engineering • Programming Fundamentals, Discrete Mathematics
+                </span>
+                <Link
+                  href="/catalogue"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 hover:underline pt-1"
+                >
+                  <BookOpen className="h-3 w-3" />
+                  View Year 1 Materials
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
         )}
       </div>
     </div>
   );
 }
-

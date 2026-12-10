@@ -1,22 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import Link from "next/link";
-import { formatUGX, formatDate, formatWalletAccountNumber } from "@/lib/utils";
+import { formatUGX, formatWalletAccountNumber } from "@/lib/utils";
 import {
-  Wallet,
   ArrowDownLeft,
   ArrowUpRight,
   RefreshCw,
   CheckCircle2,
-  Clock,
   Smartphone,
   BookOpen,
   AlertCircle,
-  CreditCard,
   X,
-  ChevronRight,
-  ShieldCheck,
 } from "lucide-react";
 
 interface DepositItem {
@@ -75,7 +69,6 @@ export default function StudentWalletPage() {
     provider: "MTN" | "AIRTEL";
     amountUGX: number;
   } | null>(null);
-  const [ussdPin, setUssdPin] = useState("1234");
   const [ussdProcessing, setUssdProcessing] = useState(false);
 
   // Withdrawal State

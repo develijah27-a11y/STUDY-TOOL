@@ -17,7 +17,6 @@ import {
   GraduationCap,
   Menu,
   X,
-  HardDrive,
   User,
   LifeBuoy,
 } from "lucide-react";

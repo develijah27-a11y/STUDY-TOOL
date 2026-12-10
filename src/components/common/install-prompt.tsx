@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, Smartphone, Sparkles, X, CheckCircle2, Share } from "lucide-react";
+import { Download, Smartphone, Sparkles, X, Share } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -51,7 +51,7 @@ export default function InstallPrompt() {
             setShowPrompt(false);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     // 2. Check if already dismissed recently
