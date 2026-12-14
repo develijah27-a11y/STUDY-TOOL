@@ -239,7 +239,7 @@ export function SupportTicketCenter({ workspace }: SupportTicketCenterProps) {
         )}
 
         {errorMsg && (
-          <div className="rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 p-3.5 flex items-start gap-2.5 text-xs text-red-700 dark:text-red-300 font-medium">
+          <div className="animate-error-shake rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 p-3.5 flex items-start gap-2.5 text-xs text-red-700 dark:text-red-300 font-medium">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
             <span>{errorMsg}</span>
           </div>

@@ -282,7 +282,7 @@ export function Navbar() {
 
       {/* Lightweight Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 space-y-3 shadow-lg">
+        <div className="md:hidden border-b border-slate-200 dark:border-white/[0.15] liquid-glass-modal animate-dropdown-morph-top px-4 py-4 space-y-3 shadow-lg">
           <div className="flex flex-col space-y-1 text-xs font-semibold text-slate-900 dark:text-slate-100">
             <Link
               href="/catalogue"

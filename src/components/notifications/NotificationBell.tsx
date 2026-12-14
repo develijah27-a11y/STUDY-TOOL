@@ -64,7 +64,7 @@ export function NotificationBell({ userId }: { userId?: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl liquid-glass-modal animate-liquid-enter z-50 overflow-hidden">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl liquid-glass-modal animate-dropdown-morph z-50 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
             <span className="text-xs font-extrabold text-slate-900 dark:text-white">
               Notifications ({unreadCount} unread)
@@ -92,8 +92,8 @@ export function NotificationBell({ userId }: { userId?: string }) {
                   key={n.id}
                   className={`p-3.5 space-y-1 ${
                     n.isRead
-                      ? "bg-white dark:bg-slate-900"
-                      : "bg-sky-50/60 dark:bg-sky-950/30"
+                      ? "bg-transparent"
+                      : "bg-sky-500/10 dark:bg-sky-400/10"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">

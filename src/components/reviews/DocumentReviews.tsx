@@ -27,10 +27,12 @@ export function DocumentReviews({
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [loadingReviews, setLoadingReviews] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const loadReviews = async () => {
+    setLoadingReviews(true);
     try {
       const res = await fetch(`/api/reviews?documentId=${encodeURIComponent(documentId)}`);
       if (!res.ok) return;
@@ -40,6 +42,8 @@ export function DocumentReviews({
       setTotalReviews(data.totalReviews || 0);
     } catch {
       // ignore transient load error
+    } finally {
+      setLoadingReviews(false);
     }
   };
 
@@ -157,7 +161,11 @@ export function DocumentReviews({
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500"
           />
 
-          {errorMsg && <p className="text-xs font-semibold text-red-600">{errorMsg}</p>}
+          {errorMsg && (
+            <p className="animate-error-shake rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-300">
+              {errorMsg}
+            </p>
+          )}
           {successMsg && <p className="text-xs font-semibold text-emerald-600">{successMsg}</p>}
 
           <button
@@ -170,7 +178,13 @@ export function DocumentReviews({
         </form>
       )}
 
-      {reviews.length === 0 ? (
+      {loadingReviews ? (
+        <div className="space-y-3">
+          {[1, 2].map((n) => (
+            <div key={n} className="h-20 rounded-xl skeleton-shimmer" />
+          ))}
+        </div>
+      ) : reviews.length === 0 ? (
         <p className="text-xs text-slate-500 dark:text-slate-400">
           No verified student reviews yet. Unlock this publication to be the first to review it.
         </p>
@@ -179,7 +193,7 @@ export function DocumentReviews({
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/60 p-4 space-y-1.5"
+              className="animate-liquid-enter rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white/70 dark:bg-slate-800/60 p-4 space-y-1.5"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">

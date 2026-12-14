@@ -388,9 +388,15 @@ export default function DocumentDetailPage() {
 
   if (!doc) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center space-y-4">
-        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-amber-500 border-t-transparent"></div>
-        <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">Loading publication details from database...</p>
+      <div className="container mx-auto px-4 py-10 max-w-6xl space-y-6">
+        <div className="h-8 w-44 rounded-xl skeleton-shimmer" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-4">
+            <div className="h-44 rounded-2xl skeleton-shimmer" />
+            <div className="h-72 rounded-2xl skeleton-shimmer" />
+          </div>
+          <div className="h-80 rounded-2xl skeleton-shimmer" />
+        </div>
       </div>
     );
   }
@@ -975,7 +981,7 @@ export default function DocumentDetailPage() {
                     </div>
 
                     {purchaseError && (
-                      <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800 flex items-start gap-2">
+                      <div className="animate-error-shake rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800 flex items-start gap-2">
                         <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                         <p className="font-semibold">{purchaseError}</p>
                       </div>
@@ -1082,7 +1088,7 @@ export default function DocumentDetailPage() {
                     </div>
 
                     {purchaseError && (
-                      <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800 flex items-start gap-2">
+                      <div className="animate-error-shake rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-800 flex items-start gap-2">
                         <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
                         <p className="font-semibold">{purchaseError}</p>
                       </div>

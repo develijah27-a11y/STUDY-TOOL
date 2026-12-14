@@ -484,8 +484,16 @@ export default function CataloguePage() {
         </div>
       ) : loading ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-72 animate-pulse rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6" />
+          {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} className="glass-card rounded-2xl p-5 space-y-4">
+              <div className="flex justify-between">
+                <div className="h-6 w-28 rounded-md skeleton-shimmer" />
+                <div className="h-6 w-20 rounded-md skeleton-shimmer" />
+              </div>
+              <div className="h-5 w-3/4 rounded-md skeleton-shimmer" />
+              <div className="h-12 w-full rounded-md skeleton-shimmer" />
+              <div className="h-9 w-full rounded-xl skeleton-shimmer" />
+            </div>
           ))}
         </div>
       ) : filteredDocs.length === 0 ? (
