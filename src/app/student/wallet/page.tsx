@@ -56,7 +56,7 @@ export default function StudentWalletPage() {
   const [activeAction, setActiveAction] = useState<"deposit" | "withdraw">("deposit");
 
   // Deposit State
-  const [depositPhone, setDepositPhone] = useState("0772112233");
+  const [depositPhone, setDepositPhone] = useState("");
   const [depositAmount, setDepositAmount] = useState(10000);
   const [detectedProvider, setDetectedProvider] = useState<"MTN" | "AIRTEL">("MTN");
   const [depositMessage, setDepositMessage] = useState<string | null>(null);
@@ -72,9 +72,9 @@ export default function StudentWalletPage() {
   const [ussdProcessing, setUssdProcessing] = useState(false);
 
   // Withdrawal State
-  const [withdrawPhone, setWithdrawPhone] = useState("0772112233");
+  const [withdrawPhone, setWithdrawPhone] = useState("");
   const [withdrawAmount, setWithdrawAmount] = useState(5000);
-  const [withdrawPin, setWithdrawPin] = useState("1234");
+  const [withdrawPin, setWithdrawPin] = useState("");
   const [withdrawMessage, setWithdrawMessage] = useState<string | null>(null);
   const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const [withdrawing, setWithdrawing] = useState(false);

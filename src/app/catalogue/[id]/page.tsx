@@ -23,9 +23,7 @@ import {
   Copy,
   ChevronRight,
   FileText,
-  BadgePercent,
   Smartphone,
-  KeyRound,
   QrCode,
   CreditCard,
 } from "lucide-react";
@@ -66,7 +64,6 @@ export default function DocumentDetailPage() {
 
   const [doc, setDoc] = useState<CatalogueDoc | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState("user-student-1");
-  const [hasRealSession, setHasRealSession] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number>(25000);
   const [isEntitled, setIsEntitled] = useState(false);
   const [walletPin, setWalletPin] = useState("");
@@ -74,7 +71,7 @@ export default function DocumentDetailPage() {
   const [purchaseError, setPurchaseError] = useState<string | null>(null);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [checkoutMethod, setCheckoutMethod] = useState<"wallet" | "momo">("wallet");
-  const [momoPhone, setMomoPhone] = useState("0772112233");
+  const [momoPhone, setMomoPhone] = useState("");
   const [momoProvider, setMomoProvider] = useState<"MTN" | "AIRTEL">("MTN");
   const [momoProcessing, setMomoProcessing] = useState(false);
   const [momoUssdActive, setMomoUssdActive] = useState(false);
@@ -104,7 +101,6 @@ export default function DocumentDetailPage() {
         const u = JSON.parse(cached);
         if (u.id) {
           setSelectedStudentId(u.id);
-          setHasRealSession(true);
         }
       }
     } catch { }
@@ -406,9 +402,11 @@ export default function DocumentDetailPage() {
     );
   }
 
-  const platformFee = Math.floor((doc.priceUGX * 15) / 100);
-  const lecturerNet = doc.priceUGX - platformFee;
   const hasSufficientFunds = walletBalance >= doc.priceUGX;
+  const cleanDocTitle = doc.title.replace(/_/g, " ").trim();
+  const displayCourseLabel =
+    doc.courseName ||
+    (doc.courseCode && !doc.courseCode.startsWith("CRS-") ? doc.courseCode : "Course Material");
 
   return (
     <div className="container mx-auto px-4 py-8 space-y-8 max-w-7xl">
@@ -460,29 +458,25 @@ export default function DocumentDetailPage() {
         <div className="lg:col-span-2 space-y-6">
 
           {/* Main Document Details Card */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="glass-card rounded-2xl p-5 sm:p-7 shadow-sm space-y-5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-lg bg-[#0B192C] px-3 py-1 text-xs font-bold text-white shadow-sm">
                 <Building2 className="h-3.5 w-3.5 text-amber-400" />
                 {doc.institutionName} ({doc.institutionShortCode})
               </span>
-              <span className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-bold text-amber-900">
-                {doc.courseCode}: {doc.courseName}
+              <span className="rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-3 py-1 text-xs font-bold text-amber-900 dark:text-amber-300">
+                {displayCourseLabel}
               </span>
-              <span className="rounded-lg bg-blue-50 border border-blue-200 px-2.5 py-1 text-xs font-bold text-blue-900">
+              <span className="rounded-lg bg-blue-50 dark:bg-sky-950/50 border border-blue-200 dark:border-sky-800 px-2.5 py-1 text-xs font-bold text-blue-900 dark:text-sky-300">
                 {DOCUMENT_TYPE_LABELS[doc.documentType] || doc.documentType}
               </span>
-              <span className="rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-800">
+              <span className="rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                 v{doc.currentVersion}.0 • {doc.pageCount} Pages
-              </span>
-              <span className="rounded-lg bg-slate-900 text-amber-400 font-mono px-3 py-1 text-xs font-bold shadow-sm flex items-center gap-1">
-                <KeyRound className="h-3 w-3" />
-                Doc Code: {doc.accessCode || doc.id}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
-              {doc.title}
+            <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight break-words">
+              {cleanDocTitle}
             </h1>
 
             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
@@ -676,81 +670,31 @@ export default function DocumentDetailPage() {
         <div className="space-y-6">
           <div className="glass-card rounded-2xl p-6 shadow-md space-y-6 sticky top-24">
 
-            {/* Price Header with 85/15 Fair Share Breakdown */}
+            {/* Price Header */}
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Course Material Price
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Price
               </span>
               <div className="flex items-baseline justify-between">
-                <span className="text-3xl font-black text-[#142B45] dark:text-white tracking-tight">
+                <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                   {doc.priceUGX === 0 ? "Free" : formatUGX(doc.priceUGX)}
                 </span>
-                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
-                  {doc.priceUGX === 0 ? "Free Access" : "Instant Unlock"}
+                <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                  {doc.priceUGX === 0 ? "Free Access" : "Instant Access"}
                 </span>
               </div>
-
-              {doc.priceUGX > 0 && (
-                <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-3 space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-slate-700 dark:text-slate-300 font-medium">
-                    <span className="flex items-center gap-1">
-                      <BadgePercent className="h-3.5 w-3.5 text-[#147D78]" />
-                      Lecturer Share (85%):
-                    </span>
-                    <span className="font-bold text-emerald-800 dark:text-emerald-400">{formatUGX(lecturerNet)}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs">
-                    <span>Platform &amp; Payment Service (15%):</span>
-                    <span>{formatUGX(platformFee)}</span>
-                  </div>
-                </div>
-              )}
             </div>
-
-            {/* Active Student Switcher (Testing & Sandbox only when no real session) */}
-            {!hasRealSession && doc.priceUGX > 0 && (
-              <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Student Account:
-                  </label>
-                  <span className="text-xs text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded">
-                    Demo Switcher
-                  </span>
-                </div>
-                <select
-                  value={selectedStudentId}
-                  onChange={(e) => {
-                    setSelectedStudentId(e.target.value);
-                    setPurchaseError(null);
-                    setReceipt(null);
-                  }}
-                  className="w-full rounded-xl border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white shadow-sm focus:ring-2 focus:ring-[#147D78]"
-                >
-                  <option value="user-student-1">Grace Namukasa (Sufficient Balance)</option>
-                  <option value="user-student-2">Ivan Mugisha (Low Balance Demo)</option>
-                </select>
-              </div>
-            )}
 
             {/* Wallet Balance Status (only for paid docs) */}
             {doc.priceUGX > 0 && (
-              <div className="rounded-xl bg-[#142B45] text-white p-4 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-300 flex items-center gap-1.5 font-medium">
-                    <Wallet className="h-3.5 w-3.5 text-[#E9B949]" />
-                    Your Wallet Balance:
-                  </span>
-                  <span className={`font-black text-sm ${hasSufficientFunds ? "text-emerald-400" : "text-[#E9B949]"}`}>
-                    {formatUGX(walletBalance)}
-                  </span>
-                </div>
-
-                {!hasSufficientFunds && (
-                  <p className="text-xs text-amber-300 font-medium">
-                    Short by {formatUGX(doc.priceUGX - walletBalance)}. Top up with MTN MoMo or Airtel Money.
-                  </p>
-                )}
+              <div className="rounded-xl bg-[#142B45] text-white p-4 flex items-center justify-between gap-2">
+                <span className="text-slate-300 flex items-center gap-1.5 text-xs font-medium">
+                  <Wallet className="h-3.5 w-3.5 text-[#E9B949]" />
+                  Wallet Balance
+                </span>
+                <span className={`font-black text-sm ${hasSufficientFunds ? "text-emerald-400" : "text-[#E9B949]"}`}>
+                  {formatUGX(walletBalance)}
+                </span>
               </div>
             )}
 
@@ -799,18 +743,27 @@ export default function DocumentDetailPage() {
               <div className="space-y-3">
                 <button
                   type="button"
-                  onClick={() => setShowCheckoutModal(true)}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#153F35] hover:bg-[#183D32] px-4 py-3.5 text-sm font-bold text-white shadow-lg active:scale-[0.99] transition"
+                  onClick={() => {
+                    setCheckoutMethod(hasSufficientFunds ? "wallet" : "momo");
+                    setShowCheckoutModal(true);
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 px-4 py-3.5 text-sm font-bold text-white shadow-md active:scale-[0.99] transition"
                 >
                   <Lock className="h-4 w-4 text-amber-300" />
-                  <span>Unlock Document ({formatUGX(doc.priceUGX)})</span>
+                  <span>Unlock ({formatUGX(doc.priceUGX)})</span>
                 </button>
-                <div className="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
-                  <span>Available Balance: <strong className="font-mono text-emerald-800">{formatUGX(walletBalance)}</strong></span>
-                  <Link href="/student/wallet" className="text-[#23836B] hover:underline font-bold">
-                    + Top Up
-                  </Link>
-                </div>
+                {!hasSufficientFunds && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCheckoutMethod("momo");
+                      setShowCheckoutModal(true);
+                    }}
+                    className="w-full rounded-xl border border-orange-300 dark:border-orange-500/40 bg-orange-50 dark:bg-orange-500/15 hover:bg-orange-100 dark:hover:bg-orange-500/25 px-4 py-2.5 text-xs font-bold text-orange-700 dark:text-orange-300 transition"
+                  >
+                    Top Up with Mobile Money
+                  </button>
+                )}
               </div>
             )}
 
@@ -831,31 +784,21 @@ export default function DocumentDetailPage() {
               />
             )}
 
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span className="flex items-center gap-1 font-medium text-emerald-800">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                Instant Secure Access Guarantee
-              </span>
-              <Link href="/student/wallet" className="font-bold text-slate-800 hover:underline">
-                Deposit UGX
-              </Link>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Checkout Modal: TWO CLEAR PAYMENT OPTIONS (Option A: Mobile Money / Option B: Pay with Wallet) */}
+      {/* Checkout Modal */}
       {showCheckoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl liquid-glass-modal animate-liquid-enter p-6 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-800">
-                  <CreditCard className="h-5 w-5" />
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 backdrop-blur-sm">
+          <div className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl liquid-glass-modal animate-liquid-enter p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.1] pb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 shrink-0">
+                  <CreditCard className="h-4 w-4" />
                 </div>
-                <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white">Purchase Learning Material</h3>
-                  <p className="text-xs text-slate-500 font-medium">Select your preferred payment method</p>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">Checkout</h3>
                 </div>
               </div>
               <button
@@ -865,50 +808,51 @@ export default function DocumentDetailPage() {
                   setPurchaseError(null);
                   setMomoUssdActive(false);
                 }}
-                className="text-slate-400 hover:text-slate-600 dark:text-slate-400 font-bold text-lg"
+                className="text-slate-400 hover:text-slate-600 dark:hover:text-white font-bold text-lg p-1"
+                aria-label="Close checkout"
               >
                 ✕
               </button>
             </div>
 
             {/* Document Summary Card */}
-            <div className="rounded-2xl bg-[#FAF8F5] border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs">
-              <div className="flex justify-between items-start font-bold text-slate-900 dark:text-white">
-                <span className="line-clamp-1">{doc.title}</span>
-                <span className="shrink-0 text-emerald-800 font-mono font-black text-sm ml-2">
+            <div className="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-white/[0.08] p-3.5 space-y-1 text-xs">
+              <div className="flex justify-between items-start gap-2 font-bold text-slate-900 dark:text-white">
+                <span className="break-words min-w-0 flex-1">{cleanDocTitle}</span>
+                <span className="shrink-0 text-emerald-700 dark:text-emerald-400 font-mono font-black text-sm">
                   {formatUGX(doc.priceUGX)}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-500 font-medium">
-                <span>Course Unit: {doc.courseCode}</span>
+              <div className="flex justify-between text-slate-500 dark:text-slate-400 font-medium">
+                <span>{displayCourseLabel}</span>
                 <span>{doc.pageCount} Pages</span>
               </div>
             </div>
 
             {/* Payment Method Selector Tabs */}
-            <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-bold gap-1">
+            <div className="grid grid-cols-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 p-1 text-xs font-bold gap-1">
               <button
                 type="button"
                 onClick={() => setCheckoutMethod("wallet")}
-                className={`flex-1 py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition ${checkoutMethod === "wallet"
-                    ? "bg-[#153F35] text-white shadow-xs"
-                    : "text-slate-700 hover:text-slate-900 dark:text-white"
+                className={`py-2.5 px-2 rounded-lg flex items-center justify-center gap-1.5 transition ${checkoutMethod === "wallet"
+                    ? "bg-sky-600 text-white shadow-xs"
+                    : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
               >
-                <Wallet className="h-3.5 w-3.5" />
-                <span>OPTION B — Pay with Wallet</span>
+                <Wallet className="h-3.5 w-3.5 shrink-0" />
+                <span>Wallet</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setCheckoutMethod("momo")}
-                className={`flex-1 py-2.5 rounded-lg flex items-center justify-center gap-1.5 transition ${checkoutMethod === "momo"
-                    ? "bg-[#153F35] text-white shadow-xs"
-                    : "text-slate-700 hover:text-slate-900 dark:text-white"
+                className={`py-2.5 px-2 rounded-lg flex items-center justify-center gap-1.5 transition ${checkoutMethod === "momo"
+                    ? "bg-sky-600 text-white shadow-xs"
+                    : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   }`}
               >
-                <Smartphone className="h-3.5 w-3.5" />
-                <span>OPTION A — Mobile Money</span>
+                <Smartphone className="h-3.5 w-3.5 shrink-0" />
+                <span>Mobile Money</span>
               </button>
             </div>
 
