@@ -102,13 +102,12 @@ export function StudentVerificationCard({
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
-            status === "verified"
-              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-              : status === "pending_verification"
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${status === "verified"
+            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+            : status === "pending_verification"
               ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300"
               : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
-          }`}
+            }`}
         >
           {status === "verified" ? (
             <CheckCircle2 className="h-3.5 w-3.5" />
@@ -119,8 +118,8 @@ export function StudentVerificationCard({
             {status === "verified"
               ? "Verified Student"
               : status === "pending_verification"
-              ? "Verification In Review"
-              : "Not Verified Yet"}
+                ? "Verification In Review"
+                : "Not Verified Yet"}
           </span>
         </span>
       </div>

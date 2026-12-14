@@ -15,7 +15,7 @@ export default function PwaRegistrar() {
       navigator.serviceWorker
         .register("/sw.js", { updateViaCache: "none" })
         .then((registration) => {
-          registration.update().catch(() => {});
+          registration.update().catch(() => { });
           registration.onupdatefound = () => {
             const installingWorker = registration.installing;
             if (installingWorker) {
