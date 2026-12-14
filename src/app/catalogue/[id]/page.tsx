@@ -485,49 +485,49 @@ export default function DocumentDetailPage() {
             </p>
 
             {/* Author Credentials */}
-            <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/70 p-4 rounded-xl">
+            <div className="pt-4 border-t border-slate-100 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/70 dark:bg-slate-800/50 p-4 rounded-xl">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#147D78] text-white font-extrabold text-base shadow-sm">
                   {doc.lecturerName.split(" ").slice(-1)[0]?.slice(0, 2) || "LC"}
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-extrabold text-sm text-[#142B45]">{doc.lecturerName}</span>
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                      <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                      Course Lecturer
+                    <span className="font-extrabold text-sm text-slate-900 dark:text-white">{doc.lecturerName}</span>
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                      <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                      Lecturer
                     </span>
                   </div>
-                  <span className="block text-xs text-slate-500 font-medium">{doc.lecturerDepartment}</span>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400 font-medium">{doc.lecturerDepartment}</span>
                 </div>
               </div>
 
               <div className="text-left sm:text-right">
                 <div className="flex items-center sm:justify-end gap-1 text-xs font-extrabold text-slate-900 dark:text-white">
                   <Sparkles className="h-3.5 w-3.5 text-[#E9B949]" />
-                  <span>{doc.salesCount} Student Readers</span>
+                  <span>{doc.salesCount} Readers</span>
                 </div>
-                <span className="text-xs text-slate-500 font-medium">
-                  Course Study Material
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                  Verified Material
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Tabbed Interactive Section: Sample Preview vs Syllabus vs Integrity Check */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-            <div className="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 px-4 pt-3 gap-2">
+          {/* Tabbed Interactive Section: Preview vs Topics vs Protection */}
+          <div className="glass-card rounded-2xl shadow-sm overflow-hidden">
+            <div className="flex border-b border-slate-200 dark:border-white/[0.08] bg-slate-50/80 dark:bg-slate-900/40 px-4 pt-3 gap-2">
               <button
                 type="button"
                 onClick={() => setActiveTab("preview")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-t-xl transition ${
                   activeTab === "preview"
-                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 dark:text-white hover:bg-slate-100"
+                    ? "bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05]"
                 }`}
               >
                 <Eye className="h-3.5 w-3.5 text-[#147D78]" />
-                <span>Sample Page Preview</span>
+                <span>Preview</span>
               </button>
 
               <button
@@ -535,12 +535,12 @@ export default function DocumentDetailPage() {
                 onClick={() => setActiveTab("syllabus")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-t-xl transition ${
                   activeTab === "syllabus"
-                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 dark:text-white hover:bg-slate-100"
+                    ? "bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05]"
                 }`}
               >
-                <FileText className="h-3.5 w-3.5 text-blue-600" />
-                <span>Topics &amp; Syllabus Coverage</span>
+                <FileText className="h-3.5 w-3.5 text-sky-500" />
+                <span>Topics</span>
               </button>
 
               <button
@@ -548,22 +548,22 @@ export default function DocumentDetailPage() {
                 onClick={() => setActiveTab("integrity")}
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold rounded-t-xl transition ${
                   activeTab === "integrity"
-                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
-                    : "text-slate-600 hover:text-slate-900 dark:text-white hover:bg-slate-100"
+                    ? "bg-white dark:bg-slate-800/80 text-slate-900 dark:text-white border-t-2 border-[#147D78] shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05]"
                 }`}
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Security &amp; Reader Protection</span>
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                <span>Protection</span>
               </button>
             </div>
 
             <div className="p-6">
               {activeTab === "preview" && (
                 <div className="space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-white/[0.08] pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-800">
-                        Select Allowed Sample Page:
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                        Sample Page
                       </span>
                     </div>
 
@@ -576,8 +576,8 @@ export default function DocumentDetailPage() {
                             onClick={() => setPreviewPageNum(pNum)}
                             className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                               previewPageNum === pNum
-                                ? "bg-[#142B45] text-white shadow-sm"
-                                : "bg-slate-100 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+                                ? "bg-sky-600 text-white shadow-sm"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                             }`}
                           >
                             Page {pNum}
@@ -585,46 +585,47 @@ export default function DocumentDetailPage() {
                         ))}
                       </div>
                     ) : (
-                      <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-0.5 text-xs font-bold text-amber-900">
-                        Short Reference Policy: No Free Sample Page
+                      <span className="rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-3 py-0.5 text-xs font-bold text-amber-900 dark:text-amber-300">
+                        Preview Unavailable
                       </span>
                     )}
                   </div>
 
                   {doc.allowedPreviewPages.length === 0 && !isEntitled ? (
-                    <div className="rounded-xl bg-slate-50 border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:text-slate-400">
-                        <Lock className="h-6 w-6" />
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2.5">
+                      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                        <Lock className="h-5 w-5" />
                       </div>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                        Sample Preview Restricted for 1–2 Page Reference
+                        Full Access Required
                       </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                        To preserve the study value of concise 1–2 page reference cheat sheets,
-                        full body text is unlocked upon one-click purchase with your student wallet.
+                      <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+                        Short 1–2 page materials unlock in full upon purchase.
                       </p>
                     </div>
                   ) : (
-                    <div className="relative rounded-xl border border-slate-300 bg-slate-50 p-6 md:p-8 font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed select-none shadow-inner min-h-[220px]">
+                    <div className="relative rounded-xl border border-slate-200 dark:border-white/[0.1] bg-white dark:bg-slate-900/90 p-6 md:p-8 font-sans text-sm sm:text-[15px] text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-7 select-none shadow-inner min-h-[220px]">
                       {previewWatermark && (
-                        <div className="mb-4 rounded-lg bg-amber-100/90 border border-amber-300 px-4 py-2 text-xs font-bold text-amber-950 text-center flex items-center justify-center gap-2">
-                          <ShieldAlert className="h-4 w-4 text-amber-700 shrink-0" />
+                        <div className="mb-4 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 px-3.5 py-2 text-[11px] font-semibold text-amber-900 dark:text-amber-200 text-center flex items-center justify-center gap-2">
+                          <ShieldAlert className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                           <span>{previewWatermark}</span>
                         </div>
                       )}
                       
                       {previewLoading ? (
-                        <div className="py-12 text-center text-slate-500 font-sans">
-                          <div className="inline-block animate-spin rounded-full h-6 w-6 border-2 border-amber-500 border-t-transparent mb-2"></div>
-                          <p className="text-xs">Fetching sample page text...</p>
+                        <div className="space-y-3 py-4">
+                          <div className="h-4 w-3/4 rounded skeleton-shimmer" />
+                          <div className="h-4 w-full rounded skeleton-shimmer" />
+                          <div className="h-4 w-5/6 rounded skeleton-shimmer" />
+                          <div className="h-4 w-2/3 rounded skeleton-shimmer" />
                         </div>
                       ) : (
                         previewContent
                       )}
 
-                      <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 font-sans">
-                        <span>Showing Page {previewPageNum} of {doc.pageCount}</span>
-                        <span>SomaUG Academic Watermark Active</span>
+                      <div className="mt-6 pt-3 border-t border-slate-100 dark:border-white/[0.08] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>Page {previewPageNum} of {doc.pageCount}</span>
+                        <span>Protected Preview</span>
                       </div>
                     </div>
                   )}
@@ -632,23 +633,18 @@ export default function DocumentDetailPage() {
               )}
 
               {activeTab === "syllabus" && (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    Target Syllabus Topics Included in this Document
+                    Topics Covered
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {(doc.topics || []).map((topic, idx) => (
                       <div
                         key={idx}
-                        className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 p-3.5"
+                        className="flex items-center gap-2.5 rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2.5"
                       >
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-                        <div>
-                          <span className="text-xs font-bold text-slate-900 dark:text-white block">{topic}</span>
-                          <span className="text-xs text-slate-500">
-                            Covered with worked examples and exam tips
-                          </span>
-                        </div>
+                        <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                        <span className="text-xs font-bold text-slate-900 dark:text-white">{topic}</span>
                       </div>
                     ))}
                   </div>
@@ -656,21 +652,18 @@ export default function DocumentDetailPage() {
               )}
 
               {activeTab === "integrity" && (
-                <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                    <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                    <ShieldCheck className="h-4 w-4 text-emerald-500" />
                     <span>Protected Study Material</span>
                   </div>
                   <p>
-                    Every document published on SomaUG Academic is linked directly to your student
-                    account. When purchased, your entitlement is activated instantly and watermarked
-                    with your student details to protect the author&apos;s academic copyright.
+                    Linked to your student account with instant online &amp; offline reader access.
                   </p>
-                  <div className="rounded-xl bg-slate-100 p-4 font-mono text-xs space-y-1">
-                    <div>• Course Code: {doc.courseCode}</div>
+                  <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-white/[0.08] p-3.5 font-mono text-[11px] space-y-1">
+                    <div>• Course: {doc.courseCode}</div>
                     <div>• Institution: {doc.institutionName} ({doc.institutionShortCode})</div>
-                    <div>• Document Format: Study Reader Edition</div>
-                    <div>• Access: Read online anytime on phone, tablet or laptop</div>
+                    <div>• Access: Phone, tablet, and laptop reader</div>
                   </div>
                 </div>
               )}
@@ -680,7 +673,7 @@ export default function DocumentDetailPage() {
 
         {/* Right Column: Checkout & Wallet Card */}
         <div className="space-y-6">
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-md space-y-6 sticky top-24">
+          <div className="glass-card rounded-2xl p-6 shadow-md space-y-6 sticky top-24">
             
             {/* Price Header with 85/15 Fair Share Breakdown */}
             <div className="space-y-2">
