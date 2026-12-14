@@ -6,6 +6,7 @@ import {
   createSessionToken,
   findUserByEmail,
   registerUser,
+  SESSION_TTL_SECONDS,
 } from "@/lib/auth/user-store";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
           httpOnly: true,
           path: "/",
           sameSite: "lax",
-          maxAge: 60 * 60 * 24 * 30, // 30 days
+          maxAge: SESSION_TTL_SECONDS,
         });
 
         return res;
@@ -198,7 +199,7 @@ export async function POST(req: NextRequest) {
           httpOnly: true,
           path: "/",
           sameSite: "lax",
-          maxAge: 60 * 60 * 24 * 30, // 30 days
+          maxAge: SESSION_TTL_SECONDS,
         });
 
         return res;

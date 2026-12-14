@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifySessionToken, updateUserProfile, createSessionToken, findUserById } from "@/lib/auth/user-store";
+import { verifySessionToken, updateUserProfile, createSessionToken, findUserById, SESSION_TTL_SECONDS } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
@@ -219,7 +219,7 @@ export async function PATCH(req: NextRequest) {
       httpOnly: true,
       path: "/",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
+      maxAge: SESSION_TTL_SECONDS,
     });
 
     return response;

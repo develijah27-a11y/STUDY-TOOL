@@ -127,6 +127,19 @@ self.addEventListener("fetch", (event) => {
           const cached = await caches.match(request);
           if (cached) return cached;
 
+          // If opening any downloaded document reader offline, reuse any cached /student/read/ or /student/offline shell
+          if (url.pathname.startsWith("/student/read/")) {
+            const shellCache = await caches.open(CACHE_NAME_SHELL);
+            const keys = await shellCache.keys();
+            const readerMatch = keys.find((k) => new URL(k.url).pathname.startsWith("/student/read/"));
+            if (readerMatch) {
+              const readerShell = await shellCache.match(readerMatch);
+              if (readerShell) return readerShell;
+            }
+            const offlineLibrary = await shellCache.match("/student/offline");
+            if (offlineLibrary) return offlineLibrary;
+          }
+
           const offlinePage = await caches.match("/offline.html");
           if (offlinePage) return offlinePage;
 

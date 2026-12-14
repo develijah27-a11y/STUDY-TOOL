@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
-import { getAllUsers, updateUserVerification, UserVerificationStatus, findUserById, createSessionToken } from "@/lib/auth/user-store";
+import { getAllUsers, updateUserVerification, UserVerificationStatus, findUserById, createSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/user-store";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   persistLecturerApprovalToSupabase,
@@ -500,7 +500,7 @@ export async function POST(req: NextRequest) {
         httpOnly: true,
         path: "/",
         sameSite: "lax",
-        maxAge: 60 * 60 * 24 * 30,
+        maxAge: SESSION_TTL_SECONDS,
       });
 
       return response;

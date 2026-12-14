@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/auth/rate-limit";
-import { registerUser, createSessionToken } from "@/lib/auth/user-store";
+import { registerUser, createSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { persistUserRegistrationToSupabase } from "@/lib/supabase/persistence";
@@ -260,7 +260,7 @@ export async function POST(req: NextRequest) {
       httpOnly: true,
       path: "/",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
+      maxAge: SESSION_TTL_SECONDS,
     });
 
     return response;
