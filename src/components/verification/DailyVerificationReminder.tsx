@@ -65,23 +65,28 @@ export function DailyVerificationReminder({
   const isPending = verificationStatus === "pending_verification";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="daily-verification-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+    >
       <div className="w-full max-w-md rounded-2xl liquid-glass-modal animate-liquid-enter p-6 space-y-4 relative">
         <button
           type="button"
           onClick={markShownToday}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          className="absolute top-2.5 right-2.5 min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100 rounded-xl"
           aria-label="Close reminder"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <div className="flex items-start gap-3 pr-6">
+        <div className="flex items-start gap-3 pr-8">
           <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 shrink-0">
-            {isPending ? <Clock className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
+            {isPending ? <Clock className="h-5 w-5" aria-hidden="true" /> : <ShieldCheck className="h-5 w-5" aria-hidden="true" />}
           </div>
           <div className="space-y-1">
-            <h2 className="text-base font-black text-slate-900 dark:text-white leading-snug">
+            <h2 id="daily-verification-title" className="text-base font-black text-slate-900 dark:text-white leading-snug">
               Verify Your Account
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">

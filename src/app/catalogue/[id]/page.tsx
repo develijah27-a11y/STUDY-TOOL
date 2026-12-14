@@ -140,6 +140,24 @@ export default function DocumentDetailPage() {
     loadDetails();
   }, [docId]);
 
+  useEffect(() => {
+    if (!showCheckoutModal && !showQrModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (showCheckoutModal) {
+          setShowCheckoutModal(false);
+          setPurchaseError(null);
+          setMomoUssdActive(false);
+        }
+        if (showQrModal) {
+          setShowQrModal(false);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showCheckoutModal, showQrModal]);
+
 
 
   useEffect(() => {
@@ -790,15 +808,20 @@ export default function DocumentDetailPage() {
 
       {/* Checkout Modal */}
       {showCheckoutModal && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkout-modal-title"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 p-0 sm:p-4 backdrop-blur-sm"
+        >
           <div className="w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl liquid-glass-modal animate-liquid-enter p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/[0.1] pb-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 shrink-0">
-                  <CreditCard className="h-4 w-4" />
+                  <CreditCard className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">Checkout</h3>
+                  <h2 id="checkout-modal-title" className="text-sm sm:text-base font-black text-slate-900 dark:text-white truncate">Checkout</h2>
                 </div>
               </div>
               <button
@@ -808,7 +831,7 @@ export default function DocumentDetailPage() {
                   setPurchaseError(null);
                   setMomoUssdActive(false);
                 }}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white font-bold text-lg p-1"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white font-bold text-lg p-1 rounded-xl"
                 aria-label="Close checkout"
               >
                 ✕
@@ -1053,26 +1076,31 @@ export default function DocumentDetailPage() {
       )}
       {/* Visual Scannable QR Code Modal */}
       {showQrModal && doc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qr-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+        >
           <div className="w-full max-w-md rounded-3xl liquid-glass-modal animate-liquid-enter border-2 border-sky-500/40 p-6 sm:p-8 text-slate-900 dark:text-white space-y-6">
             <div className="flex items-center justify-between border-b border-white/10 pb-4">
               <div className="flex items-center gap-2.5">
                 <div className="h-9 w-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
-                  <QrCode className="h-5 w-5" />
+                  <QrCode className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">
                     Scannable Document QR Code
                   </span>
-                  <h3 className="text-sm font-extrabold text-white">
+                  <h2 id="qr-modal-title" className="text-sm font-extrabold text-white">
                     {doc.courseCode} • {doc.institutionShortCode}
-                  </h3>
+                  </h2>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowQrModal(false)}
-                className="text-slate-400 hover:text-white font-bold text-lg p-1"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-slate-300 hover:text-white font-bold text-lg p-1 rounded-xl"
                 aria-label="Close QR Modal"
               >
                 ✕

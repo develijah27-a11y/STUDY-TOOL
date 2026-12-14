@@ -374,7 +374,7 @@ export default function ProtectedReaderPage() {
 
   return (
     <div
-      className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-12 select-none"
+      className="min-h-[100svh] bg-slate-50 dark:bg-slate-950 pb-12 select-none"
       onContextMenu={(e) => e.preventDefault()}
     >
       {/* Top Sticky Reader Header */}
@@ -742,7 +742,7 @@ export default function ProtectedReaderPage() {
                           >
                             {style.label}
                           </span>
-                          <p className="font-semibold leading-relaxed">
+                          <p className="font-semibold leading-relaxed hanging-quote">
                             &ldquo;{hl.content}&rdquo;
                           </p>
                         </div>
@@ -1125,7 +1125,7 @@ export default function ProtectedReaderPage() {
                               ✕
                             </button>
                           </div>
-                          <p className="font-semibold leading-relaxed">
+                          <p className="font-semibold leading-relaxed hanging-quote">
                             &ldquo;{hl.content}&rdquo;
                           </p>
                         </div>

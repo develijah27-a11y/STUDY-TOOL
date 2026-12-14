@@ -210,27 +210,31 @@ export default function HomePage() {
                 className="flex flex-col sm:flex-row gap-2 max-w-lg mx-auto lg:mx-0 pt-1"
               >
                 <div className="relative flex-1">
-                  <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-sky-600 dark:text-sky-400" />
+                  <label htmlFor="home-search-notes" className="sr-only">
+                    Search course or subject
+                  </label>
+                  <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
                   <input
+                    id="home-search-notes"
                     type="text"
                     name="q"
                     placeholder="Search course or subject (e.g. Business Administration)..."
-                    className="w-full h-12 rounded-xl border-2 border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-900 pl-10 pr-4 text-base sm:text-sm text-slate-900 dark:text-white shadow-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/20 transition font-medium placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                    className="w-full h-12 rounded-xl border-2 border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-900 pl-10 pr-4 text-base sm:text-sm text-slate-900 dark:text-white shadow-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/20 transition font-medium placeholder:text-slate-500 dark:placeholder:text-slate-400"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="h-12 w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] px-6 text-sm font-bold text-white shadow-xs transition shrink-0 touch-target"
+                  className="h-12 w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 active:scale-[0.98] px-6 text-sm font-bold text-white shadow-orange-soft transition shrink-0 touch-target"
                 >
                   <span>Search Notes</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
             </div>
 
             {/* Right Column: IMAGE 1 (hero-students.jpg) */}
             <div className="lg:col-span-5 reveal-element revealed">
-              <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900 group ring-4 ring-sky-500/15 dark:ring-sky-400/20">
+              <div className="relative group-fade rounded-2xl sm:rounded-3xl overflow-hidden border-4 border-white dark:border-slate-800 shadow-xl bg-white dark:bg-slate-900 group ring-4 ring-sky-500/15 dark:ring-sky-400/20">
                 <div className="relative h-[240px] sm:h-[340px] md:h-[400px] w-full">
                   <Image
                     src="/images/hero-students.jpg"
@@ -255,7 +259,7 @@ export default function HomePage() {
                       Uganda University Academic Notes
                     </div>
                   </div>
-                  <span className="rounded-lg bg-sky-500 text-white px-3 py-1 text-xs font-bold shrink-0 shadow-xs">
+                  <span className="rounded-lg bg-sky-700 text-white px-3 py-1 text-xs font-bold shrink-0 shadow-xs">
                     Verified
                   </span>
                 </div>
@@ -412,7 +416,7 @@ export default function HomePage() {
                     <Check className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Vetted Faculty</h4>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Vetted Faculty</h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed font-normal">
                       Every lecturer is verified with their university department.
                     </p>
@@ -424,7 +428,7 @@ export default function HomePage() {
                     <Check className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Free Chapter Previews</h4>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Free Chapter Previews</h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed font-normal">
                       Read the syllabus outline and sample pages before unlocking.
                     </p>
@@ -436,7 +440,7 @@ export default function HomePage() {
                     <Check className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Instant Mobile Money</h4>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Instant Mobile Money</h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed font-normal">
                       Lecturers earn royalties directly via MTN and Airtel Mobile Money.
                     </p>
@@ -447,10 +451,10 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/lecturer/apply"
-                  className="w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 active:scale-[0.98] px-6 text-sm font-bold text-white shadow-xs transition touch-target"
+                  className="w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-sky-700 hover:bg-sky-800 active:scale-[0.98] px-6 text-sm font-bold text-white shadow-sky-soft transition touch-target"
                 >
                   <span>Become a Verified Lecturer</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -477,7 +481,7 @@ export default function HomePage() {
                   <div className="h-8 w-8 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm">
                     <Download className="h-4 w-4" />
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Encrypted Storage</h4>
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Encrypted Storage</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                     Secure on-device caching for instant offline studying.
                   </p>
@@ -487,7 +491,7 @@ export default function HomePage() {
                   <div className="h-8 w-8 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-sm">
                     <Highlighter className="h-4 w-4" />
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Highlighting &amp; Notes</h4>
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Highlighting &amp; Notes</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
                     Mark key concepts and save personal annotations.
                   </p>
@@ -497,9 +501,9 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/catalogue"
-                  className="w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] px-6 text-sm font-bold text-white shadow-xs transition touch-target"
+                  className="w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 active:scale-[0.98] px-6 text-sm font-bold text-white shadow-orange-soft transition touch-target"
                 >
-                  <BookOpen className="h-4 w-4 text-white" />
+                  <BookOpen className="h-4 w-4 text-white" aria-hidden="true" />
                   <span>Start Reading Offline</span>
                 </Link>
               </div>
@@ -593,8 +597,8 @@ export default function HomePage() {
           </div>
 
           {requestSent ? (
-            <div className="rounded-2xl bg-sky-100 dark:bg-sky-950/80 border border-sky-300 dark:border-sky-700 p-5 text-center space-y-1.5 max-w-sm mx-auto shadow-xs">
-              <CheckCircle2 className="h-7 w-7 text-sky-600 dark:text-sky-400 mx-auto" />
+            <div role="status" aria-live="polite" className="rounded-2xl bg-sky-100 dark:bg-sky-950/80 border border-sky-300 dark:border-sky-700 p-5 text-center space-y-1.5 max-w-sm mx-auto shadow-xs">
+              <CheckCircle2 className="h-7 w-7 text-sky-600 dark:text-sky-400 mx-auto" aria-hidden="true" />
               <p className="text-sm font-black text-sky-900 dark:text-sky-200">Course Request Logged</p>
               <p className="text-xs text-sky-800 dark:text-sky-300 leading-relaxed font-medium">
                 Our academic coordinators have received your request and will follow up with faculty educators.
@@ -610,46 +614,70 @@ export default function HomePage() {
           ) : (
             <form onSubmit={handleRequestSubmit} className="max-w-md mx-auto space-y-2.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  type="text"
-                  required
-                  value={courseCode}
-                  onChange={(e) => setCourseCode(e.target.value)}
-                  placeholder="Course unit (e.g. Mechanics)"
-                  className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
-                />
-                <input
-                  type="text"
-                  required
-                  value={courseTitle}
-                  onChange={(e) => setCourseTitle(e.target.value)}
-                  placeholder="Programme or Subject"
-                  className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
-                />
+                <div>
+                  <label htmlFor="req-course-unit" className="sr-only">
+                    Course unit
+                  </label>
+                  <input
+                    id="req-course-unit"
+                    type="text"
+                    required
+                    value={courseCode}
+                    onChange={(e) => setCourseCode(e.target.value)}
+                    placeholder="Course unit (e.g. Mechanics)"
+                    className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="req-programme-subject" className="sr-only">
+                    Programme or Subject
+                  </label>
+                  <input
+                    id="req-programme-subject"
+                    type="text"
+                    required
+                    value={courseTitle}
+                    onChange={(e) => setCourseTitle(e.target.value)}
+                    placeholder="Programme or Subject"
+                    className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  type="text"
-                  required
-                  value={institutionName}
-                  onChange={(e) => setInstitutionName(e.target.value)}
-                  placeholder="University / Institute"
-                  className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
-                />
-                <input
-                  type="text"
-                  value={studentContact}
-                  onChange={(e) => setStudentContact(e.target.value)}
-                  placeholder="Phone or Email (Optional)"
-                  className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
-                />
+                <div>
+                  <label htmlFor="req-institution" className="sr-only">
+                    University or Institute
+                  </label>
+                  <input
+                    id="req-institution"
+                    type="text"
+                    required
+                    value={institutionName}
+                    onChange={(e) => setInstitutionName(e.target.value)}
+                    placeholder="University / Institute"
+                    className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="req-contact" className="sr-only">
+                    Phone or Email (Optional)
+                  </label>
+                  <input
+                    id="req-contact"
+                    type="text"
+                    value={studentContact}
+                    onChange={(e) => setStudentContact(e.target.value)}
+                    placeholder="Phone or Email (Optional)"
+                    className="h-11 rounded-xl bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 px-3.5 text-base sm:text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition font-medium w-full shadow-2xs"
+                  />
+                </div>
               </div>
 
               <button
                 type="submit"
                 disabled={submittingRequest}
-                className="w-full h-11 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition shadow-xs touch-target"
+                className="w-full h-11 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition shadow-orange-soft touch-target"
               >
                 {submittingRequest ? "Submitting..." : "Submit Course Request"}
               </button>

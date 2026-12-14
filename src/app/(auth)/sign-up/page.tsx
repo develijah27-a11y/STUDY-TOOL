@@ -161,9 +161,9 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-[calc(100svh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
-        
+
         {/* Left Side: Role Explanation & Trust Banner (5 cols) */}
         <div className="md:col-span-5 bg-sky-600 dark:bg-sky-800 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
           <div className="relative z-10 space-y-6">
@@ -207,11 +207,10 @@ export default function SignUpPage() {
                 <button
                   type="button"
                   onClick={() => setRole("student")}
-                  className={`rounded-xl px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                    role === "student"
-                      ? "bg-orange-500 text-white shadow"
-                      : "bg-white/10 text-sky-100 hover:bg-white/20"
-                  }`}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 ${role === "student"
+                    ? "bg-orange-500 text-white shadow"
+                    : "bg-white/10 text-sky-100 hover:bg-white/20"
+                    }`}
                 >
                   <User className="h-3.5 w-3.5" />
                   <span>Student</span>
@@ -219,11 +218,10 @@ export default function SignUpPage() {
                 <button
                   type="button"
                   onClick={() => setRole("lecturer")}
-                  className={`rounded-xl px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 ${
-                    role === "lecturer"
-                      ? "bg-orange-500 text-white shadow"
-                      : "bg-white/10 text-sky-100 hover:bg-white/20"
-                  }`}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold transition flex items-center justify-center gap-1.5 ${role === "lecturer"
+                    ? "bg-orange-500 text-white shadow"
+                    : "bg-white/10 text-sky-100 hover:bg-white/20"
+                    }`}
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>Lecturer</span>

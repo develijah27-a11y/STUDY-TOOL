@@ -188,7 +188,7 @@ export default function StudentWalletPage() {
 
       setDepositMessage(
         data.instructions ||
-          `A ${data.deposit.provider} Mobile Money prompt has been sent to ${depositPhone}. Approve it on your phone.`
+        `A ${data.deposit.provider} Mobile Money prompt has been sent to ${depositPhone}. Approve it on your phone.`
       );
       await loadWalletData();
     } catch {
@@ -697,21 +697,27 @@ export default function StudentWalletPage() {
 
       {/* 6. Handset Prompt Modal */}
       {activeUssdPrompt && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ussd-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+        >
           <div className="w-full max-w-sm rounded-2xl liquid-glass-modal animate-liquid-enter p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <Smartphone className="h-5 w-5 text-orange-500" />
-                <span className="text-xs font-bold text-slate-900 dark:text-white">
+                <Smartphone className="h-5 w-5 text-orange-500" aria-hidden="true" />
+                <h2 id="ussd-modal-title" className="text-xs font-bold text-slate-900 dark:text-white">
                   {activeUssdPrompt.provider} Mobile Money
-                </span>
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveUssdPrompt(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                aria-label="Close mobile money prompt"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-slate-100 rounded-xl"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 

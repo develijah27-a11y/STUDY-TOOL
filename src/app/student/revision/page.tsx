@@ -222,11 +222,10 @@ export default function PersonalRevisionPage() {
               key={tab.id}
               type="button"
               onClick={() => setFilterType(tab.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
-                filterType === tab.id
-                  ? "bg-sky-500 text-white shadow-xs"
-                  : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-              }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${filterType === tab.id
+                ? "bg-sky-500 text-white shadow-xs"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                }`}
             >
               {tab.label}
             </button>
@@ -275,13 +274,12 @@ export default function PersonalRevisionPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                        isPhoto
-                          ? "bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800"
-                          : isHighlight
-                            ? "bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-800"
-                            : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
-                      }`}
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${isPhoto
+                        ? "bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400 border-orange-200 dark:border-orange-800"
+                        : isHighlight
+                          ? "bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-400 border-sky-200 dark:border-sky-800"
+                          : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                        }`}
                     >
                       {isPhoto ? "Handwritten Note" : isHighlight ? "Highlight" : "Study Note"}
                     </span>
@@ -298,9 +296,11 @@ export default function PersonalRevisionPage() {
 
                   {/* Photo Thumbnail */}
                   {isPhoto && item.imageUrl && (
-                    <div
+                    <button
+                      type="button"
                       onClick={() => setLightboxAnnotation(item)}
-                      className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-850 cursor-pointer group aspect-video sm:aspect-4/3 flex items-center justify-center"
+                      aria-label={`View full size photo: ${item.title || "Handwritten revision notes"}`}
+                      className="w-full relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-850 cursor-pointer group aspect-video sm:aspect-4/3 flex items-center justify-center"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -312,10 +312,10 @@ export default function PersonalRevisionPage() {
                         }}
                       />
                       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white gap-1 text-xs font-bold backdrop-blur-2xs">
-                        <Maximize2 className="h-4 w-4" />
+                        <Maximize2 className="h-4 w-4" aria-hidden="true" />
                         <span>Enlarge Notes</span>
                       </div>
-                    </div>
+                    </button>
                   )}
 
                   {item.content && (
@@ -397,11 +397,10 @@ export default function PersonalRevisionPage() {
               <button
                 type="button"
                 onClick={() => setModalTab("photo")}
-                className={`py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition ${
-                  modalTab === "photo"
-                    ? "bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                }`}
+                className={`py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition ${modalTab === "photo"
+                  ? "bg-white dark:bg-slate-900 text-orange-600 dark:text-orange-400 shadow-xs"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  }`}
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span>Snap Handwritten Notes</span>
@@ -409,11 +408,10 @@ export default function PersonalRevisionPage() {
               <button
                 type="button"
                 onClick={() => setModalTab("text")}
-                className={`py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition ${
-                  modalTab === "text"
-                    ? "bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 shadow-xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
-                }`}
+                className={`py-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 transition ${modalTab === "text"
+                  ? "bg-white dark:bg-slate-900 text-sky-600 dark:text-sky-400 shadow-xs"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+                  }`}
               >
                 <FileText className="h-3.5 w-3.5" />
                 <span>Type Text Note</span>

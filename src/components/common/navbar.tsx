@@ -28,10 +28,19 @@ export function Navbar() {
     role?: string;
   } | null>(null);
 
-  // Close mobile dropdown on route change
+  // Close mobile dropdown on route change or Escape key
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   // Isolate dashboard shells: student, lecturer, and admin have dedicated internal layouts
   const isDashboardRoute = Boolean(
@@ -114,7 +123,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Primary Navigation */}
-        <nav className="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+        <nav aria-label="Main navigation" className="hidden md:flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
           {authenticatedUser && !isAuthRoute && pathname !== "/" ? (
             <>
               <Link
@@ -179,10 +188,10 @@ export function Navbar() {
               </Link>
               <Link
                 href="/sign-up"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2 text-xs font-black text-white shadow-xs transition"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 px-4 py-2 text-xs font-black text-white shadow-orange-soft transition"
               >
                 <span>Create Account</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           ) : authenticatedUser ? (
@@ -225,10 +234,11 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="p-2 text-slate-400 hover:text-red-600 transition"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition rounded-xl"
                 title="Sign Out"
+                aria-label="Sign out"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           ) : (
@@ -241,10 +251,10 @@ export function Navbar() {
               </Link>
               <Link
                 href="/sign-up"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 px-4 py-2 text-xs font-bold text-white shadow-orange-soft transition"
               >
                 <span>Create Account</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -272,17 +282,24 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
-            aria-label="Toggle navigation menu"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-menu"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {/* Lightweight Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 dark:border-white/[0.15] liquid-glass-modal animate-dropdown-morph-top px-4 py-4 space-y-3 shadow-lg">
+        <div
+          id="mobile-nav-menu"
+          role="region"
+          aria-label="Mobile navigation"
+          className="md:hidden border-b border-slate-200 dark:border-white/[0.15] liquid-glass-modal animate-dropdown-morph-top px-4 py-4 space-y-3 shadow-lg"
+        >
           <div className="flex flex-col space-y-1 text-xs font-semibold text-slate-900 dark:text-slate-100">
             <Link
               href="/catalogue"
@@ -349,7 +366,7 @@ export function Navbar() {
                 <Link
                   href="/sign-up"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-xs"
+                  className="text-center py-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-xs font-bold shadow-xs"
                 >
                   Create Account
                 </Link>
@@ -396,27 +413,27 @@ export function Footer() {
 
           {/* Quick Links (md:col-span-3) */}
           <div className="md:col-span-3 space-y-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Quick Links
-            </h3>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 font-medium">
+            </h2>
+            <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300 font-medium">
               <li>
-                <Link href="/catalogue" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/catalogue" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   Explore Materials
                 </Link>
               </li>
               <li>
-                <Link href="/#how-it-works" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/#how-it-works" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   How It Works
                 </Link>
               </li>
               <li>
-                <Link href="/lecturer/apply" className="hover:text-orange-600 dark:hover:text-orange-400 transition">
+                <Link href="/lecturer/apply" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-orange-600 dark:hover:text-orange-400 transition">
                   For Lecturers
                 </Link>
               </li>
               <li>
-                <Link href="/d" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/d" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   Scan Document QR
                 </Link>
               </li>
@@ -425,32 +442,32 @@ export function Footer() {
 
           {/* Policies & Support (md:col-span-4) */}
           <div className="md:col-span-4 space-y-2.5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
               Policies &amp; Support
-            </h3>
-            <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300 font-medium">
+            </h2>
+            <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300 font-medium">
               <li>
-                <Link href="/terms" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/terms" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   Terms of Use
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/privacy" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   Privacy Policy (Uganda DPPA 2019)
                 </Link>
               </li>
               <li>
-                <Link href="/copyright" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/copyright" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   Copyright &amp; 48-Hour Takedown Policy
                 </Link>
               </li>
               <li>
-                <Link href="/refunds" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/refunds" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   24-Hour Refund Policy
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-sky-600 dark:hover:text-sky-400 transition">
+                <Link href="/contact" className="inline-flex items-center min-h-[28px] py-0.5 hover:text-sky-600 dark:hover:text-sky-400 transition">
                   Contact Support (WhatsApp &amp; Email)
                 </Link>
               </li>

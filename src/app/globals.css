@@ -89,10 +89,21 @@
   body {
     overflow-x: clip;
     max-width: 100%;
+    scroll-padding-top: 5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased min-h-screen selection:bg-sky-500/30 selection:text-orange-600 dark:selection:text-orange-400 leading-normal;
+    @apply bg-background text-foreground font-sans antialiased min-h-[100svh] selection:bg-sky-500/30 selection:text-orange-600 dark:selection:text-orange-400 leading-normal;
     background-image:
       radial-gradient(at 12% 10%, rgba(14, 165, 233, 0.11) 0px, transparent 52%),
       radial-gradient(at 88% 85%, rgba(249, 115, 22, 0.08) 0px, transparent 50%);
@@ -114,6 +125,33 @@
   h6 {
     @apply tracking-tight text-balance;
   }
+
+  code,
+  kbd,
+  samp,
+  pre,
+  .font-mono {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+}
+
+.hanging-quote {
+  hanging-punctuation: first last;
+  text-indent: -0.42em;
+  padding-left: 0.42em;
+}
+
+.group-fade {
+  isolation: isolate;
+  transform: translateZ(0);
+}
+
+.shadow-sky-soft {
+  box-shadow: 0 8px 22px -6px rgba(2, 132, 199, 0.28);
+}
+
+.shadow-orange-soft {
+  box-shadow: 0 8px 22px -6px rgba(194, 65, 12, 0.28);
 }
 
 /* Print and watermarking styles */
@@ -352,6 +390,10 @@
 
 /* Data Saver & Accessibility Motion Reductions */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -410,8 +452,8 @@
 
 /* Independent Dashboard Scrolling Isolation */
 .dashboard-shell {
-  height: 100dvh;
-  max-height: 100dvh;
+  height: 100svh;
+  max-height: 100svh;
   overflow: hidden;
   display: flex;
 }

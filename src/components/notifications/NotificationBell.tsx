@@ -34,6 +34,15 @@ export function NotificationBell({ userId }: { userId?: string }) {
     loadNotifications();
   }, [userId]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   const markAllRead = async () => {
     if (!userId) return;
     await fetch("/api/notifications", {
@@ -53,9 +62,12 @@ export function NotificationBell({ userId }: { userId?: string }) {
           if (!open) loadNotifications();
         }}
         className="relative inline-flex items-center justify-center rounded-xl liquid-glass liquid-interactive p-2 text-slate-700 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/[0.1]"
-        aria-label="Notifications"
+        aria-label={`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ""}`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls="notifications-popover"
       >
-        <Bell className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+        <Bell className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-black text-white">
             {unreadCount}
@@ -64,7 +76,12 @@ export function NotificationBell({ userId }: { userId?: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl liquid-glass-modal animate-dropdown-morph z-50 overflow-hidden">
+        <div
+          id="notifications-popover"
+          role="region"
+          aria-label="Notifications"
+          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl liquid-glass-modal animate-dropdown-morph z-50 overflow-hidden"
+        >
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
             <span className="text-xs font-extrabold text-slate-900 dark:text-white">
               Notifications ({unreadCount} unread)
@@ -90,11 +107,10 @@ export function NotificationBell({ userId }: { userId?: string }) {
               items.map((n) => (
                 <div
                   key={n.id}
-                  className={`p-3.5 space-y-1 ${
-                    n.isRead
-                      ? "bg-transparent"
-                      : "bg-sky-500/10 dark:bg-sky-400/10"
-                  }`}
+                  className={`p-3.5 space-y-1 ${n.isRead
+                    ? "bg-transparent"
+                    : "bg-sky-500/10 dark:bg-sky-400/10"
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
