@@ -22,6 +22,7 @@ import {
   LifeBuoy,
   Bell,
   BarChart3,
+  Timer,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage } from "@/lib/offline/offline-storage";
@@ -180,6 +181,7 @@ export default function StudentLayout({
       badge: notesCount > 0 ? notesCount : undefined,
     },
     { href: "/student/progress", label: "Revision Progress", icon: BarChart3 },
+    { href: "/student/focus", label: "Focus Mode", icon: Timer },
     {
       href: "/student/offline",
       label: "Stored Notes",
