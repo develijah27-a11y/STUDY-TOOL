@@ -374,11 +374,11 @@ export default function AdminDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#102923] flex items-center justify-center text-[#E9F1EB]">
+      <div className="min-h-[100svh] bg-[#080B12] flex items-center justify-center text-slate-100">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#23836B] border-t-transparent" />
-          <div className="text-sm font-semibold tracking-wider text-[#E9F1EB]/90">
-            CONNECTING TO SOMAUG ADMINISTRATIVE DESK...
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
+          <div className="text-xs font-bold tracking-wider text-slate-300 uppercase">
+            Loading Admin Console...
           </div>
         </div>
       </div>
@@ -386,7 +386,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] bg-[#102923] text-[#F1F5F9] flex flex-col antialiased overflow-hidden">
+    <div className="h-[100svh] max-h-[100svh] bg-[#080B12] text-slate-100 flex flex-col antialiased overflow-hidden">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -465,7 +465,7 @@ export default function AdminDashboardPage() {
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold text-[#E9F1EB]/60 hidden sm:inline">
+            <span className="font-mono text-xs font-bold text-slate-400 hidden sm:inline">
               SomaUG /
             </span>
             <span className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
@@ -476,13 +476,14 @@ export default function AdminDashboardPage() {
 
         {/* Global Search Bar */}
         <div className="hidden md:flex items-center relative w-72 lg:w-96">
-          <Search className="h-4 w-4 text-[#89958F] absolute left-3 pointer-events-none" />
+          <Search className="h-4 w-4 text-slate-400 absolute left-3 pointer-events-none" aria-hidden="true" />
           <input
             type="text"
             value={globalSearch}
             onChange={(e) => setGlobalSearch(e.target.value)}
             placeholder="Search students, lecturers, notes, or IDs..."
-            className="w-full bg-[#183D32] border border-white/[0.08] rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-[#89958F] focus:outline-none focus:border-[#23836B] transition"
+            aria-label="Search students, lecturers, notes, or IDs"
+            className="w-full bg-[#111622] border border-white/[0.1] rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-500 transition"
           />
         </div>
 
@@ -492,20 +493,21 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="p-2 rounded-lg bg-[#183D32] hover:bg-[#1E4E42] text-[#E9F1EB] hover:text-white transition"
+            className="p-2 rounded-lg bg-[#111622] hover:bg-[#182236] border border-white/[0.08] text-slate-200 hover:text-white transition"
             title="Refresh Ledger and System Records"
+            aria-label="Refresh Ledger and System Records"
           >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-[#23836B]" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-sky-400" : ""}`} aria-hidden="true" />
           </button>
 
           {/* Persona / Role Switcher Pill */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#183D32] border border-white/[0.08]">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111622] border border-white/[0.08]">
             <div className="h-2 w-2 rounded-full bg-emerald-400" />
             <div className="text-left hidden sm:block">
               <div className="text-xs font-bold text-white leading-tight">
                 {currentAdminId === "develijah27@gmail.com" ? "Elijah Hannington" : currentAdminId}
               </div>
-              <div className="text-[10px] text-[#23836B] font-mono uppercase font-bold">
+              <div className="text-[10px] text-sky-400 font-mono uppercase font-bold">
                 {currentUserRole}
               </div>
             </div>
@@ -513,7 +515,7 @@ export default function AdminDashboardPage() {
 
           <Link
             href="/"
-            className="text-xs font-bold text-[#E9F1EB]/70 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-[#183D32] transition hidden lg:inline-flex items-center gap-1.5"
+            className="text-xs font-bold text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-[#182236] transition hidden lg:inline-flex items-center gap-1.5"
           >
             <span>Live Site</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -547,19 +549,20 @@ export default function AdminDashboardPage() {
           {/* Sidebar Top: Logo */}
           <div className="p-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
             <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-[#153F35] to-[#23836B] flex items-center justify-center font-black text-[#D6A957] text-base shadow-md border border-[#23836B]/40">
+              <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-500 flex items-center justify-center font-black text-white text-base shadow-sky-soft">
                 S
               </div>
               <div>
-                <div className="text-xs font-black tracking-wide text-white">SOMAUG ACADEMIC</div>
-                <div className="text-[10px] font-mono text-[#D6A957]">Admin Console v2.0</div>
+                <div className="text-xs font-black tracking-wide text-white">SOMA<span className="text-orange-400">UG</span> ACADEMIC</div>
+                <div className="text-[10px] font-mono text-sky-400">Admin Console</div>
               </div>
             </Link>
             <button
               onClick={() => setSidebarOpen(false)}
               className="lg:hidden text-slate-400 hover:text-white p-1"
+              aria-label="Close sidebar"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -567,7 +570,7 @@ export default function AdminDashboardPage() {
           <nav className="flex-1 min-h-0 dashboard-sidebar-scroll overscroll-contain p-3 space-y-5">
             {navGroups.map((grp, gIdx) => (
               <div key={gIdx} className="space-y-1">
-                <div className="px-3 text-[10px] font-mono font-bold tracking-wider text-[#D6A957]">
+                <div className="px-3 text-[10px] font-mono font-bold tracking-wider text-sky-400">
                   {grp.group}
                 </div>
                 {grp.items.map((item) => {
@@ -582,21 +585,21 @@ export default function AdminDashboardPage() {
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${
                         isActive
-                          ? "bg-[#23836B] text-white border border-[#23836B]/60 shadow-sm"
-                          : "text-[#E9F1EB]/80 hover:bg-white/10 hover:text-white"
+                          ? "bg-sky-700 text-white border border-sky-500/40 shadow-sky-soft"
+                          : "text-slate-300 hover:bg-white/10 hover:text-white"
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <Icon className={`h-4 w-4 ${isActive ? "text-[#D6A957]" : "text-[#E9F1EB]/60"}`} />
+                        <Icon className={`h-4 w-4 ${isActive ? "text-white" : "text-slate-400"}`} aria-hidden="true" />
                         <span>{item.label}</span>
                       </div>
                       {item.id === "lecturers" && kpis && kpis.pendingVerifications > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D6A957]/20 text-[#D6A957] border border-[#D6A957]/30">
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30">
                           {kpis.pendingVerifications}
                         </span>
                       )}
                       {item.id === "withdrawals" && kpis && kpis.pendingWithdrawalsCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
                           {kpis.pendingWithdrawalsCount}
                         </span>
                       )}
@@ -608,15 +611,15 @@ export default function AdminDashboardPage() {
           </nav>
 
           {/* Sidebar Footer: Role & Identity */}
-          <div className="p-3 border-t border-white/[0.08] space-y-2 shrink-0 bg-[#12362E]">
+          <div className="p-3 border-t border-white/[0.08] space-y-2 shrink-0 bg-[#0D1320]">
             <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
-              <div className="text-[10px] text-[#E9F1EB]/70 uppercase font-mono">Operator Persona</div>
+              <div className="text-[10px] text-slate-400 uppercase font-mono">Operator</div>
               <div className="font-bold text-white truncate">{currentAdminId}</div>
               <div className="flex items-center justify-between pt-1">
                 <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
                   Double-Entry Mode
                 </span>
-                <span className="text-[10px] font-mono text-[#E9F1EB]/60">UGX Ledger</span>
+                <span className="text-[10px] font-mono text-slate-400">UGX Ledger</span>
               </div>
             </div>
           </div>

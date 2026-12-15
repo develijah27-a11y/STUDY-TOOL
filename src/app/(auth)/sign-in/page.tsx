@@ -43,7 +43,11 @@ export default function SignInPage() {
       dest = "/lecturer/dashboard";
     }
 
-    router.replace(dest);
+    if (typeof window !== "undefined") {
+      window.location.replace(dest);
+    } else {
+      router.replace(dest);
+    }
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -58,9 +62,9 @@ export default function SignInPage() {
         body: JSON.stringify({ email, password }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setErrorMsg(data.error || "Invalid credentials.");
+        setErrorMsg(data.error || "Invalid email or password. Please check your credentials and try again.");
         return;
       }
 
@@ -120,6 +124,26 @@ export default function SignInPage() {
 
   return (
     <div className="min-h-[calc(100svh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
+      {errorMsg && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="fixed top-4 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-50 animate-error-shake rounded-2xl bg-red-600 text-white px-4 py-3.5 shadow-xl flex items-start justify-between gap-3 text-xs font-bold"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle className="h-4 w-4 text-white shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{errorMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMsg(null)}
+            aria-label="Dismiss error"
+            className="text-white/80 hover:text-white font-black px-1"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
         
         {/* Left Side: Scholarly Visual Brand Hero (5 cols) */}
