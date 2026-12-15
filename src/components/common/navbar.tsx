@@ -407,11 +407,8 @@ export function Footer() {
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-sm">
-              Study notes and revision guides authored by course lecturers and tutors. Preview sample pages before paying with mobile money.
+              Study notes and revision guides authored by course lecturers and tutors. Preview sample pages before unlocking.
             </p>
-            <div className="text-xs text-sky-700 dark:text-sky-400 pt-1 font-semibold">
-              Pay with mobile money (MTN or Airtel)
-            </div>
           </div>
 
           {/* Quick Links (md:col-span-3) */}

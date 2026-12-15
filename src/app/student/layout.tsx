@@ -21,6 +21,7 @@ import {
   Highlighter,
   LifeBuoy,
   Bell,
+  BarChart3,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage } from "@/lib/offline/offline-storage";
@@ -178,6 +179,7 @@ export default function StudentLayout({
       icon: Highlighter,
       badge: notesCount > 0 ? notesCount : undefined,
     },
+    { href: "/student/progress", label: "Revision Progress", icon: BarChart3 },
     {
       href: "/student/offline",
       label: "Stored Notes",
@@ -346,16 +348,13 @@ export default function StudentLayout({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold inline-flex items-center gap-1 shadow-xs"
-            title="Sign Out"
-            aria-label="Sign Out"
+          <Link
+            href="/student/notifications"
+            aria-label="Notifications"
+            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Sign Out</span>
-          </button>
+            <Bell className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </div>
 

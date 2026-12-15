@@ -190,7 +190,7 @@ export default function SignInPage() {
           </div>
 
           <div className="relative z-10 pt-6 mt-6 border-t border-white/15 text-[11px] text-sky-100/80">
-            Independent educational platform · Pay per document with mobile money
+            Independent educational platform · Verified university study materials
           </div>
         </div>
 
