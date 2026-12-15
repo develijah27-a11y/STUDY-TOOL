@@ -19,6 +19,7 @@ import {
   X,
   User,
   LifeBuoy,
+  Bell,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -200,6 +201,12 @@ function LecturerLayoutContent({
       isActive: pathname === "/lecturer/dashboard" && currentTab === "settings",
     },
     {
+      href: "/lecturer/notifications",
+      label: "Notifications",
+      icon: Bell,
+      isActive: pathname === "/lecturer/notifications",
+    },
+    {
       href: "/lecturer/support",
       label: "Help & Issues",
       icon: LifeBuoy,
@@ -313,6 +320,13 @@ function LecturerLayoutContent({
         </div>
 
         <div className="flex items-center gap-1.5">
+          <Link
+            href="/lecturer/notifications"
+            aria-label="Notifications"
+            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+          >
+            <Bell className="h-4 w-4" aria-hidden="true" />
+          </Link>
           <Link
             href="/lecturer/support"
             aria-label="Help & Support"

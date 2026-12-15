@@ -137,7 +137,7 @@ export default function LecturerVerificationApplyPage() {
           <div className="pt-2">
             <Link
               href="/lecturer/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#142B45] text-white px-5 py-2.5 text-xs font-bold"
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white px-5 py-2.5 text-xs font-bold shadow-sky-soft transition"
             >
               <span>Go to Lecturer Dashboard</span>
               <ArrowRight className="h-4 w-4" />

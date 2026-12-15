@@ -117,7 +117,7 @@ export function LecturerVerificationCard({
           {status === "verified" ? (
             <>
               <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Verified Educator</span>
+              <span>Verified Account</span>
             </>
           ) : status === "pending_verification" ? (
             <>

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { formatUGX, formatDate, compressProfileImage, formatWalletAccountNumber } from "@/lib/utils";
-import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { LecturerVerificationCard } from "@/components/verification/LecturerVerificationCard";
 import {
   LayoutDashboard,
@@ -409,6 +408,15 @@ function LecturerDashboardContent() {
   const [pinMsg, setPinMsg] = useState<string | null>(null);
   const [pinError, setPinError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!editingDoc) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingDoc(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingDoc]);
+
   // Publishing Handler
   const handlePublishDocument = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -706,11 +714,6 @@ function LecturerDashboardContent() {
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
             {getGreeting()}, {currentUser.fullName}
           </h1>
-        </div>
-
-        {/* Notifications */}
-        <div className="flex items-center gap-3">
-          <NotificationBell userId={currentUser.id} />
         </div>
       </div>
 
@@ -1021,9 +1024,9 @@ function LecturerDashboardContent() {
                         setSelectedShareDoc(doc);
                         setActiveTab("share");
                       }}
-                      className="p-2 rounded-xl bg-[#142B45] text-white hover:bg-[#1A3859] font-bold flex items-center justify-center gap-1"
+                      className="p-2 rounded-xl bg-sky-700 text-white hover:bg-sky-800 font-bold flex items-center justify-center gap-1 shadow-sky-soft transition"
                     >
-                      <Share2 className="h-3.5 w-3.5 text-amber-400" />
+                      <Share2 className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
                       <span>Share</span>
                     </button>
                   </div>
@@ -1036,16 +1039,22 @@ function LecturerDashboardContent() {
 
       {/* Edit Document Modal */}
       {editingDoc && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-pub-modal-title"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <div className="rounded-3xl liquid-glass-modal animate-liquid-enter max-w-lg w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/[0.08] pb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h2 id="edit-pub-modal-title" className="text-sm font-bold text-slate-900 dark:text-white truncate pr-2">
                 Edit Publication: {editingDoc.title}
-              </h3>
+              </h2>
               <button
                 type="button"
                 onClick={() => setEditingDoc(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                aria-label="Close edit publication modal"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-300 dark:hover:text-white rounded-xl"
               >
                 ✕
               </button>
@@ -1053,35 +1062,44 @@ function LecturerDashboardContent() {
 
             <form onSubmit={handleSaveEdit} className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Document Title *</label>
+                <label htmlFor="edit-pub-title" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  Document Title *
+                </label>
                 <input
+                  id="edit-pub-title"
                   type="text"
                   required
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Description *</label>
+                <label htmlFor="edit-pub-desc" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  Description *
+                </label>
                 <textarea
+                  id="edit-pub-desc"
                   rows={3}
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Price in UGX *</label>
+                <label htmlFor="edit-pub-price" className="block font-bold text-slate-700 dark:text-slate-200 mb-1">
+                  Price in UGX *
+                </label>
                 <input
+                  id="edit-pub-price"
                   type="number"
                   min={1000}
                   step={500}
                   value={editPriceUGX}
                   onChange={(e) => setEditPriceUGX(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 font-mono font-bold"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-slate-900 dark:text-white font-mono font-bold"
                 />
               </div>
 
@@ -1089,85 +1107,18 @@ function LecturerDashboardContent() {
                 <button
                   type="button"
                   onClick={() => setEditingDoc(null)}
-                  className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold"
+                  className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="flex-1 py-2.5 rounded-xl bg-[#142B45] text-white font-bold"
+                  className="flex-1 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold shadow-sky-soft transition"
                 >
                   {savingEdit ? "Saving..." : "Save Changes"}
                 </button>
               </div>
-            </form>
-          </div>
-
-          {/* Wallet Security PIN Card (Directly inside Wallet & Earnings) */}
-          <div id="wallet-pin-settings" className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 max-w-2xl">
-            <div className="border-b border-slate-100 dark:border-white/[0.08] pb-3">
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Wallet Security PIN
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Set or update your 4-digit PIN used to authorize Mobile Money wallet withdrawals.
-              </p>
-            </div>
-
-            {pinMsg && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>{pinMsg}</span>
-              </div>
-            )}
-
-            {pinError && (
-              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
-                <span>{pinError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSetPin} className="flex flex-wrap items-end gap-4 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  New 4-Digit Wallet PIN
-                </label>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  placeholder="••••"
-                  value={newPin}
-                  onChange={(e) => setNewPin(e.target.value)}
-                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Confirm 4-Digit PIN
-                </label>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  placeholder="••••"
-                  value={confirmPin}
-                  onChange={(e) => setConfirmPin(e.target.value)}
-                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 font-bold transition shadow-sm"
-              >
-                Update Wallet PIN
-              </button>
             </form>
           </div>
         </div>
@@ -1539,7 +1490,7 @@ function LecturerDashboardContent() {
                   <button
                     type="submit"
                     disabled={publishing || !pubOwnershipConfirmed}
-                    className="rounded-xl bg-[#147D78] hover:bg-[#116965] text-white px-7 py-2.5 font-bold shadow-md disabled:opacity-50"
+                    className="rounded-xl bg-orange-700 hover:bg-orange-800 text-white px-7 py-2.5 font-bold shadow-orange-soft disabled:opacity-50 transition"
                   >
                     {publishing ? "Publishing Material..." : "Confirm & Publish Document"}
                   </button>
