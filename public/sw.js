@@ -1,6 +1,6 @@
 /**
  * SomaUG Academic PWA Service Worker
- * Version: somaug-v1.0.4
+ * Version: somaug-v1.0.5
  * Provides reliable mobile PWA launch, safe static caching, and offline fallback.
  *
  * SECURITY INVARIANT:
@@ -9,8 +9,8 @@
  * within IndexedDB, governed by authenticated Offline Licenses.
  */
 
-const CACHE_NAME_SHELL = "somaug-shell-v4";
-const CACHE_NAME_STATIC = "somaug-static-v4";
+const CACHE_NAME_SHELL = "somaug-shell-v5";
+const CACHE_NAME_STATIC = "somaug-static-v5";
 
 const PRECACHE_URLS = [
   "/offline.html",
@@ -103,18 +103,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML Navigation: Always Network-First (with timeout) so deployments never break with stale HTML
+  // HTML Navigation: Always Network-First so online users never get falsely sent to offline.html
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
         try {
-          const networkResponse = await fetch(request, {
-            cache: "no-store",
-            signal: controller.signal,
-          });
-          clearTimeout(timeoutId);
+          const networkResponse = await fetch(request);
           if (networkResponse && networkResponse.status === 200) {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME_SHELL).then((cache) => {
@@ -123,7 +117,6 @@ self.addEventListener("fetch", (event) => {
           }
           return networkResponse;
         } catch {
-          clearTimeout(timeoutId);
           const cached = await caches.match(request);
           if (cached) return cached;
 

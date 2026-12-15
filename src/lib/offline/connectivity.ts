@@ -84,6 +84,8 @@ export function subscribeNetworkState(
 
     window.addEventListener("online", updateFromBrowser);
     window.addEventListener("offline", updateFromBrowser);
+    window.addEventListener("focus", updateFromBrowser);
+    document.addEventListener("visibilitychange", updateFromBrowser);
     updateFromBrowser();
   }
 

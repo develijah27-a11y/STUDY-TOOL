@@ -203,7 +203,7 @@ export default function AdminDashboardPage() {
   const fetchData = useCallback(async () => {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8000);
+      const timer = setTimeout(() => controller.abort(), 15000);
       const res = await fetch(`/api/admin?adminId=${encodeURIComponent(currentAdminId)}`, {
         cache: "no-store",
         signal: controller.signal,
@@ -508,21 +508,22 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Top Navigation Bar */}
-      <header className="h-16 liquid-glass-nav border-b border-white/[0.08] shrink-0 z-40 px-4 sm:px-6 flex items-center justify-between">
+      <header className="h-16 bg-slate-900 border-b border-slate-800 shrink-0 z-40 px-4 sm:px-6 flex items-center justify-between shadow-sm text-white">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="lg:hidden p-2 rounded-lg bg-[#161C2B] text-slate-200 hover:text-white"
+            aria-label="Toggle admin navigation"
+            className="lg:hidden p-2 rounded-lg border border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700"
           >
-            <Menu className="h-5 w-5" />
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
 
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs font-bold text-slate-400 hidden sm:inline">
               SomaUG /
             </span>
-            <span className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+            <span className="text-xs sm:text-sm font-black text-white uppercase tracking-wider">
               {activeTab.replace("_", " ")}
             </span>
           </div>
@@ -537,7 +538,7 @@ export default function AdminDashboardPage() {
             onChange={(e) => setGlobalSearch(e.target.value)}
             placeholder="Search students, lecturers, notes, or IDs..."
             aria-label="Search students, lecturers, notes, or IDs"
-            className="w-full bg-[#111622] border border-white/[0.1] rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-500 transition"
+            className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-4 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-500 transition"
           />
         </div>
 
@@ -547,7 +548,7 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="p-2 rounded-lg bg-[#111622] hover:bg-[#182236] border border-white/[0.08] text-slate-200 hover:text-white transition"
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
             title="Refresh Ledger and System Records"
             aria-label="Refresh Ledger and System Records"
           >
@@ -555,7 +556,7 @@ export default function AdminDashboardPage() {
           </button>
 
           {/* Persona / Role Switcher Pill */}
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111622] border border-white/[0.08]">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-950/70 border border-sky-700/60">
             <div className="h-2 w-2 rounded-full bg-emerald-400" />
             <div className="text-left hidden sm:block">
               <div className="text-xs font-bold text-white leading-tight">
@@ -569,7 +570,7 @@ export default function AdminDashboardPage() {
 
           <Link
             href="/"
-            className="text-xs font-bold text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-[#182236] transition hidden lg:inline-flex items-center gap-1.5"
+            className="text-xs font-bold text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-800 transition hidden lg:inline-flex items-center gap-1.5"
           >
             <span>Live Site</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -581,20 +582,20 @@ export default function AdminDashboardPage() {
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Sidebar Navigation */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#111622] border-r border-white/[0.08] flex flex-col justify-between h-full max-h-full overflow-hidden transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 ${
+          className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between h-full max-h-full overflow-hidden transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           {/* Sidebar Top: Logo */}
-          <div className="p-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
-            <Link href="/admin/dashboard" className="flex items-center gap-2.5">
+          <div className="p-4 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+            <Link href="/admin/dashboard" className="flex items-center gap-2.5 min-w-0">
               <img
                 src="/images/somaug-logo.png"
                 alt="SomaUG Academic"
                 className="h-8 w-8 rounded-xl object-cover shrink-0 shadow-xs"
               />
-              <div>
-                <div className="text-xs font-black tracking-wide text-white">SOMA<span className="text-orange-400">UG</span> ACADEMIC</div>
+              <div className="truncate">
+                <div className="text-xs font-black tracking-wide text-white truncate">SOMA<span className="text-orange-400">UG</span> ACADEMIC</div>
                 <div className="text-[10px] font-mono text-sky-400">Admin Console</div>
               </div>
             </Link>
@@ -626,7 +627,7 @@ export default function AdminDashboardPage() {
                       }}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition ${
                         isActive
-                          ? "bg-sky-700 text-white border border-sky-500/40 shadow-sky-soft"
+                          ? "bg-sky-600 text-white shadow-sky-soft"
                           : "text-slate-300 hover:bg-white/10 hover:text-white"
                       }`}
                     >
@@ -652,7 +653,7 @@ export default function AdminDashboardPage() {
           </nav>
 
           {/* Sidebar Footer: Role & Identity */}
-          <div className="p-3 border-t border-white/[0.08] space-y-2 shrink-0 bg-[#0D1320]">
+          <div className="p-3 border-t border-slate-800 space-y-2 shrink-0 bg-slate-950/60">
             <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
               <div className="text-[10px] text-slate-400 uppercase font-mono">Operator</div>
               <div className="font-bold text-white truncate">{currentAdminId}</div>
@@ -689,6 +690,26 @@ export default function AdminDashboardPage() {
 
         {/* Main Workspace Area (Independent Scrolling) */}
         <main className="flex-1 min-h-0 dashboard-main-scroll overscroll-contain p-4 sm:p-6 lg:p-8 space-y-6">
+          {(error || !data) && (
+            <div role="alert" className="rounded-2xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-6 text-center space-y-3">
+              <AlertCircle className="h-8 w-8 text-red-600 dark:text-red-400 mx-auto" aria-hidden="true" />
+              <h2 className="text-base font-black text-slate-900 dark:text-white">
+                Could not load Admin Console data
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">
+                {error || "The server took too long to respond."}
+              </p>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-2 text-xs font-bold text-white shadow-sky-soft transition"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </button>
+            </div>
+          )}
+
           {/* ========================================================================= */}
           {/* 1. OVERVIEW DASHBOARD */}
           {/* ========================================================================= */}

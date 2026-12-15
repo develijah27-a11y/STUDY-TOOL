@@ -58,8 +58,17 @@ export async function GET(req: NextRequest) {
   }
 
   dbStore.loadCustomDocuments();
-  await syncDocumentsFromSupabase();
-  await syncLecturerProfilesFromSupabase();
+
+  // Run Supabase syncs in parallel with a 3.5s cap so Admin Console loads fast
+  const adminSupabase = createAdminClient();
+  const [, , listUsersRes] = await Promise.allSettled([
+    Promise.race([syncDocumentsFromSupabase(), new Promise((r) => setTimeout(r, 3500))]),
+    Promise.race([syncLecturerProfilesFromSupabase(), new Promise((r) => setTimeout(r, 3500))]),
+    Promise.race([
+      adminSupabase.auth.admin.listUsers(),
+      new Promise<null>((r) => setTimeout(() => r(null), 3500)),
+    ]),
+  ]);
 
   const reconciliation = WalletAndLedgerService.generateReconciliationReport();
 
@@ -70,8 +79,10 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const adminSupabase = createAdminClient();
-    const { data: userList } = await adminSupabase.auth.admin.listUsers();
+    const userList =
+      listUsersRes.status === "fulfilled" && listUsersRes.value && "data" in listUsersRes.value
+        ? listUsersRes.value.data
+        : null;
     if (userList?.users) {
       for (const sbUser of userList.users) {
         const email = sbUser.email?.toLowerCase();
