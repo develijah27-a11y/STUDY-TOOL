@@ -184,22 +184,11 @@ export default function StudentAcademicProfilePage() {
               )}
             </div>
             <div className="space-y-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-500/20 border border-orange-300/40 px-3 py-0.5 text-xs font-bold text-orange-200">
-                <GraduationCap className="h-3.5 w-3.5" />
-                <span>Student Profile</span>
-              </span>
               <h1 className="text-xl md:text-2xl font-black">
                 {studentName}
               </h1>
             </div>
           </div>
-          <Link
-            href="/catalogue"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 px-4 py-2.5 text-xs font-bold text-white shrink-0 transition shadow-xs"
-          >
-            <span>Explore Catalogue</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
         </div>
       </div>
 

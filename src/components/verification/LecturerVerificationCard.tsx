@@ -42,6 +42,7 @@ export function LecturerVerificationCard({
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    if (submitting || status === "pending_verification" || status === "verified") return;
     if (!staffIdFile && !appointmentLetterFile) {
       setErrorMsg(
         "Please upload your Staff ID card (or Official appointment letter as alternative evidence)."
@@ -50,6 +51,8 @@ export function LecturerVerificationCard({
     }
 
     setSubmitting(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
       const formData = new FormData();
       if (userId) formData.append("userId", userId);
@@ -67,8 +70,15 @@ export function LecturerVerificationCard({
       const res = await fetch("/api/auth/verify-account", {
         method: "POST",
         body: formData,
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
       const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        setStatus("pending_verification");
+        setSuccessMsg(data.error || "Your verification is already submitted and under review.");
+        return;
+      }
       if (!res.ok || !data.success) {
         setErrorMsg(data.error || "Could not submit lecturer verification.");
         return;
@@ -86,8 +96,13 @@ export function LecturerVerificationCard({
       setSuccessMsg(
         data.message || "Lecturer verification submitted and is now under review."
       );
-    } catch {
-      setErrorMsg("Network error submitting verification.");
+    } catch (err: unknown) {
+      clearTimeout(timeoutId);
+      if (err instanceof Error && err.name === "AbortError") {
+        setErrorMsg("Submission timed out. Please refresh to check if your verification was received before retrying.");
+      } else {
+        setErrorMsg("Network error submitting verification. Your entered details have been kept.");
+      }
     } finally {
       setSubmitting(false);
     }

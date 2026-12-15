@@ -53,12 +53,37 @@ export async function POST(req: NextRequest) {
 
     const role = fields.role === "lecturer" || user.role === "lecturer" ? "lecturer" : "student";
 
+    // Server-side duplicate submission guard
+    if (user.verificationStatus === "verified") {
+      return NextResponse.json(
+        {
+          success: true,
+          verificationStatus: "verified",
+          user,
+          message: "Your account is already verified.",
+        },
+        { status: 200 }
+      );
+    }
+    if (user.verificationStatus === "pending_verification" && !fields.forceResubmit) {
+      return NextResponse.json(
+        {
+          error: "Your verification is already submitted and under review.",
+          verificationStatus: "pending_verification",
+        },
+        { status: 409 }
+      );
+    }
+
     const uploadEvidence = async (fileKey: string): Promise<string | undefined> => {
       const f = uploadedFiles[fileKey];
       if (!f) return undefined;
       try {
-        const res = await getStorageAdapter().uploadDocument(f.buffer, f.name);
-        return res.storageKey;
+        const res = await Promise.race([
+          getStorageAdapter().uploadDocument(f.buffer, f.name),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000)),
+        ]);
+        return res ? res.storageKey : `uploaded:${f.name}`;
       } catch {
         return `uploaded:${f.name}`;
       }
@@ -84,14 +109,14 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      const [uploadedIdUrl, uploadedAdmissionUrl] = await Promise.all([
+        uploadEvidence("studentIdFile"),
+        uploadEvidence("admissionLetterFile"),
+      ]);
       const studentIdCardUrl =
-        (await uploadEvidence("studentIdFile")) ||
-        fields.studentIdCardUrl ||
-        user.studentIdCardUrl;
+        uploadedIdUrl || fields.studentIdCardUrl || user.studentIdCardUrl;
       const admissionLetterUrl =
-        (await uploadEvidence("admissionLetterFile")) ||
-        fields.admissionLetterUrl ||
-        user.admissionLetterUrl;
+        uploadedAdmissionUrl || fields.admissionLetterUrl || user.admissionLetterUrl;
 
       if (!studentIdCardUrl && !admissionLetterUrl) {
         return NextResponse.json(
@@ -115,13 +140,13 @@ export async function POST(req: NextRequest) {
       });
       updateUserVerification(userId, "pending_verification");
 
-      await sendTransactionalNotification({
+      sendTransactionalNotification({
         userId,
         email: user.email,
         category: "verification",
         title: "Student Verification Submitted",
         message: `Thank you, ${user.fullName}. Your student verification details (Reg No: ${registrationNumber}) have been received and are under review.`,
-      });
+      }).catch(() => {});
 
       return NextResponse.json({
         success: true,
@@ -158,14 +183,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const [uploadedStaffUrl, uploadedAppointmentUrl] = await Promise.all([
+      uploadEvidence("staffIdFile"),
+      uploadEvidence("appointmentLetterFile"),
+    ]);
     const staffIdCardUrl =
-      (await uploadEvidence("staffIdFile")) ||
-      fields.staffIdCardUrl ||
-      user.staffIdCardUrl;
+      uploadedStaffUrl || fields.staffIdCardUrl || user.staffIdCardUrl;
     const appointmentLetterUrl =
-      (await uploadEvidence("appointmentLetterFile")) ||
-      fields.appointmentLetterUrl ||
-      user.appointmentLetterUrl;
+      uploadedAppointmentUrl || fields.appointmentLetterUrl || user.appointmentLetterUrl;
 
     if (!staffIdCardUrl && !appointmentLetterUrl) {
       return NextResponse.json(
@@ -201,13 +226,13 @@ export async function POST(req: NextRequest) {
       lec.updatedAt = new Date().toISOString();
     }
 
-    await sendTransactionalNotification({
+    sendTransactionalNotification({
       userId,
       email: institutionalEmail || user.email,
       category: "verification",
       title: "Lecturer Verification Submitted",
       message: `Thank you, ${user.fullName}. Your academic credentials (${teachingRole}, ${department}) have been submitted for admin verification.`,
-    });
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,
