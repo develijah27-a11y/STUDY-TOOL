@@ -13,6 +13,59 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
  *    - /admin/* -> requires 'admin' or 'co_admin' role
  * 4. Adds security headers: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, etc.
  */
+const EDGE_SESSION_SECRET = process.env.MARZPAY_WEBHOOK_SECRET || "somaug-academic-secure-key-2026";
+
+function base64UrlToUint8Array(b64url: string): Uint8Array {
+  const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+  const raw = atob(b64 + pad);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) {
+    bytes[i] = raw.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function verifyEdgeSessionToken(
+  token: string
+): Promise<{ valid: boolean; role: string | null }> {
+  if (!token || !token.includes(".")) return { valid: false, role: null };
+  const parts = token.split(".");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return { valid: false, role: null };
+
+  const [payloadB64, sigB64] = parts;
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(EDGE_SESSION_SECRET),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const sigBytes = base64UrlToUint8Array(sigB64);
+    const sigBuffer = sigBytes.buffer.slice(
+      sigBytes.byteOffset,
+      sigBytes.byteOffset + sigBytes.byteLength
+    ) as ArrayBuffer;
+    const isValidSig = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      sigBuffer,
+      new TextEncoder().encode(payloadB64)
+    );
+    if (!isValidSig) return { valid: false, role: null };
+
+    const json = new TextDecoder().decode(base64UrlToUint8Array(payloadB64));
+    const payload = JSON.parse(json);
+    if (!payload || typeof payload.exp !== "number" || payload.exp <= Date.now()) {
+      return { valid: false, role: null };
+    }
+    return { valid: true, role: payload.role || null };
+  } catch {
+    return { valid: false, role: null };
+  }
+}
+
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
     request: {
@@ -30,23 +83,15 @@ export async function middleware(request: NextRequest) {
   const isAdminRoute = pathname.startsWith("/admin");
   const isProtectedRoute = isStudentRoute || isLecturerDashboard || isAdminRoute;
 
-  // 1. Fast local verification: Check primary SomaUG session cookie (0ms latency)
+  // 1. Cryptographic Edge Verification: Check primary SomaUG session cookie
   const sessionCookie = request.cookies.get("somaug_session")?.value;
   let hasValidSession = false;
   let userRole: string | null = null;
 
-  if (sessionCookie && sessionCookie.includes(".")) {
-    try {
-      const [payloadB64] = sessionCookie.split(".");
-      const json = atob(payloadB64.replace(/-/g, "+").replace(/_/g, "/"));
-      const payload = JSON.parse(json);
-      if (payload && payload.exp && payload.exp > Date.now()) {
-        hasValidSession = true;
-        if (payload.role) {
-          userRole = payload.role;
-        }
-      }
-    } catch { }
+  if (sessionCookie) {
+    const verified = await verifyEdgeSessionToken(sessionCookie);
+    hasValidSession = verified.valid;
+    userRole = verified.role;
   }
 
   // 2. Only invoke remote Supabase network call if accessing protected route without local session
@@ -105,16 +150,17 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(redirectUrl);
     }
 
-    // Server-side Edge Role Authorization Guard
-    if (isLecturerDashboard && userRole !== "lecturer" && userRole !== "admin") {
+    // Server-side Edge Role Authorization Guard (strict role isolation)
+    if (isLecturerDashboard && userRole !== "lecturer") {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/student/dashboard";
+      redirectUrl.pathname =
+        userRole === "admin" || userRole === "co_admin" ? "/admin/dashboard" : "/student/dashboard";
       return NextResponse.redirect(redirectUrl);
     }
 
-    if (isStudentRoute && userRole === "lecturer") {
+    if (isStudentRoute && (userRole === "lecturer" || userRole === "admin" || userRole === "co_admin")) {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = "/lecturer/dashboard";
+      redirectUrl.pathname = userRole === "lecturer" ? "/lecturer/dashboard" : "/admin/dashboard";
       return NextResponse.redirect(redirectUrl);
     }
 
@@ -123,6 +169,10 @@ export async function middleware(request: NextRequest) {
       redirectUrl.pathname = userRole === "lecturer" ? "/lecturer/dashboard" : "/student/dashboard";
       return NextResponse.redirect(redirectUrl);
     }
+
+    // Prevent browser/PWA back-button caching of authenticated dashboard pages
+    response.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    response.headers.set("Pragma", "no-cache");
   }
 
   // 4. Security Headers for Banking & Academic Document Protection

@@ -516,8 +516,23 @@ export default function AdminDashboardPage() {
             className="text-xs font-bold text-[#E9F1EB]/70 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-[#183D32] transition hidden lg:inline-flex items-center gap-1.5"
           >
             <span>Live Site</span>
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
+
+          <button
+            type="button"
+            onClick={async () => {
+              localStorage.removeItem("somaug_user_session");
+              try {
+                await fetch("/api/auth/sign-out", { method: "POST" });
+              } catch { }
+              window.location.replace("/sign-in");
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-xs font-bold text-white whitespace-nowrap transition"
+            aria-label="Sign out"
+          >
+            <span>Sign Out</span>
+          </button>
         </div>
       </header>
 

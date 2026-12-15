@@ -89,10 +89,18 @@ export default function StudentLayout({
 
     async function fetchSessionData() {
       try {
-        const res = await fetch("/api/auth/session");
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
+            if (data.user.role === "lecturer") {
+              window.location.replace("/lecturer/dashboard");
+              return;
+            }
+            if (data.user.role === "admin" || data.user.role === "co_admin") {
+              window.location.replace("/admin/dashboard");
+              return;
+            }
             const resolvedInst = getInstitutionName(data.user.institutionName || data.user.institutionId);
             setStudent((prev) => ({
               id: data.user.id,
@@ -125,14 +133,16 @@ export default function StudentLayout({
                 setWalletBalance(walData.wallet.spendableBalanceUGX ?? 0);
               }
             }
-          }
-        } else {
-          // If session endpoint returns unauthenticated and no local session exists, redirect to sign-in
-          const cachedSession = typeof window !== "undefined" ? localStorage.getItem("somaug_user_session") : null;
-          if (!cachedSession) {
-            window.location.href = `/sign-in?redirect=${encodeURIComponent(pathname)}`;
+          } else {
+            localStorage.removeItem("somaug_user_session");
+            window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
             return;
           }
+        } else {
+          // Server session is invalid or expired — always clear client cache and redirect
+          localStorage.removeItem("somaug_user_session");
+          window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
+          return;
         }
       } catch { }
 
@@ -151,11 +161,10 @@ export default function StudentLayout({
   const handleSignOut = async () => {
     localStorage.removeItem("somaug_user_session");
     setIsMobileMenuOpen(false);
-    await Promise.race([
-      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 150)),
-    ]);
-    router.replace("/sign-in");
+    try {
+      await fetch("/api/auth/sign-out", { method: "POST" });
+    } catch { }
+    window.location.replace("/sign-in");
   };
 
   const navItems = [

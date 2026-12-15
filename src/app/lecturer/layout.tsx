@@ -87,10 +87,18 @@ function LecturerLayoutContent({
 
     async function fetchLecturerData() {
       try {
-        const res = await fetch("/api/auth/session");
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data?.user) {
+            if (data.user.role === "admin" || data.user.role === "co_admin") {
+              window.location.replace("/admin/dashboard");
+              return;
+            }
+            if (data.user.role !== "lecturer") {
+              window.location.replace("/student/dashboard");
+              return;
+            }
             setLecturer((prev) => ({
               id: data.user.id,
               fullName: data.user.fullName || "Lecturer",
@@ -112,7 +120,15 @@ function LecturerLayoutContent({
                 setEarningsBalance(walData.wallet.spendableBalanceUGX ?? 0);
               }
             }
+          } else {
+            localStorage.removeItem("somaug_user_session");
+            window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
+            return;
           }
+        } else {
+          localStorage.removeItem("somaug_user_session");
+          window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
+          return;
         }
       } catch { }
     }
@@ -122,11 +138,10 @@ function LecturerLayoutContent({
   const handleSignOut = async () => {
     localStorage.removeItem("somaug_user_session");
     setIsMobileMenuOpen(false);
-    await Promise.race([
-      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 150)),
-    ]);
-    router.replace("/sign-in");
+    try {
+      await fetch("/api/auth/sign-out", { method: "POST" });
+    } catch { }
+    window.location.replace("/sign-in");
   };
 
   const navItems = [

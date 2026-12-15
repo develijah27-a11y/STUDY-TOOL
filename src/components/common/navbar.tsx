@@ -93,11 +93,10 @@ export function Navbar() {
     localStorage.removeItem("somaug_user_session");
     setAuthenticatedUser(null);
     setMobileMenuOpen(false);
-    await Promise.race([
-      fetch("/api/auth/sign-out", { method: "POST", keepalive: true }).catch(() => { }),
-      new Promise((resolve) => setTimeout(resolve, 150)),
-    ]);
-    router.replace("/sign-in");
+    try {
+      await fetch("/api/auth/sign-out", { method: "POST" });
+    } catch { }
+    window.location.replace("/sign-in");
   };
 
   if (isDashboardRoute) {

@@ -387,7 +387,7 @@ export function verifyUserCredentials(email: string, password: string): Register
   return null;
 }
 
-export const SESSION_TTL_SECONDS = 60 * 60 * 24; // 24 hours
+export const SESSION_TTL_SECONDS = 60 * 60 * 8; // 8 hours
 
 export function createSessionToken(user: RegisteredUser): string {
   const payload = {
@@ -410,7 +410,7 @@ export function createSessionToken(user: RegisteredUser): string {
     coursesTaught: user.coursesTaught,
     payoutMobileNumber: user.payoutMobileNumber,
     payoutMobileNetwork: user.payoutMobileNetwork,
-    exp: Date.now() + 1000 * SESSION_TTL_SECONDS, // 24 hours
+    exp: Date.now() + 1000 * SESSION_TTL_SECONDS, // 8 hours
   };
 
   const payloadB64 = Buffer.from(JSON.stringify(payload)).toString("base64url");
