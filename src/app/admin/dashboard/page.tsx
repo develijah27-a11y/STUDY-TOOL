@@ -184,7 +184,7 @@ export default function AdminDashboardPage() {
   const [activeTicket, setActiveTicket] = useState<any | null>(null);
 
   // Developer Simulator States
-  const [simPhone, setSimPhone] = useState("256770000001");
+  const [simPhone, setSimPhone] = useState("");
   const [simAmount, setSimAmount] = useState("10000");
   const [simProvider, setSimProvider] = useState<"MTN" | "AIRTEL">("MTN");
   const [simulatingDeposit, setSimulatingDeposit] = useState(false);
@@ -202,9 +202,13 @@ export default function AdminDashboardPage() {
 
   const fetchData = useCallback(async () => {
     try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
       const res = await fetch(`/api/admin?adminId=${encodeURIComponent(currentAdminId)}`, {
         cache: "no-store",
+        signal: controller.signal,
       });
+      clearTimeout(timer);
       if (!res.ok) {
         throw new Error(`HTTP error ${res.status}: Failed to load administrative data`);
       }
@@ -220,8 +224,53 @@ export default function AdminDashboardPage() {
   }, [currentAdminId]);
 
   useEffect(() => {
+    let active = true;
+    async function verifyAdminSession() {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch("/api/auth/session", { cache: "no-store", signal: controller.signal });
+        clearTimeout(timer);
+        if (!active) return;
+        if (!res.ok) {
+          localStorage.removeItem("somaug_user_session");
+          window.location.replace("/sign-in?redirect=/admin/dashboard");
+          return;
+        }
+        const sessionData = await res.json();
+        const role = sessionData?.user?.role;
+        if (!sessionData?.user || (role !== "admin" && role !== "co_admin")) {
+          localStorage.removeItem("somaug_user_session");
+          window.location.replace("/sign-in?redirect=/admin/dashboard");
+          return;
+        }
+        if (sessionData.user.email) setCurrentAdminId(sessionData.user.email);
+        setCurrentUserRole(role as PlatformRole);
+      } catch {
+        // Keep current state if transient network error
+      }
+    }
+    verifyAdminSession();
     fetchData();
+    return () => {
+      active = false;
+    };
   }, [fetchData]);
+
+  useEffect(() => {
+    if (!confirmModal && !selectedUser && !selectedLecturer && !selectedWithdrawal && !activeTicket) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setConfirmModal(null);
+        setSelectedUser(null);
+        setSelectedLecturer(null);
+        setSelectedWithdrawal(null);
+        setActiveTicket(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmModal, selectedUser, selectedLecturer, selectedWithdrawal, activeTicket]);
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -411,7 +460,12 @@ export default function AdminDashboardPage() {
 
       {/* Confirmation Modal */}
       {confirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-confirm-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+        >
           <div className="liquid-glass-modal animate-liquid-enter rounded-2xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
@@ -520,21 +574,6 @@ export default function AdminDashboardPage() {
             <span>Live Site</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-
-          <button
-            type="button"
-            onClick={async () => {
-              localStorage.removeItem("somaug_user_session");
-              try {
-                await fetch("/api/auth/sign-out", { method: "POST" });
-              } catch { }
-              window.location.replace("/sign-in");
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-700 text-xs font-bold text-white whitespace-nowrap transition"
-            aria-label="Sign out"
-          >
-            <span>Sign Out</span>
-          </button>
         </div>
       </header>
 
@@ -543,15 +582,17 @@ export default function AdminDashboardPage() {
         {/* Sidebar Navigation */}
         <aside
           className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#111622] border-r border-white/[0.08] flex flex-col justify-between h-full max-h-full overflow-hidden transform transition-transform duration-300 ease-in-out lg:static lg:translate-x-0 shrink-0 ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-0 -translate-x-full"
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
           {/* Sidebar Top: Logo */}
           <div className="p-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
             <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-500 flex items-center justify-center font-black text-white text-base shadow-sky-soft">
-                S
-              </div>
+              <img
+                src="/images/somaug-logo.png"
+                alt="SomaUG Academic"
+                className="h-8 w-8 rounded-xl object-cover shrink-0 shadow-xs"
+              />
               <div>
                 <div className="text-xs font-black tracking-wide text-white">SOMA<span className="text-orange-400">UG</span> ACADEMIC</div>
                 <div className="text-[10px] font-mono text-sky-400">Admin Console</div>
@@ -622,6 +663,19 @@ export default function AdminDashboardPage() {
                 <span className="text-[10px] font-mono text-slate-400">UGX Ledger</span>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={async () => {
+                localStorage.removeItem("somaug_user_session");
+                try {
+                  await fetch("/api/auth/sign-out", { method: "POST" });
+                } catch { }
+                window.location.replace("/sign-in");
+              }}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2 text-xs font-bold transition shadow-xs"
+            >
+              <span>Sign Out</span>
+            </button>
           </div>
         </aside>
 
@@ -994,18 +1048,25 @@ export default function AdminDashboardPage() {
 
               {/* User Dossier Drawer Modal */}
               {selectedUser && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="admin-user-modal-title"
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+                >
                   <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
-                        <h3 className="text-base font-bold text-white">{selectedUser.fullName}</h3>
+                        <h3 id="admin-user-modal-title" className="text-base font-bold text-white">{selectedUser.fullName}</h3>
                         <p className="text-xs text-slate-400 font-mono">{selectedUser.email}</p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => setSelectedUser(null)}
-                        className="text-slate-400 hover:text-white"
+                        aria-label="Close user modal"
+                        className="text-slate-400 hover:text-white p-1"
                       >
-                        <X className="h-5 w-5" />
+                        <X className="h-5 w-5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -1173,18 +1234,25 @@ export default function AdminDashboardPage() {
 
               {/* Review / Reject Dossier Modal */}
               {selectedLecturer && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="admin-lecturer-modal-title"
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+                >
                   <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
-                        <h3 className="text-base font-bold text-white">Review Lecturer Submission</h3>
+                        <h3 id="admin-lecturer-modal-title" className="text-base font-bold text-white">Review Lecturer Submission</h3>
                         <p className="text-xs text-slate-400">{selectedLecturer.fullName}</p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => setSelectedLecturer(null)}
-                        className="text-slate-400 hover:text-white"
+                        aria-label="Close lecturer review modal"
+                        className="text-slate-400 hover:text-white p-1"
                       >
-                        <X className="h-5 w-5" />
+                        <X className="h-5 w-5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -1196,20 +1264,21 @@ export default function AdminDashboardPage() {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-400">Phone for Withdrawals:</span>
-                          <span className="font-mono text-teal-400">
-                            {selectedLecturer.payoutMobileNumber || "256770000001"}
+                          <span className="font-mono text-sky-400">
+                            {selectedLecturer.payoutMobileNumber || "Not provided"}
                           </span>
                         </div>
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-bold">Rejection Reason (If rejecting):</label>
+                        <label htmlFor="admin-lecturer-rejection" className="text-slate-300 font-bold">Rejection Reason (If rejecting):</label>
                         <textarea
+                          id="admin-lecturer-rejection"
                           rows={3}
                           value={rejectionReason}
                           onChange={(e) => setRejectionReason(e.target.value)}
                           placeholder="State exact discrepancy (e.g., Staff card expired or invalid faculty outline)..."
-                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500"
                         />
                       </div>
 
@@ -1640,18 +1709,25 @@ export default function AdminDashboardPage() {
 
               {/* Reconcile Withdrawal Modal */}
               {selectedWithdrawal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="admin-withdrawal-modal-title"
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+                >
                   <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
-                        <h3 className="text-base font-bold text-white">Reconcile Lecturer Withdrawal</h3>
+                        <h3 id="admin-withdrawal-modal-title" className="text-base font-bold text-white">Reconcile Lecturer Withdrawal</h3>
                         <p className="text-xs text-slate-400 font-mono">{selectedWithdrawal.payoutReference}</p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => setSelectedWithdrawal(null)}
-                        className="text-slate-400 hover:text-white"
+                        aria-label="Close withdrawal modal"
+                        className="text-slate-400 hover:text-white p-1"
                       >
-                        <X className="h-5 w-5" />
+                        <X className="h-5 w-5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -1664,13 +1740,14 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-bold">Mobile Money Provider Transaction ID:</label>
+                        <label htmlFor="admin-withdrawal-txid" className="text-slate-300 font-bold">Mobile Money Provider Transaction ID:</label>
                         <input
+                          id="admin-withdrawal-txid"
                           type="text"
                           value={withdrawalProviderTxId}
                           onChange={(e) => setWithdrawalProviderTxId(e.target.value)}
                           placeholder="e.g. MTN-MOMO-TX-9872145"
-                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500"
                         />
                       </div>
 
@@ -1904,18 +1981,25 @@ export default function AdminDashboardPage() {
 
               {/* Respond to Ticket Modal */}
               {activeTicket && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="admin-ticket-modal-title"
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+                >
                   <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
                       <div>
-                        <h3 className="text-base font-bold text-white">{activeTicket.ticketNumber}</h3>
+                        <h3 id="admin-ticket-modal-title" className="text-base font-bold text-white">{activeTicket.ticketNumber}</h3>
                         <p className="text-xs text-slate-400">{activeTicket.subject}</p>
                       </div>
                       <button
+                        type="button"
                         onClick={() => setActiveTicket(null)}
-                        className="text-slate-400 hover:text-white"
+                        aria-label="Close ticket modal"
+                        className="text-slate-400 hover:text-white p-1"
                       >
-                        <X className="h-5 w-5" />
+                        <X className="h-5 w-5" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -1926,13 +2010,14 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-bold">Administrative Resolution Notes:</label>
+                        <label htmlFor="admin-ticket-notes" className="text-slate-300 font-bold">Administrative Resolution Notes:</label>
                         <textarea
+                          id="admin-ticket-notes"
                           rows={3}
                           value={ticketReply}
                           onChange={(e) => setTicketReply(e.target.value)}
                           placeholder="Document resolution action taken..."
-                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
+                          className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500"
                         />
                       </div>
 
