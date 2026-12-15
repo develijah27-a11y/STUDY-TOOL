@@ -1,6 +1,6 @@
 /**
  * SomaUG Academic PWA Service Worker
- * Version: somaug-v1.0.3
+ * Version: somaug-v1.0.4
  * Provides reliable mobile PWA launch, safe static caching, and offline fallback.
  *
  * SECURITY INVARIANT:
@@ -9,8 +9,8 @@
  * within IndexedDB, governed by authenticated Offline Licenses.
  */
 
-const CACHE_NAME_SHELL = "somaug-shell-v3";
-const CACHE_NAME_STATIC = "somaug-static-v3";
+const CACHE_NAME_SHELL = "somaug-shell-v4";
+const CACHE_NAME_STATIC = "somaug-static-v4";
 
 const PRECACHE_URLS = [
   "/offline.html",
