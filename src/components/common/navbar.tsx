@@ -108,9 +108,11 @@ export function Navbar() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs">
-            <GraduationCap className="h-5 w-5" />
-          </div>
+          <img
+            src="/images/somaug-logo.png"
+            alt="SomaUG Academic"
+            className="h-9 w-9 rounded-xl object-cover shadow-xs"
+          />
           <div>
             <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white leading-none">
               Soma<span className="text-orange-500">UG</span> Academic
@@ -395,9 +397,11 @@ export function Footer() {
           {/* Brand & Mission (md:col-span-5) */}
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-extrabold text-base">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs">
-                <GraduationCap className="h-5 w-5" />
-              </div>
+              <img
+                src="/images/somaug-logo.png"
+                alt="SomaUG Academic"
+                className="h-8 w-8 rounded-xl object-cover shadow-xs"
+              />
               <span>
                 Soma<span className="text-orange-500">UG</span> Academic
               </span>

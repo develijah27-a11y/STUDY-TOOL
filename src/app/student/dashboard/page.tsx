@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatUGX } from "@/lib/utils";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
-import { NotificationBell } from "@/components/notifications/NotificationBell";
 import {
   BookOpen,
   Search,
@@ -241,7 +240,6 @@ export default function StudentDashboardPage() {
               </div>
             )}
           </div>
-          <NotificationBell userId={studentUserId} />
         </div>
       </div>
 
@@ -290,12 +288,6 @@ export default function StudentDashboardPage() {
           <div className="py-8 text-center space-y-2">
             <BookOpen className="h-7 w-7 text-slate-300 dark:text-slate-600 mx-auto" />
             <p className="text-xs text-slate-500">No active reading documents found yet.</p>
-            <Link
-              href="/catalogue"
-              className="inline-block rounded-xl bg-sky-600 hover:bg-sky-700 px-4 py-2 text-xs font-bold text-white shadow-xs"
-            >
-              Explore Study Materials
-            </Link>
           </div>
         ) : (
           <div className="space-y-3">
@@ -360,21 +352,17 @@ export default function StudentDashboardPage() {
               </h2>
             </div>
           </div>
-
-          <Link
-            href="/catalogue"
-            className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1"
-          >
-            <span>Browse All</span>
-            <ArrowRight className="h-3 w-3" />
-          </Link>
         </div>
 
         {recommendedDocs.length === 0 ? (
-          <div className="py-6 text-center space-y-1">
+          <div className="py-6 text-center space-y-2">
             <p className="text-xs text-slate-500">Materials for this programme are currently being uploaded by lecturers.</p>
-            <Link href="/catalogue" className="text-xs font-bold text-sky-600 hover:underline">
-              Browse Catalogue
+            <Link
+              href="/catalogue"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-2 text-xs font-bold text-white shadow-sky-soft transition"
+            >
+              <span>Browse Catalogue</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         ) : (

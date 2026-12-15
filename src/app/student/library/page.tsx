@@ -196,12 +196,12 @@ export default function StudentLibraryPage() {
             checkOfflineDocuments();
           }}
           className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl transition ${activeTab === "offline"
-            ? "bg-orange-500 text-white shadow-xs"
+            ? "bg-sky-700 text-white shadow-sky-soft"
             : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
         >
-          <HardDrive className="h-3.5 w-3.5" />
-          <span>Offline Ready ({offlineDocIds.size})</span>
+          <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Downloaded Publications ({offlineDocIds.size})</span>
         </button>
       </div>
 
@@ -266,9 +266,9 @@ export default function StudentLibraryPage() {
 
                   {/* Offline Status Badge */}
                   {isOffline ? (
-                    <div className="inline-flex items-center gap-1.5 rounded-lg bg-teal-50 border border-teal-200 px-2.5 py-1 text-[11px] font-bold text-[#147D78]">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>Available Offline (Encrypted on Device)</span>
+                    <div className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Downloaded &amp; Ready Offline</span>
                     </div>
                   ) : null}
 

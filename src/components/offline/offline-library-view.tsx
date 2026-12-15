@@ -122,7 +122,7 @@ export default function OfflineLibraryView({
     if (!confirmed) return;
 
     await offlineStorage.clearAllOfflineData();
-    setActionMessage("All offline encrypted documents removed from device storage.");
+    setActionMessage("All downloaded publications removed from this device.");
     loadOfflineData();
     setTimeout(() => setActionMessage(null), 4000);
   };
@@ -169,11 +169,11 @@ export default function OfflineLibraryView({
               <HardDrive className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-extrabold text-slate-900">
-                Offline Storage &amp; Cache Manager
+              <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                Downloaded Publications
               </h3>
-              <p className="text-xs text-slate-500">
-                Encrypted AES-GCM chunks stored safely in browser IndexedDB.
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Saved on your device for offline reading.
               </p>
             </div>
           </div>
@@ -234,7 +234,7 @@ export default function OfflineLibraryView({
       {/* Offline Documents List */}
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-500">
-          Scanning device storage for encrypted academic materials...
+          Loading downloaded publications...
         </div>
       ) : offlineItems.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-4">
@@ -269,8 +269,8 @@ export default function OfflineLibraryView({
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between text-[11px] gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 font-bold">
-                    <ShieldCheck className="h-3 w-3" />
-                    <span>Encrypted &amp; Offline Ready</span>
+                    <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                    <span>Downloaded</span>
                   </span>
 
                   <span className="font-semibold text-slate-500">

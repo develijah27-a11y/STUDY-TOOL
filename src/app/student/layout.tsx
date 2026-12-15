@@ -20,6 +20,7 @@ import {
   HardDrive,
   Highlighter,
   LifeBuoy,
+  Bell,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage } from "@/lib/offline/offline-storage";
@@ -184,6 +185,7 @@ export default function StudentLayout({
       badge: offlineCount > 0 ? offlineCount : undefined,
     },
     { href: "/student/wallet", label: "Wallet", icon: Wallet },
+    { href: "/student/notifications", label: "Notifications", icon: Bell },
     { href: "/student/profile", label: "Profile", icon: User },
     { href: "/student/support", label: "Help & Issues", icon: LifeBuoy },
   ];
@@ -195,9 +197,11 @@ export default function StudentLayout({
         {/* Brand Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 shrink-0 flex items-center justify-between gap-2">
           <Link href="/student/dashboard" className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs shrink-0">
-              <GraduationCap className="h-5 w-5" />
-            </div>
+            <img
+              src="/images/somaug-logo.png"
+              alt="SomaUG Academic"
+              className="h-9 w-9 rounded-xl object-cover shadow-xs shrink-0"
+            />
             <div className="truncate">
               <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white leading-tight">
                 Soma<span className="text-orange-500">UG</span>
@@ -307,11 +311,12 @@ export default function StudentLayout({
             <button
               type="button"
               onClick={handleSignOut}
-              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 transition shrink-0"
+              className="px-2.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs inline-flex items-center gap-1.5 transition shrink-0 shadow-xs"
               title="Sign Out"
               aria-label="Sign Out"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -329,9 +334,11 @@ export default function StudentLayout({
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
           <Link href="/student/dashboard" className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500 text-white">
-              <GraduationCap className="h-4 w-4" />
-            </div>
+            <img
+              src="/images/somaug-logo.png"
+              alt="SomaUG Academic"
+              className="h-7 w-7 rounded-lg object-cover shrink-0"
+            />
             <span className="text-sm font-black tracking-tight text-slate-900 dark:text-white">
               Soma<span className="text-orange-500">UG</span>
             </span>
@@ -339,14 +346,15 @@ export default function StudentLayout({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <ThemeToggle className="h-8 w-8" />
           <button
             type="button"
             onClick={handleSignOut}
-            className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-slate-800"
+            className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold inline-flex items-center gap-1 shadow-xs"
             title="Sign Out"
+            aria-label="Sign Out"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Sign Out</span>
           </button>
         </div>
       </div>
@@ -363,18 +371,24 @@ export default function StudentLayout({
           >
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-lg bg-sky-500 text-white flex items-center justify-center font-bold">
-                  <GraduationCap className="h-4 w-4" />
-                </div>
+                <img
+                  src="/images/somaug-logo.png"
+                  alt="SomaUG Academic"
+                  className="h-8 w-8 rounded-lg object-cover shrink-0"
+                />
                 <span className="font-black text-sm">Student Workspace</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white"
-              >
-                <X className="h-5 w-5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <ThemeToggle className="h-8 w-8" />
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
             </div>
 
             <div className="p-3 rounded-xl bg-sky-50/70 dark:bg-sky-950/40 border border-sky-100 dark:border-sky-800/60 space-y-0.5">
@@ -432,13 +446,13 @@ export default function StudentLayout({
               </div>
             </nav>
 
-            <div className="pt-2 border-t border-slate-800">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 py-2 text-xs font-bold transition"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white py-2.5 text-xs font-bold transition shadow-xs"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-4 w-4" aria-hidden="true" />
                 <span>Sign Out</span>
               </button>
             </div>
