@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldCheck, UploadCloud, CheckCircle2, AlertCircle, Clock } from "lucide-react";
+import { SEEDED_INSTITUTIONS } from "@/lib/constants/academic";
 
 export function LecturerVerificationCard({
   userId,
@@ -21,6 +22,9 @@ export function LecturerVerificationCard({
   initialStatus?: string;
 }) {
   const [institutionId, setInstitutionId] = useState(defaultInstitutionId || "inst-mak");
+  const [otherInstName, setOtherInstName] = useState("");
+  const [otherInstDistrict, setOtherInstDistrict] = useState("");
+  const [otherInstRegion, setOtherInstRegion] = useState<"Central" | "Western" | "Eastern" | "Northern">("Central");
   const [faculty, setFaculty] = useState(defaultFaculty || "");
   const [department, setDepartment] = useState(defaultDepartment || "");
   const [teachingRole, setTeachingRole] = useState(defaultTeachingRole || "Lecturer");
@@ -54,10 +58,41 @@ export function LecturerVerificationCard({
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
+      let resolvedInstitutionId = institutionId;
+      if (institutionId === "__other__") {
+        if (!otherInstName.trim() || !otherInstDistrict.trim()) {
+          clearTimeout(timeoutId);
+          setSubmitting(false);
+          setErrorMsg("Please enter the missing institution name and district.");
+          return;
+        }
+        const instRes = await fetch("/api/institutions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: otherInstName.trim(),
+            district: otherInstDistrict.trim(),
+            region: otherInstRegion,
+          }),
+          signal: controller.signal,
+        });
+        const instData = await instRes.json().catch(() => ({}));
+        if (instRes.status === 409 && instData?.existingInstitution?.id) {
+          resolvedInstitutionId = instData.existingInstitution.id;
+        } else if (!instRes.ok || !instData?.institution?.id) {
+          clearTimeout(timeoutId);
+          setSubmitting(false);
+          setErrorMsg(instData?.error || "Could not register the unlisted institution.");
+          return;
+        } else {
+          resolvedInstitutionId = instData.institution.id;
+        }
+      }
+
       const formData = new FormData();
       if (userId) formData.append("userId", userId);
       formData.append("role", "lecturer");
-      formData.append("institutionId", institutionId);
+      formData.append("institutionId", resolvedInstitutionId);
       formData.append("faculty", faculty.trim());
       formData.append("department", department.trim());
       formData.append("teachingRole", teachingRole.trim());
@@ -170,15 +205,43 @@ export function LecturerVerificationCard({
               onChange={(e) => setInstitutionId(e.target.value)}
               className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-slate-900 dark:text-white outline-none focus:border-sky-500"
             >
-              <option value="inst-mak">Makerere University (MAK)</option>
-              <option value="inst-kyu">Kyambogo University (KYU)</option>
-              <option value="inst-must">Mbarara University of Science &amp; Tech (MUST)</option>
-              <option value="inst-mubs">Makerere Univ. Business School (MUBS)</option>
-              <option value="inst-ucu">Uganda Christian University (UCU)</option>
-              <option value="inst-kiu">Kampala International University (KIU)</option>
-              <option value="inst-gulu">Gulu University</option>
-              <option value="inst-busitema">Busitema University</option>
+              {SEEDED_INSTITUTIONS.filter((inst) => inst.accreditationStatus !== "revoked_transitioning").map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.name} ({inst.shortCode}) {inst.district ? `— ${inst.district}` : ""}
+                </option>
+              ))}
+              <option value="__other__">Institution not listed — Submit for verification</option>
             </select>
+            {institutionId === "__other__" && (
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-3">
+                <input
+                  type="text"
+                  required
+                  value={otherInstName}
+                  onChange={(e) => setOtherInstName(e.target.value)}
+                  placeholder="Official Institution Name *"
+                  className="sm:col-span-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+                <input
+                  type="text"
+                  required
+                  value={otherInstDistrict}
+                  onChange={(e) => setOtherInstDistrict(e.target.value)}
+                  placeholder="District (e.g. Gulu) *"
+                  className="sm:col-span-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+                <select
+                  value={otherInstRegion}
+                  onChange={(e) => setOtherInstRegion(e.target.value as "Central" | "Western" | "Eastern" | "Northern")}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                >
+                  <option value="Central">Central</option>
+                  <option value="Western">Western</option>
+                  <option value="Eastern">Eastern</option>
+                  <option value="Northern">Northern</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="space-y-1">

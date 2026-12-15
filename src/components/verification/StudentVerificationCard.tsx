@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldCheck, UploadCloud, CheckCircle2, AlertCircle, Clock } from "lucide-react";
-import { getProgrammeName } from "@/lib/constants/academic";
+import { getProgrammeName, SEEDED_INSTITUTIONS, SEEDED_PROGRAMMES } from "@/lib/constants/academic";
 
 export function StudentVerificationCard({
   userId,
@@ -18,6 +18,9 @@ export function StudentVerificationCard({
   initialStatus?: string;
 }) {
   const [institutionId, setInstitutionId] = useState(defaultInstitutionId || "inst-mak");
+  const [otherInstName, setOtherInstName] = useState("");
+  const [otherInstDistrict, setOtherInstDistrict] = useState("");
+  const [otherInstRegion, setOtherInstRegion] = useState<"Central" | "Western" | "Eastern" | "Northern">("Central");
   const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
   const [programmeId, setProgrammeId] = useState(
@@ -117,10 +120,41 @@ export function StudentVerificationCard({
         admissionLetterFile ? compressEvidenceIfImage(admissionLetterFile) : Promise.resolve(null),
       ]);
 
+      let resolvedInstitutionId = institutionId;
+      if (institutionId === "__other__") {
+        if (!otherInstName.trim() || !otherInstDistrict.trim()) {
+          clearTimeout(timeoutId);
+          setSubmitting(false);
+          setErrorMsg("Please enter the missing institution name and district.");
+          return;
+        }
+        const instRes = await fetch("/api/institutions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: otherInstName.trim(),
+            district: otherInstDistrict.trim(),
+            region: otherInstRegion,
+          }),
+          signal: controller.signal,
+        });
+        const instData = await instRes.json().catch(() => ({}));
+        if (instRes.status === 409 && instData?.existingInstitution?.id) {
+          resolvedInstitutionId = instData.existingInstitution.id;
+        } else if (!instRes.ok || !instData?.institution?.id) {
+          clearTimeout(timeoutId);
+          setSubmitting(false);
+          setErrorMsg(instData?.error || "Could not register the unlisted institution.");
+          return;
+        } else {
+          resolvedInstitutionId = instData.institution.id;
+        }
+      }
+
       const formData = new FormData();
       if (userId) formData.append("userId", userId);
       formData.append("role", "student");
-      formData.append("institutionId", institutionId);
+      formData.append("institutionId", resolvedInstitutionId);
       formData.append("faculty", faculty.trim());
       formData.append("department", department.trim());
       formData.append("programmeId", programmeId);
@@ -246,14 +280,43 @@ export function StudentVerificationCard({
               required
               className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:border-sky-500"
             >
-              <option value="inst-mak">Makerere University (MAK)</option>
-              <option value="inst-kyu">Kyambogo University (KYU)</option>
-              <option value="inst-must">Mbarara University of Science &amp; Tech (MUST)</option>
-              <option value="inst-ucu">Uganda Christian University (UCU)</option>
-              <option value="inst-mubs">Makerere University Business School (MUBS)</option>
-              <option value="inst-uict">Uganda Institute of ICT (UICT)</option>
-              <option value="inst-bribte">Buganda Royal Institute (BRIBTE)</option>
+              {SEEDED_INSTITUTIONS.filter((inst) => inst.accreditationStatus !== "revoked_transitioning").map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.name} ({inst.shortCode}) {inst.district ? `— ${inst.district}` : ""}
+                </option>
+              ))}
+              <option value="__other__">Institution not listed — Submit for verification</option>
             </select>
+            {institutionId === "__other__" && (
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-3">
+                <input
+                  type="text"
+                  required
+                  value={otherInstName}
+                  onChange={(e) => setOtherInstName(e.target.value)}
+                  placeholder="Official Institution Name *"
+                  className="sm:col-span-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+                <input
+                  type="text"
+                  required
+                  value={otherInstDistrict}
+                  onChange={(e) => setOtherInstDistrict(e.target.value)}
+                  placeholder="District (e.g. Lira) *"
+                  className="sm:col-span-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                />
+                <select
+                  value={otherInstRegion}
+                  onChange={(e) => setOtherInstRegion(e.target.value as "Central" | "Western" | "Eastern" | "Northern")}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                >
+                  <option value="Central">Central</option>
+                  <option value="Western">Western</option>
+                  <option value="Eastern">Eastern</option>
+                  <option value="Northern">Northern</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div>
@@ -291,11 +354,19 @@ export function StudentVerificationCard({
             <input
               type="text"
               required
+              list="student-programmes-list"
               value={programmeId}
               onChange={(e) => setProgrammeId(e.target.value)}
-              placeholder="e.g. Bachelor of Software Engineering"
+              placeholder="Select or type your NCHE/TVET programme"
               className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none focus:border-sky-500"
             />
+            <datalist id="student-programmes-list">
+              {SEEDED_PROGRAMMES.map((prog) => (
+                <option key={prog.id} value={prog.name}>
+                  {prog.code} • {prog.degreeLevel}
+                </option>
+              ))}
+            </datalist>
           </div>
 
           <div>

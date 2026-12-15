@@ -1,6 +1,11 @@
 import fs from "fs";
 import path from "path";
 import {
+  buildUgandaCourseUnits,
+  buildUgandaInstitutions,
+  buildUgandaProgrammes,
+} from "../constants/uganda-institutions-seed";
+import {
   Institution,
   Programme,
   CourseUnit,
@@ -576,6 +581,20 @@ class MarketplaceStore {
         createdAt: now,
       },
     ];
+
+    const mergeById = <T extends { id: string }>(target: T[], extras: T[]) => {
+      const existing = new Set(target.map((item) => item.id));
+      for (const item of extras) {
+        if (!existing.has(item.id)) {
+          target.push(item);
+          existing.add(item.id);
+        }
+      }
+    };
+
+    mergeById(this.institutions, buildUgandaInstitutions(now));
+    mergeById(this.programmes, buildUgandaProgrammes(now));
+    mergeById(this.courses, buildUgandaCourseUnits(now));
 
     // 5. Default Users (Student, Approved Lecturer, Pending Lecturer, Admin)
     this.profiles = [

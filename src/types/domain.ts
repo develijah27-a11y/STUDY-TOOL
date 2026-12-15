@@ -70,7 +70,19 @@ export interface Institution {
   name: string;
   shortCode: string; // e.g. "MAK", "KYU", "MUST", "UCU", "MUBS", "BRIBTE", "KPM", "UICT"
   location: string;
-  category?: "university" | "vocational_polytechnic" | "college" | "specialized";
+  region?: "Central" | "Western" | "Eastern" | "Northern";
+  district?: string;
+  category?: "university" | "odai" | "vocational_polytechnic" | "college" | "specialized";
+  regulator?: "NCHE" | "MoES_TVET" | "MoES" | "Law_Council";
+  accreditationStatus?:
+  | "public"
+  | "chartered"
+  | "provisional"
+  | "licensed"
+  | "pending_verification"
+  | "revoked_transitioning";
+  sourceReference?: string;
+  lastVerifiedDate?: string;
   logoUrl?: string;
   isVerified: boolean;
   createdAt: string;
@@ -79,9 +91,14 @@ export interface Institution {
 export interface Programme {
   id: string;
   institutionId: string;
+  faculty?: string;
+  department?: string;
   code: string; // e.g. "BSSE", "BIT", "BBL"
   name: string; // e.g. "Bachelor of Science in Software Engineering"
   degreeLevel: "certificate" | "diploma" | "bachelors" | "postgraduate" | "masters";
+  curriculumStatus?: "verified" | "pending_verification";
+  sourceReference?: string;
+  lastVerifiedDate?: string;
   createdAt: string;
 }
 
@@ -89,10 +106,11 @@ export interface CourseUnit {
   id: string;
   programmeId: string;
   institutionId: string;
-  code: string; // e.g. "CSC 2101"
-  name: string; // e.g. "Data Structures and Algorithms"
-  year: number; // 1, 2, 3, 4, 5
-  semester: number; // 1, 2
+  code: string;
+  name: string;
+  year: number;
+  semester: number;
+  curriculumStatus?: "verified" | "pending_verification";
   createdAt: string;
 }
 

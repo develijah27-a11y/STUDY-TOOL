@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { formatUGX, formatDate, compressProfileImage, formatWalletAccountNumber } from "@/lib/utils";
+import { SEEDED_INSTITUTIONS } from "@/lib/constants/academic";
 import { LecturerVerificationCard } from "@/components/verification/LecturerVerificationCard";
 import {
   LayoutDashboard,
@@ -1192,13 +1193,11 @@ function LecturerDashboardContent() {
                       onChange={(e) => setPubInstitution(e.target.value)}
                       className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-slate-900 dark:text-white outline-none"
                     >
-                      <option value="inst-mak">Makerere University (MAK)</option>
-                      <option value="inst-kyu">Kyambogo University (KYU)</option>
-                      <option value="inst-must">Mbarara University (MUST)</option>
-                      <option value="inst-ucu">Uganda Christian University (UCU)</option>
-                      <option value="inst-mubs">Makerere University Business School (MUBS)</option>
-                      <option value="inst-bribte">Buganda Royal Institute (BRIBTE)</option>
-                      <option value="inst-uict">Uganda Institute of ICT (UICT)</option>
+                      {SEEDED_INSTITUTIONS.filter((inst) => inst.accreditationStatus !== "revoked_transitioning").map((inst) => (
+                        <option key={inst.id} value={inst.id}>
+                          {inst.name} ({inst.shortCode}) {inst.district ? `— ${inst.district}` : ""}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
