@@ -10,7 +10,6 @@ import {
   Menu,
   X,
   UserCheck,
-  LogOut,
   UploadCloud,
   Library,
   ArrowRight,
@@ -88,16 +87,6 @@ export function Navbar() {
       active = false;
     };
   }, [isDashboardRoute, isAuthRoute]);
-
-  const handleSignOut = async () => {
-    localStorage.removeItem("somaug_user_session");
-    setAuthenticatedUser(null);
-    setMobileMenuOpen(false);
-    try {
-      await fetch("/api/auth/sign-out", { method: "POST" });
-    } catch { }
-    window.location.replace("/sign-in");
-  };
 
   if (isDashboardRoute) {
     return null;
@@ -231,16 +220,6 @@ export function Navbar() {
                 <UserCheck className="h-3.5 w-3.5 text-sky-200" />
                 <span>Dashboard</span>
               </Link>
-
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition rounded-xl"
-                title="Sign Out"
-                aria-label="Sign out"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-              </button>
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -339,22 +318,13 @@ export function Navbar() {
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
             {!isAuthRoute && authenticatedUser ? (
-              <>
-                <Link
-                  href={authenticatedUser.role === "lecturer" ? "/lecturer/dashboard" : "/student/dashboard"}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs"
-                >
-                  Go to Dashboard
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="w-full text-center py-2 text-xs font-bold text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg"
-                >
-                  Sign Out
-                </button>
-              </>
+              <Link
+                href={authenticatedUser.role === "lecturer" ? "/lecturer/dashboard" : "/student/dashboard"}
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full text-center py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-xs"
+              >
+                Go to Dashboard
+              </Link>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link
