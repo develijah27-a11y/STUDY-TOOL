@@ -246,3 +246,36 @@ export interface WebsiteContentConfig {
   updatedAt: string;
 }
 
+export interface QuizQuestion {
+  id: string;
+  courseUnitId: string;
+  questionText: string;
+  options: string[];
+  correctOptionIndex: number;
+  explanation?: string;
+  sourceLabel: "lecturer_verified" | "practice_bank";
+  createdAt: string;
+}
+
+export interface QuizAttempt {
+  id: string;
+  studentId: string;
+  courseUnitId: string;
+  totalQuestions: number;
+  correctCount: number;
+  scorePercent: number;
+  answers: Array<{ questionId: string; selectedOptionIndex: number; isCorrect: boolean }>;
+  completedAt: string;
+}
+
+export interface FlashcardItem {
+  id: string;
+  studentId: string;
+  courseUnitId: string;
+  front: string;
+  back: string;
+  reviewCount: number;
+  lastReviewedAt?: string;
+  createdAt: string;
+}
+

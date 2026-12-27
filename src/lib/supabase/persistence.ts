@@ -1058,3 +1058,154 @@ export async function persistPayoutItemToSupabase(
     console.error("[Supabase Persistence] Error persisting payout item:", err);
   }
 }
+
+// ==============================================================================
+// LEARNING HUB (QUIZZES, FLASHCARDS & SYNCED ANNOTATIONS) PERSISTENCE
+// ==============================================================================
+
+export async function syncLearningFromSupabase(studentId?: string): Promise<void> {
+  if (!isSupabasePersistenceEnabled() || !studentId) return;
+  try {
+    const sb = getAdminSupabase();
+    const [{ data: attempts }, { data: cards }] = await Promise.all([
+      sb.from("quiz_attempts").select("*").eq("student_id", studentId).limit(100),
+      sb.from("flashcards").select("*").eq("student_id", studentId).limit(200),
+    ]);
+
+    if (Array.isArray(attempts)) {
+      const seen = new Set(dbStore.quizAttempts.map((a) => a.id));
+      for (const row of attempts) {
+        if (!seen.has(row.id)) {
+          dbStore.quizAttempts.push({
+            id: row.id,
+            studentId: row.student_id,
+            courseUnitId: row.course_unit_id,
+            totalQuestions: row.total_questions,
+            correctCount: row.correct_count,
+            scorePercent: row.score_percent,
+            answers: Array.isArray(row.answers) ? row.answers : [],
+            completedAt: row.completed_at,
+          });
+        }
+      }
+    }
+
+    if (Array.isArray(cards)) {
+      const seen = new Set(dbStore.flashcards.map((f) => f.id));
+      for (const row of cards) {
+        if (!seen.has(row.id)) {
+          dbStore.flashcards.push({
+            id: row.id,
+            studentId: row.student_id,
+            courseUnitId: row.course_unit_id,
+            front: row.front,
+            back: row.back,
+            reviewCount: row.review_count || 0,
+            lastReviewedAt: row.last_reviewed_at || undefined,
+            createdAt: row.created_at,
+          });
+        }
+      }
+    }
+  } catch {
+    // Table may not be migrated yet; keep in-memory store active
+  }
+}
+
+export async function persistQuizAttemptToSupabase(attempt: {
+  id: string;
+  studentId: string;
+  courseUnitId: string;
+  totalQuestions: number;
+  correctCount: number;
+  scorePercent: number;
+  answers: Array<{ questionId: string; selectedOptionIndex: number; isCorrect: boolean }>;
+  completedAt: string;
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb.from("quiz_attempts").upsert({
+      id: attempt.id,
+      student_id: attempt.studentId,
+      course_unit_id: attempt.courseUnitId,
+      total_questions: attempt.totalQuestions,
+      correct_count: attempt.correctCount,
+      score_percent: attempt.scorePercent,
+      answers: attempt.answers,
+      completed_at: attempt.completedAt,
+    });
+  } catch { }
+}
+
+export async function persistFlashcardToSupabase(card: {
+  id: string;
+  studentId: string;
+  courseUnitId: string;
+  front: string;
+  back: string;
+  reviewCount: number;
+  lastReviewedAt?: string;
+  createdAt: string;
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb.from("flashcards").upsert({
+      id: card.id,
+      student_id: card.studentId,
+      course_unit_id: card.courseUnitId,
+      front: card.front,
+      back: card.back,
+      review_count: card.reviewCount,
+      last_reviewed_at: card.lastReviewedAt || null,
+      created_at: card.createdAt,
+    });
+  } catch { }
+}
+
+export async function deleteFlashcardFromSupabase(
+  studentId: string,
+  flashcardId: string
+): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb.from("flashcards").delete().eq("id", flashcardId).eq("student_id", studentId);
+  } catch { }
+}
+
+export async function persistSyncedAnnotationToSupabase(note: {
+  id: string;
+  studentId: string;
+  documentId: string;
+  pageNumber: number;
+  type: string;
+  content?: string;
+  color?: string;
+  version?: number;
+  createdAt: string;
+  updatedAt?: string;
+  deletedAt?: string;
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+  try {
+    const sb = getAdminSupabase();
+    if (note.deletedAt) {
+      await sb.from("synced_annotations").delete().eq("id", note.id).eq("student_id", note.studentId);
+      return;
+    }
+    await sb.from("synced_annotations").upsert({
+      id: note.id,
+      student_id: note.studentId,
+      document_id: note.documentId,
+      page_number: note.pageNumber,
+      annotation_type: note.type,
+      content: note.content || "",
+      color: note.color || null,
+      version: note.version || 1,
+      created_at: note.createdAt,
+      updated_at: note.updatedAt || note.createdAt,
+    });
+  } catch { }
+}

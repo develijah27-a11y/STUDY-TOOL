@@ -1,6 +1,6 @@
 /**
  * SomaUG Academic PWA Service Worker
- * Version: somaug-v1.0.5
+ * Version: somaug-v1.0.6
  * Provides reliable mobile PWA launch, safe static caching, and offline fallback.
  *
  * SECURITY INVARIANT:
@@ -9,13 +9,17 @@
  * within IndexedDB, governed by authenticated Offline Licenses.
  */
 
-const CACHE_NAME_SHELL = "somaug-shell-v5";
-const CACHE_NAME_STATIC = "somaug-static-v5";
+const CACHE_NAME_SHELL = "somaug-shell-v6";
+const CACHE_NAME_STATIC = "somaug-static-v6";
 
 const PRECACHE_URLS = [
   "/offline.html",
   "/icon-192.png",
   "/icon-512.png",
+  "/student/offline",
+  "/student/revision",
+  "/student/progress",
+  "/student/courses",
 ];
 
 // URLs that must NEVER be touched by CacheStorage
@@ -109,7 +113,7 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         try {
           const networkResponse = await fetch(request);
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME_SHELL).then((cache) => {
               cache.put(request, responseToCache);
@@ -130,6 +134,11 @@ self.addEventListener("fetch", (event) => {
               if (readerShell) return readerShell;
             }
             const offlineLibrary = await shellCache.match("/student/offline");
+            if (offlineLibrary) return offlineLibrary;
+          }
+
+          if (url.pathname.startsWith("/student/")) {
+            const offlineLibrary = await caches.match("/student/offline");
             if (offlineLibrary) return offlineLibrary;
           }
 

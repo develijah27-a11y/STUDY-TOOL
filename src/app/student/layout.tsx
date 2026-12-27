@@ -23,6 +23,8 @@ import {
   Bell,
   BarChart3,
   Timer,
+  Layers,
+  WifiOff,
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage } from "@/lib/offline/offline-storage";
@@ -54,6 +56,8 @@ export default function StudentLayout({
   const [walletBalance, setWalletBalance] = useState<number>(0);
   const [offlineCount, setOfflineCount] = useState<number>(0);
   const [notesCount, setNotesCount] = useState<number>(0);
+  const [isOnline, setIsOnline] = useState<boolean>(true);
+  const [offlineSessionOnly, setOfflineSessionOnly] = useState<boolean>(false);
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -74,10 +78,20 @@ export default function StudentLayout({
 
   // Load student session, wallet, offline materials & revision notes count
   useEffect(() => {
+    if (typeof navigator !== "undefined") {
+      setIsOnline(navigator.onLine);
+    }
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    let cachedStudentId = "";
     try {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         const u = JSON.parse(cached);
+        if (u.id) cachedStudentId = u.id;
         const resolvedInst = getInstitutionName(u.institutionName || u.institutionId);
         setStudent({
           id: u.id || "student",
@@ -90,76 +104,107 @@ export default function StudentLayout({
       }
     } catch { }
 
+    const isOfflineCapableRoute =
+      pathname === "/student/offline" ||
+      pathname.startsWith("/student/read/") ||
+      pathname === "/student/revision" ||
+      pathname === "/student/progress";
+
     async function fetchSessionData() {
-      try {
-        const res = await fetch("/api/auth/session", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.user) {
-            if (data.user.role === "lecturer") {
-              window.location.replace("/lecturer/dashboard");
-              return;
-            }
-            if (data.user.role === "admin" || data.user.role === "co_admin") {
-              window.location.replace("/admin/dashboard");
-              return;
-            }
-            const resolvedInst = getInstitutionName(data.user.institutionName || data.user.institutionId);
-            setStudent((prev) => ({
-              id: data.user.id,
-              fullName: data.user.fullName || "Student",
-              email: data.user.email || "",
-              institutionName: resolvedInst,
-              avatarUrl: data.user.avatarUrl || prev.avatarUrl,
-              verificationStatus: data.user.verificationStatus,
-            }));
+      let activeStudentId = cachedStudentId;
+      const browserOnline = typeof navigator === "undefined" ? true : navigator.onLine;
 
-            // Merge with existing localStorage without overwriting student details
-            try {
-              const existingStr = localStorage.getItem("somaug_user_session");
-              const existing = existingStr ? JSON.parse(existingStr) : {};
-              const merged = {
-                ...existing,
-                ...data.user,
+      if (!browserOnline) {
+        setOfflineSessionOnly(true);
+      } else {
+        try {
+          const res = await fetch("/api/auth/session", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.user) {
+              setOfflineSessionOnly(false);
+              if (data.user.role === "lecturer") {
+                window.location.replace("/lecturer/dashboard");
+                return;
+              }
+              if (data.user.role === "admin" || data.user.role === "co_admin") {
+                window.location.replace("/admin/dashboard");
+                return;
+              }
+              activeStudentId = data.user.id;
+              const resolvedInst = getInstitutionName(data.user.institutionName || data.user.institutionId);
+              setStudent((prev) => ({
+                id: data.user.id,
+                fullName: data.user.fullName || "Student",
+                email: data.user.email || "",
                 institutionName: resolvedInst,
-                programme: getProgrammeName(data.user.programme || data.user.programmeId || existing.programme || existing.programmeId),
-              };
-              localStorage.setItem("somaug_user_session", JSON.stringify(merged));
-            } catch { }
+                avatarUrl: data.user.avatarUrl || prev.avatarUrl,
+                verificationStatus: data.user.verificationStatus,
+              }));
 
-            const walRes = await fetch(
-              `/api/wallet?userId=${data.user.id}&targetUserId=${data.user.id}&walletType=student`
-            );
-            if (walRes.ok) {
-              const walData = await walRes.json();
-              if (walData.wallet) {
-                setWalletBalance(walData.wallet.spendableBalanceUGX ?? 0);
+              // Merge with existing localStorage without overwriting student details
+              try {
+                const existingStr = localStorage.getItem("somaug_user_session");
+                const existing = existingStr ? JSON.parse(existingStr) : {};
+                const merged = {
+                  ...existing,
+                  ...data.user,
+                  institutionName: resolvedInst,
+                  programme: getProgrammeName(data.user.programme || data.user.programmeId || existing.programme || existing.programmeId),
+                };
+                localStorage.setItem("somaug_user_session", JSON.stringify(merged));
+              } catch { }
+
+              const walRes = await fetch(
+                `/api/wallet?userId=${data.user.id}&targetUserId=${data.user.id}&walletType=student`
+              );
+              if (walRes.ok) {
+                const walData = await walRes.json();
+                if (walData.wallet) {
+                  setWalletBalance(walData.wallet.spendableBalanceUGX ?? 0);
+                }
+              }
+            } else {
+              // Server session expired or absent
+              localStorage.removeItem("somaug_user_session");
+              if (isOfflineCapableRoute) {
+                setOfflineSessionOnly(true);
+              } else {
+                window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
+                return;
               }
             }
           } else {
             localStorage.removeItem("somaug_user_session");
-            window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
-            return;
+            if (isOfflineCapableRoute) {
+              setOfflineSessionOnly(true);
+            } else {
+              window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
+              return;
+            }
           }
-        } else {
-          // Server session is invalid or expired — always clear client cache and redirect
-          localStorage.removeItem("somaug_user_session");
-          window.location.replace(`/sign-in?redirect=${encodeURIComponent(pathname)}`);
-          return;
+        } catch {
+          // Network unreachable: preserve local offline access without kicking to /sign-in
+          setOfflineSessionOnly(true);
         }
-      } catch { }
+      }
 
       try {
         const [offlineDocs, annotations] = await Promise.all([
-          offlineStorage.getAllOfflineMaterials().catch(() => []),
-          offlineStorage.getAllAnnotations().catch(() => []),
+          offlineStorage.getAllOfflineMaterials(activeStudentId || undefined).catch(() => []),
+          offlineStorage.getAllAnnotations(activeStudentId || undefined).catch(() => []),
         ]);
         setOfflineCount(offlineDocs.length);
         setNotesCount(annotations.length);
       } catch { }
     }
     fetchSessionData();
-  }, []);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [pathname]);
 
   const handleSignOut = async () => {
     localStorage.removeItem("somaug_user_session");
@@ -172,6 +217,7 @@ export default function StudentLayout({
 
   const navItems = [
     { href: "/student/dashboard", label: "Dashboard", icon: Home },
+    { href: "/student/courses", label: "Course Units", icon: Layers },
     { href: "/catalogue", label: "Explore", icon: Compass },
     { href: "/student/library", label: "My Library", icon: BookOpen },
     {
@@ -463,6 +509,26 @@ export default function StudentLayout({
 
       {/* Main Content Pane (Independent Scrolling, no bottom nav clutter) */}
       <main className="dashboard-main-scroll overscroll-contain overflow-x-hidden pb-8">
+        {offlineSessionOnly && (
+          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-semibold">
+              <WifiOff className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+              <span>
+                {!isOnline
+                  ? "Offline Mode — Reading downloaded materials & local study notes. Purchases and new downloads require internet."
+                  : "Online session expired — You can still read your downloaded materials. Sign in to sync notes or make purchases."}
+              </span>
+            </div>
+            {isOnline && (
+              <Link
+                href={`/sign-in?redirect=${encodeURIComponent(pathname)}`}
+                className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1 font-bold text-[11px] transition shrink-0"
+              >
+                Sign In to Reconnect
+              </Link>
+            )}
+          </div>
+        )}
         {children}
       </main>
 

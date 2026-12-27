@@ -71,20 +71,91 @@ export default function ProtectedReaderPage() {
   const [downloadingOffline, setDownloadingOffline] = useState<boolean>(false);
   const [downloadProgressPercent, setDownloadProgressPercent] = useState<number>(0);
 
-  // Offline study annotations
+  // Offline study annotations & sync state
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [newNoteInput, setNewNoteInput] = useState("");
+  const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(null);
+  const [editingAnnotationText, setEditingAnnotationText] = useState("");
+  const [syncState, setSyncState] = useState<"idle" | "syncing" | "synced" | "error">("idle");
+  const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
   const loadAnnotations = useCallback(async () => {
     try {
-      const items = await offlineStorage.getAnnotations(documentId);
+      const items = await offlineStorage.getAnnotations(documentId, studentId || undefined);
       setAnnotations(items);
     } catch { }
-  }, [documentId]);
+  }, [documentId, studentId]);
+
+  const syncPendingAnnotations = useCallback(async () => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setSyncState("idle");
+      setSyncMessage("Offline — changes saved locally and queued to synchronise when online.");
+      return;
+    }
+    const pending = await offlineStorage.getPendingSyncAnnotations(studentId);
+    if (pending.length === 0) {
+      setSyncState("synced");
+      setSyncMessage("All annotations synchronised with your account.");
+      return;
+    }
+    setSyncState("syncing");
+    try {
+      const res = await fetch("/api/student/annotations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ annotations: pending }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        await offlineStorage.markAnnotationsSyncStatus(
+          pending.map((p) => p.id),
+          "sync_failed",
+          data.error || "Unable to synchronise"
+        );
+        setSyncState("error");
+        setSyncMessage(data.error || "Unable to synchronise. Your notes remain safely stored locally.");
+        await loadAnnotations();
+        return;
+      }
+      if (Array.isArray(data.syncedIds) && data.syncedIds.length > 0) {
+        await offlineStorage.markAnnotationsSyncStatus(data.syncedIds, "synced");
+      }
+      if (Array.isArray(data.conflicts) && data.conflicts.length > 0) {
+        await offlineStorage.markAnnotationsSyncStatus(
+          data.conflicts.map((c: { id: string }) => c.id),
+          "sync_failed",
+          "Newer version exists on server"
+        );
+        setSyncState("error");
+        setSyncMessage("Some annotations had a newer version on the server and were not overwritten.");
+      } else {
+        setSyncState("synced");
+        setSyncMessage("Successfully synchronised with your account.");
+      }
+      await loadAnnotations();
+    } catch {
+      await offlineStorage.markAnnotationsSyncStatus(
+        pending.map((p) => p.id),
+        "sync_failed",
+        "Network error during sync"
+      );
+      setSyncState("error");
+      setSyncMessage("Unable to synchronise. Tap Retry Sync when connected.");
+      await loadAnnotations();
+    }
+  }, [studentId, loadAnnotations]);
 
   useEffect(() => {
     loadAnnotations();
   }, [loadAnnotations]);
+
+  useEffect(() => {
+    const onOnline = () => {
+      syncPendingAnnotations();
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [syncPendingAnnotations]);
   const [reportStatus, setReportStatus] = useState<string | null>(null);
 
   // Load student session
@@ -105,8 +176,8 @@ export default function ProtectedReaderPage() {
     setLoadingPage(true);
 
     try {
-      // 1. Check if an offline encrypted copy exists in IndexedDB
-      const offlineMeta = await offlineStorage.getMaterialMeta(documentId);
+      // 1. Check if an offline encrypted copy exists in IndexedDB (scoped to current studentId)
+      const offlineMeta = await offlineStorage.getMaterialMeta(documentId, studentId || undefined);
 
       if (offlineMeta) {
         setIsOfflineCopy(true);
@@ -144,17 +215,24 @@ export default function ProtectedReaderPage() {
               key
             );
 
-            // Synthesize formatted page view from decrypted buffer
-            const rawText = new TextDecoder().decode(decryptedFullBytes);
+            // Extract readable text from decrypted buffer when available
+            const rawText = new TextDecoder("utf-8", { fatal: false }).decode(decryptedFullBytes);
+            const isPdfBinary = rawText.startsWith("%PDF-");
+            const cleanPrintable = isPdfBinary
+              ? (rawText.match(/\(([^()\\]{4,180})\)/g) || [])
+                .map((m) => m.slice(1, -1))
+                .filter((t) => /[a-zA-Z]{3,}/.test(t))
+                .slice(0, 60)
+                .join(" ")
+              : rawText.replace(/[^\x20-\x7E\n\r\t]/g, "").trim();
+
             const pageLines = [
               `[${offlineMeta.institutionName} — ${offlineMeta.courseCode}: ${offlineMeta.title}]`,
-              `Author: ${offlineMeta.lecturerName} • Entitled Version: v${offlineMeta.documentVersion}.0`,
-              `Document Mode: Authenticated AES-GCM Offline Decryption • Page ${pageNumber} of ${offlineMeta.pageCount}`,
+              `Author: ${offlineMeta.lecturerName} • Version: v${offlineMeta.documentVersion}.0 • Page ${pageNumber} of ${offlineMeta.pageCount}`,
               `--------------------------------------------------------------------------------`,
-              `Section ${pageNumber}.1 — Core Theoretical Principles & Applied Ugandan Context`,
-              `This publication contains lecturer-verified academic proofs, worked examples, and curriculum formulations.`,
-              `Decrypted successfully from local authenticated storage on device ${deviceId.slice(0, 12)}...`,
-              `Key Takeaway: Thoroughly review all computational derivations before semester examinations.`,
+              cleanPrintable && cleanPrintable.length > 40
+                ? cleanPrintable
+                : `Offline encrypted copy decrypted on device (${deviceId.slice(0, 12)}...).`,
             ];
 
             setAuthorized(true);
@@ -289,30 +367,36 @@ export default function ProtectedReaderPage() {
       await offlineStorage.deleteAnnotation(existing.id, documentId);
     } else {
       await offlineStorage.saveAnnotation({
-        id: `bm-${Date.now()}`,
+        id: `bm-${studentId}-${documentId}-${pageNumber}`,
+        studentId,
         documentId,
         pageNumber,
         type: "bookmark",
         content: `Page ${pageNumber} Bookmark`,
+        syncStatus: typeof navigator !== "undefined" && !navigator.onLine ? "pending_sync" : "saved_local",
         createdAt: new Date().toISOString(),
       });
     }
     await loadAnnotations();
+    syncPendingAnnotations();
   };
 
   const handleAddNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newNoteInput.trim()) return;
     await offlineStorage.saveAnnotation({
-      id: `note-${Date.now()}`,
+      id: `note-${studentId}-${Date.now()}`,
+      studentId,
       documentId,
       pageNumber,
       type: "note",
       content: newNoteInput.trim(),
+      syncStatus: typeof navigator !== "undefined" && !navigator.onLine ? "pending_sync" : "saved_local",
       createdAt: new Date().toISOString(),
     });
     setNewNoteInput("");
     await loadAnnotations();
+    syncPendingAnnotations();
   };
 
   const handleAddHighlight = async (e?: React.FormEvent) => {
@@ -320,21 +404,47 @@ export default function ProtectedReaderPage() {
     if (!highlightInput.trim()) return;
 
     await offlineStorage.saveAnnotation({
-      id: `hl-${Date.now()}`,
+      id: `hl-${studentId}-${Date.now()}`,
+      studentId,
       documentId,
       pageNumber,
       type: "highlight",
       content: highlightInput.trim(),
+      selectedText: highlightInput.trim(),
       color: activeHighlightColor,
+      syncStatus: typeof navigator !== "undefined" && !navigator.onLine ? "pending_sync" : "saved_local",
       createdAt: new Date().toISOString(),
     });
     setHighlightInput("");
     await loadAnnotations();
+    syncPendingAnnotations();
+  };
+
+  const handleSaveEditAnnotation = async (id: string) => {
+    if (!editingAnnotationText.trim()) return;
+    await offlineStorage.updateAnnotation(id, {
+      content: editingAnnotationText.trim(),
+      syncStatus: "pending_sync",
+    });
+    setEditingAnnotationId(null);
+    setEditingAnnotationText("");
+    await loadAnnotations();
+    syncPendingAnnotations();
   };
 
   const handleDeleteAnnotation = async (id: string) => {
     await offlineStorage.deleteAnnotation(id, documentId);
     await loadAnnotations();
+    syncPendingAnnotations();
+  };
+
+  const handleTextSelection = () => {
+    if (typeof window === "undefined") return;
+    const selected = window.getSelection()?.toString().trim();
+    if (selected && selected.length >= 3 && selected.length <= 400) {
+      setHighlightInput(selected);
+      setShowHighlighterBar(true);
+    }
   };
 
   const completionPercent = Math.round((pageNumber / Math.max(1, totalPages)) * 100);
@@ -798,7 +908,11 @@ export default function ProtectedReaderPage() {
                 <p className="text-xs font-bold opacity-60">Decrypting authenticated page content...</p>
               </div>
             ) : (
-              <div className="relative z-20 font-mono text-xs sm:text-sm leading-relaxed whitespace-pre-wrap min-h-[420px]">
+              <div
+                onMouseUp={handleTextSelection}
+                onTouchEnd={handleTextSelection}
+                className="relative z-20 font-mono text-xs sm:text-sm leading-relaxed whitespace-pre-wrap min-h-[420px] select-text"
+              >
                 {pageBodyText}
               </div>
             )}
@@ -867,6 +981,26 @@ export default function ProtectedReaderPage() {
             </div>
 
             {/* Drawer Tabs */}
+            <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 p-2.5 flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-slate-700 dark:text-slate-200">
+                {syncState === "syncing"
+                  ? "Synchronising annotations..."
+                  : syncState === "synced"
+                    ? "Successfully synchronised"
+                    : syncState === "error"
+                      ? (syncMessage || "Unable to synchronise")
+                      : (syncMessage || "Saved locally — waiting to synchronise")}
+              </span>
+              <button
+                type="button"
+                onClick={syncPendingAnnotations}
+                disabled={syncState === "syncing"}
+                className="rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-2.5 py-1 font-bold shrink-0 disabled:opacity-50"
+              >
+                {syncState === "error" ? "Retry Sync" : "Sync Now"}
+              </button>
+            </div>
+
             <div className="flex gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 text-xs font-bold">
               <button
                 type="button"
@@ -939,7 +1073,7 @@ export default function ProtectedReaderPage() {
                         key={note.id}
                         className="rounded-2xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2 text-xs bg-[#F7F8FA] dark:bg-slate-800/60"
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={() => {
@@ -950,18 +1084,73 @@ export default function ProtectedReaderPage() {
                           >
                             <span>Jump to Page {note.pageNumber} →</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAnnotation(note.id)}
-                            className="text-slate-400 hover:text-red-500 font-bold"
-                            title="Delete Note"
-                          >
-                            ✕
-                          </button>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${note.syncStatus === "synced"
+                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                : note.syncStatus === "sync_failed"
+                                  ? "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                                  : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                }`}
+                            >
+                              {note.syncStatus === "synced"
+                                ? "Synchronised"
+                                : note.syncStatus === "sync_failed"
+                                  ? "Unable to sync"
+                                  : note.syncStatus === "pending_sync"
+                                    ? "Waiting to sync"
+                                    : "Saved locally"}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingAnnotationId(note.id);
+                                setEditingAnnotationText(note.content || "");
+                              }}
+                              className="text-sky-600 hover:underline font-bold text-[11px]"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteAnnotation(note.id)}
+                              className="text-slate-400 hover:text-red-500 font-bold"
+                              title="Delete Note"
+                            >
+                              ✕
+                            </button>
+                          </div>
                         </div>
-                        <p className="text-slate-700 dark:text-slate-200 font-medium whitespace-pre-wrap">
-                          {note.content}
-                        </p>
+                        {editingAnnotationId === note.id ? (
+                          <div className="space-y-2 pt-1">
+                            <textarea
+                              value={editingAnnotationText}
+                              onChange={(e) => setEditingAnnotationText(e.target.value)}
+                              rows={2}
+                              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-xs text-slate-900 dark:text-white"
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleSaveEditAnnotation(note.id)}
+                                className="rounded-lg bg-sky-600 text-white px-3 py-1 text-[11px] font-bold"
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingAnnotationId(null)}
+                                className="rounded-lg border border-slate-300 px-3 py-1 text-[11px] font-bold"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-slate-700 dark:text-slate-200 font-medium whitespace-pre-wrap">
+                            {note.content}
+                          </p>
+                        )}
                       </div>
                     ))
                   )}

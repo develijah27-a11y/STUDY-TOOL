@@ -11,18 +11,25 @@ import { OfflineLicense } from "@/lib/offline/offline-license";
 
 export interface OfflineMaterialMeta {
   documentId: string;
+  studentId?: string;
   title: string;
   lecturerName: string;
   institutionName: string;
   courseCode: string;
+  courseName?: string;
   pageCount: number;
   fileSizeBytes: number;
   documentVersion: number;
+  availableVersion?: number;
   downloadedAt: string;
+  lastUpdatedAt?: string;
   lastReadPage: number;
   totalChunks: number;
   licenseId: string;
   keyHex: string; // Wrapped / derived decryption key for this material
+  downloadStatus?: "completed" | "failed" | "paused" | "downloading";
+  downloadError?: string;
+  completedChunks?: number;
 }
 
 export interface ReadingProgressRecord {
@@ -41,7 +48,7 @@ export interface StorageEstimateResult {
 }
 
 const DB_NAME = "SomaUG_OfflineStore_v1";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 class OfflineStorageManager {
   private dbPromise: Promise<IDBDatabase> | null = null;
@@ -79,6 +86,13 @@ class OfflineStorageManager {
 
         if (!db.objectStoreNames.contains("download_sessions")) {
           db.createObjectStore("download_sessions", { keyPath: "documentId" });
+        }
+
+        if (!db.objectStoreNames.contains("annotations")) {
+          const annStore = db.createObjectStore("annotations", { keyPath: "id" });
+          annStore.createIndex("by_document", "documentId", { unique: false });
+          annStore.createIndex("by_student", "studentId", { unique: false });
+          annStore.createIndex("by_sync_status", "syncStatus", { unique: false });
         }
       };
 
@@ -157,24 +171,41 @@ class OfflineStorageManager {
     });
   }
 
-  public async getMaterialMeta(documentId: string): Promise<OfflineMaterialMeta | null> {
+  public async getMaterialMeta(
+    documentId: string,
+    studentId?: string
+  ): Promise<OfflineMaterialMeta | null> {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction("offline_materials", "readonly");
       const store = tx.objectStore("offline_materials");
       const request = store.get(documentId);
-      request.onsuccess = () => resolve(request.result || null);
+      request.onsuccess = () => {
+        const res: OfflineMaterialMeta | null = request.result || null;
+        if (res && studentId && res.studentId && res.studentId !== studentId) {
+          resolve(null);
+          return;
+        }
+        resolve(res);
+      };
       request.onerror = () => reject(request.error);
     });
   }
 
-  public async getAllOfflineMaterials(): Promise<OfflineMaterialMeta[]> {
+  public async getAllOfflineMaterials(studentId?: string): Promise<OfflineMaterialMeta[]> {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction("offline_materials", "readonly");
       const store = tx.objectStore("offline_materials");
       const request = store.getAll();
-      request.onsuccess = () => resolve(request.result || []);
+      request.onsuccess = () => {
+        const all: OfflineMaterialMeta[] = request.result || [];
+        if (studentId) {
+          resolve(all.filter((m) => !m.studentId || m.studentId === studentId));
+        } else {
+          resolve(all);
+        }
+      };
       request.onerror = () => reject(request.error);
     });
   }
@@ -342,72 +373,264 @@ class OfflineStorageManager {
     return false;
   }
 
-  // --- Offline Study Annotations, Notes & Bookmarks ---
+  // --- Offline Study Annotations, Notes & Bookmarks (IndexedDB + Sync Queue) ---
 
-  public async getAnnotations(documentId: string): Promise<StudyAnnotation[]> {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = localStorage.getItem(`somaug_annotations_${documentId}`);
-      if (raw) {
-        return JSON.parse(raw);
-      }
-    } catch {}
-    return [];
-  }
-
-  public async saveAnnotation(annotation: StudyAnnotation): Promise<void> {
+  private async migrateLegacyLocalStorageAnnotations(): Promise<void> {
     if (typeof window === "undefined") return;
     try {
-      const existing = await this.getAnnotations(annotation.documentId);
-      const filtered = existing.filter((a) => a.id !== annotation.id);
-      filtered.push(annotation);
-      localStorage.setItem(`somaug_annotations_${annotation.documentId}`, JSON.stringify(filtered));
-    } catch {}
-  }
-
-  public async deleteAnnotation(id: string, documentId: string): Promise<void> {
-    if (typeof window === "undefined") return;
-    try {
-      const existing = await this.getAnnotations(documentId);
-      const filtered = existing.filter((a) => a.id !== id);
-      localStorage.setItem(`somaug_annotations_${documentId}`, JSON.stringify(filtered));
-    } catch {}
-  }
-
-  public async getAllAnnotations(): Promise<StudyAnnotation[]> {
-    if (typeof window === "undefined") return [];
-    try {
-      const results: StudyAnnotation[] = [];
+      const migratedFlag = localStorage.getItem("somaug_annotations_idb_migrated");
+      if (migratedFlag === "1") return;
+      const keysToMigrate: string[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith("somaug_annotations_")) {
+        if (key && key.startsWith("somaug_annotations_") && key !== "somaug_annotations_idb_migrated") {
+          keysToMigrate.push(key);
+        }
+      }
+      if (keysToMigrate.length > 0) {
+        const db = await this.getDB();
+        const tx = db.transaction("annotations", "readwrite");
+        const store = tx.objectStore("annotations");
+        for (const key of keysToMigrate) {
           const raw = localStorage.getItem(key);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              results.push(...parsed);
+              for (const item of parsed) {
+                if (item && item.id) {
+                  store.put({
+                    ...item,
+                    syncStatus: item.syncStatus || "pending_sync",
+                    updatedAt: item.updatedAt || item.createdAt || new Date().toISOString(),
+                    version: item.version || 1,
+                  });
+                }
+              }
             }
           }
+          localStorage.removeItem(key);
         }
+        await new Promise<void>((res) => {
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
       }
-      return results.sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-    } catch {}
-    return [];
+      localStorage.setItem("somaug_annotations_idb_migrated", "1");
+    } catch { }
+  }
+
+  public async getAnnotations(documentId: string, studentId?: string): Promise<StudyAnnotation[]> {
+    if (typeof window === "undefined") return [];
+    await this.migrateLegacyLocalStorageAnnotations();
+    try {
+      const db = await this.getDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("annotations", "readonly");
+        const store = tx.objectStore("annotations");
+        const index = store.index("by_document");
+        const req = index.getAll(IDBKeyRange.only(documentId));
+        req.onsuccess = () => {
+          const list: StudyAnnotation[] = req.result || [];
+          resolve(
+            list
+              .filter((a) => !a.deletedAt && (!studentId || !a.studentId || a.studentId === studentId))
+              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          );
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  public async saveAnnotation(annotation: StudyAnnotation): Promise<StudyAnnotation> {
+    if (typeof window === "undefined") return annotation;
+    await this.migrateLegacyLocalStorageAnnotations();
+    const now = new Date().toISOString();
+    const record: StudyAnnotation = {
+      ...annotation,
+      updatedAt: annotation.updatedAt || now,
+      version: annotation.version || 1,
+      syncStatus: annotation.syncStatus || (typeof navigator !== "undefined" && !navigator.onLine ? "pending_sync" : "saved_local"),
+    };
+    const db = await this.getDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("annotations", "readwrite");
+      tx.objectStore("annotations").put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return record;
+  }
+
+  public async updateAnnotation(
+    id: string,
+    updates: Partial<Pick<StudyAnnotation, "content" | "title" | "color" | "syncStatus" | "syncError">>
+  ): Promise<StudyAnnotation | null> {
+    if (typeof window === "undefined") return null;
+    const db = await this.getDB();
+    const existing: StudyAnnotation | null = await new Promise((resolve, reject) => {
+      const tx = db.transaction("annotations", "readonly");
+      const req = tx.objectStore("annotations").get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    if (!existing) return null;
+    const updated: StudyAnnotation = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date().toISOString(),
+      version: (existing.version || 1) + 1,
+      syncStatus: updates.syncStatus || "pending_sync",
+    };
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("annotations", "readwrite");
+      tx.objectStore("annotations").put(updated);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return updated;
+  }
+
+  public async deleteAnnotation(id: string, _documentId: string): Promise<void> {
+    if (typeof window === "undefined") return;
+    await this.migrateLegacyLocalStorageAnnotations();
+    const db = await this.getDB();
+    const existing: StudyAnnotation | null = await new Promise((resolve) => {
+      const tx = db.transaction("annotations", "readonly");
+      const req = tx.objectStore("annotations").get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+
+    if (existing && existing.studentId && existing.syncStatus === "synced") {
+      // Soft-delete tombstone so deletion also syncs cleanly when online
+      const tombstone: StudyAnnotation = {
+        ...existing,
+        deletedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        version: (existing.version || 1) + 1,
+        syncStatus: "pending_sync",
+      };
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("annotations", "readwrite");
+        tx.objectStore("annotations").put(tombstone);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      return;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("annotations", "readwrite");
+      tx.objectStore("annotations").delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  public async getPendingSyncAnnotations(studentId: string): Promise<StudyAnnotation[]> {
+    if (typeof window === "undefined") return [];
+    await this.migrateLegacyLocalStorageAnnotations();
+    try {
+      const db = await this.getDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("annotations", "readonly");
+        const req = tx.objectStore("annotations").getAll();
+        req.onsuccess = () => {
+          const all: StudyAnnotation[] = req.result || [];
+          resolve(
+            all.filter(
+              (a) =>
+                (!a.studentId || a.studentId === studentId) &&
+                (a.syncStatus === "pending_sync" ||
+                  a.syncStatus === "saved_local" ||
+                  a.syncStatus === "sync_failed")
+            )
+          );
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  public async markAnnotationsSyncStatus(
+    ids: string[],
+    syncStatus: AnnotationSyncStatus,
+    syncError?: string
+  ): Promise<void> {
+    if (typeof window === "undefined" || ids.length === 0) return;
+    const db = await this.getDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction("annotations", "readwrite");
+      const store = tx.objectStore("annotations");
+      for (const id of ids) {
+        const req = store.get(id);
+        req.onsuccess = () => {
+          const item: StudyAnnotation | undefined = req.result;
+          if (!item) return;
+          if (item.deletedAt && syncStatus === "synced") {
+            store.delete(id);
+          } else {
+            store.put({
+              ...item,
+              syncStatus,
+              syncError: syncError || undefined,
+            });
+          }
+        };
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  public async getAllAnnotations(studentId?: string): Promise<StudyAnnotation[]> {
+    if (typeof window === "undefined") return [];
+    await this.migrateLegacyLocalStorageAnnotations();
+    try {
+      const db = await this.getDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("annotations", "readonly");
+        const req = tx.objectStore("annotations").getAll();
+        req.onsuccess = () => {
+          const all: StudyAnnotation[] = req.result || [];
+          resolve(
+            all
+              .filter((a) => !a.deletedAt && (!studentId || !a.studentId || a.studentId === studentId))
+              .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+          );
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      return [];
+    }
   }
 }
 
+export type AnnotationSyncStatus = "saved_local" | "pending_sync" | "synced" | "sync_failed";
+
 export interface StudyAnnotation {
   id: string;
+  studentId?: string;
   documentId: string;
   pageNumber: number;
   type: "bookmark" | "note" | "highlight" | "photo";
   content?: string;
+  selectedText?: string;
   title?: string;
   imageUrl?: string;
   color?: string;
+  syncStatus?: AnnotationSyncStatus;
+  syncError?: string;
+  version?: number;
   createdAt: string;
+  updatedAt?: string;
+  deletedAt?: string;
 }
 
 export const offlineStorage = new OfflineStorageManager();

@@ -7,39 +7,42 @@ import OfflineLibraryView from "@/components/offline/offline-library-view";
 
 export default function StudentOfflinePage() {
   const [studentId, setStudentId] = useState("");
-  const [studentName, setStudentName] = useState("Student");
+  const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
+    if (typeof navigator !== "undefined") {
+      setIsOffline(!navigator.onLine);
+    }
+
     let currentId = "";
     try {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         const u = JSON.parse(cached);
         if (u.id) currentId = u.id;
-        if (u.fullName) setStudentName(u.fullName);
       }
     } catch { }
 
-    if (!currentId) {
-      fetch("/api/auth/session")
-        .then((res) => {
-          if (res.ok) return res.json();
-          window.location.href = "/sign-in?redirect=/student/offline";
-        })
-        .then((data) => {
-          if (data?.user?.id) {
-            setStudentId(data.user.id);
-            if (data.user.fullName) setStudentName(data.user.fullName);
-          } else {
-            window.location.href = "/sign-in?redirect=/student/offline";
-          }
-        })
-        .catch(() => {
-          window.location.href = "/sign-in?redirect=/student/offline";
-        });
-    } else {
+    if (currentId) {
       setStudentId(currentId);
+      return;
     }
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      // Offline without active session cache: do NOT redirect to /sign-in
+      return;
+    }
+
+    fetch("/api/auth/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user?.id) {
+          setStudentId(data.user.id);
+        }
+      })
+      .catch(() => {
+        // Offline or network error: keep Offline Library open
+      });
   }, []);
 
   return (

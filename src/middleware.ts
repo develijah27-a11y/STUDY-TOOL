@@ -74,6 +74,8 @@ export async function middleware(request: NextRequest) {
   });
 
   const pathname = request.nextUrl.pathname;
+  const isOfflineCapableStudentShell =
+    pathname === "/student/offline" || pathname.startsWith("/student/read/");
   const isStudentRoute = pathname.startsWith("/student");
   const isLecturerDashboard =
     pathname.startsWith("/lecturer/dashboard") ||
@@ -81,7 +83,8 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/lecturer/support") ||
     pathname.startsWith("/lecturer/verify");
   const isAdminRoute = pathname.startsWith("/admin");
-  const isProtectedRoute = isStudentRoute || isLecturerDashboard || isAdminRoute;
+  const isProtectedRoute =
+    (isStudentRoute && !isOfflineCapableStudentShell) || isLecturerDashboard || isAdminRoute;
 
   // 1. Cryptographic Edge Verification: Check primary SomaUG session cookie
   const sessionCookie = request.cookies.get("somaug_session")?.value;

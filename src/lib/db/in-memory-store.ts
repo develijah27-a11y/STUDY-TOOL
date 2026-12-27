@@ -21,6 +21,9 @@ import {
   SupportTicket,
   PlatformAnnouncement,
   WebsiteContentConfig,
+  QuizQuestion,
+  QuizAttempt,
+  FlashcardItem,
 } from "@/types/domain";
 import {
   LedgerAccount,
@@ -107,6 +110,9 @@ class MarketplaceStore {
   readingProgress: ReadingProgress[] = [];
   bookmarks: Bookmark[] = [];
   personalNotes: PersonalNote[] = [];
+  quizQuestions: QuizQuestion[] = [];
+  quizAttempts: QuizAttempt[] = [];
+  flashcards: FlashcardItem[] = [];
 
   // Financial Ledger & Wallets
   ledgerAccounts: LedgerAccount[] = [];
@@ -595,6 +601,49 @@ class MarketplaceStore {
     mergeById(this.institutions, buildUgandaInstitutions(now));
     mergeById(this.programmes, buildUgandaProgrammes(now));
     mergeById(this.courses, buildUgandaCourseUnits(now));
+
+    this.quizQuestions = [
+      {
+        id: "qq-csc2101-1",
+        courseUnitId: "course-csc2101",
+        questionText: "What is the worst-case time complexity of binary search on a sorted array of n elements?",
+        options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        correctOptionIndex: 1,
+        explanation: "Binary search halves the remaining search interval on each comparison, yielding O(log n) worst-case time.",
+        sourceLabel: "practice_bank",
+        createdAt: now,
+      },
+      {
+        id: "qq-csc2101-2",
+        courseUnitId: "course-csc2101",
+        questionText: "Which data structure follows Last-In, First-Out (LIFO) ordering?",
+        options: ["Queue", "Stack", "Hash Table", "Min-Heap"],
+        correctOptionIndex: 1,
+        explanation: "A stack pushes and pops elements from the top, enforcing Last-In, First-Out (LIFO).",
+        sourceLabel: "practice_bank",
+        createdAt: now,
+      },
+      {
+        id: "qq-csc2201-1",
+        courseUnitId: "course-csc2201",
+        questionText: "Which SQL constraint uniquely identifies each row in a relational table and disallows NULL?",
+        options: ["FOREIGN KEY", "PRIMARY KEY", "CHECK", "DEFAULT"],
+        correctOptionIndex: 1,
+        explanation: "A PRIMARY KEY enforces both uniqueness and NOT NULL on the key column(s).",
+        sourceLabel: "practice_bank",
+        createdAt: now,
+      },
+      {
+        id: "qq-bis2104-1",
+        courseUnitId: "course-bis2104",
+        questionText: "In double-entry accounting, an increase in an asset account is recorded as a:",
+        options: ["Credit", "Debit", "Revenue", "Liability"],
+        correctOptionIndex: 1,
+        explanation: "Assets carry a normal debit balance; increases are debited and decreases are credited.",
+        sourceLabel: "practice_bank",
+        createdAt: now,
+      },
+    ];
 
     // 5. Default Users (Student, Approved Lecturer, Pending Lecturer, Admin)
     this.profiles = [

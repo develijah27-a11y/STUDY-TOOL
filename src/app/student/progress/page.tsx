@@ -18,6 +18,8 @@ export default function RevisionProgressPage() {
   const [entitlements, setEntitlements] = useState<EntitlementProgress[]>([]);
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [offlineCount, setOfflineCount] = useState(0);
+  const [quizAttemptsCount, setQuizAttemptsCount] = useState(0);
+  const [flashcardsReviewedCount, setFlashcardsReviewedCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -33,8 +35,8 @@ export default function RevisionProgressPage() {
     async function loadProgress() {
       try {
         const [annots, offlineDocs] = await Promise.all([
-          offlineStorage.getAllAnnotations().catch(() => []),
-          offlineStorage.getAllOfflineMaterials().catch(() => []),
+          offlineStorage.getAllAnnotations(userId || undefined).catch(() => []),
+          offlineStorage.getAllOfflineMaterials(userId || undefined).catch(() => []),
         ]);
         setAnnotations(annots);
         setOfflineCount(offlineDocs.length);
@@ -42,14 +44,28 @@ export default function RevisionProgressPage() {
         if (userId) {
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), 5000);
-          const res = await fetch(`/api/student/dashboard?studentId=${encodeURIComponent(userId)}`, {
-            signal: controller.signal,
-          });
+          const [dashRes, learnRes] = await Promise.all([
+            fetch(`/api/student/dashboard?studentId=${encodeURIComponent(userId)}`, {
+              signal: controller.signal,
+            }).catch(() => null),
+            fetch("/api/student/learning", { signal: controller.signal }).catch(() => null),
+          ]);
           clearTimeout(timer);
-          if (res.ok) {
-            const data = await res.json();
+          if (dashRes && dashRes.ok) {
+            const data = await dashRes.json();
             if (Array.isArray(data.entitlements)) {
               setEntitlements(data.entitlements);
+            }
+          }
+          if (learnRes && learnRes.ok) {
+            const learnData = await learnRes.json();
+            if (Array.isArray(learnData.quizAttempts)) {
+              setQuizAttemptsCount(learnData.quizAttempts.length);
+            }
+            if (Array.isArray(learnData.flashcards)) {
+              setFlashcardsReviewedCount(
+                learnData.flashcards.reduce((sum: number, c: { reviewCount?: number }) => sum + (c.reviewCount || 0), 0)
+              );
             }
           }
         }
@@ -118,10 +134,11 @@ export default function RevisionProgressPage() {
 
         <div className="rounded-2xl glass-card p-4 space-y-1">
           <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span>Downloaded</span>
+            <span>Quiz &amp; Cards</span>
             <HardDrive className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
           </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">{offlineCount}</div>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">{quizAttemptsCount}</div>
+          <p className="text-[11px] text-slate-500">{flashcardsReviewedCount} card reviews • {offlineCount} offline</p>
         </div>
       </div>
 

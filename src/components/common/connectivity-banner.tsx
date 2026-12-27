@@ -93,7 +93,7 @@ export default function ConnectivityBanner() {
         <div className="flex items-center gap-3">
           {!network.isOnline && (
             <Link
-              href="/student/library"
+              href="/student/offline"
               className="inline-flex items-center gap-1 rounded-lg bg-orange-500 hover:bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white transition shadow-xs"
             >
               <BookOpen className="h-3 w-3" />

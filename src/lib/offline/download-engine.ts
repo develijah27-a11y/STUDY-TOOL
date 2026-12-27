@@ -178,6 +178,30 @@ export class ResumableDownloadEngine {
       // Save signed license immediately to offline storage
       await offlineStorage.saveLicense(license);
 
+      // Register in-progress download metadata so failed/interrupted downloads remain visible & retryable
+      const nowIso = new Date().toISOString();
+      const baseMeta: OfflineMaterialMeta = {
+        documentId: materialMeta.id,
+        studentId,
+        title: materialMeta.title,
+        lecturerName: materialMeta.lecturerName,
+        institutionName: materialMeta.institutionName,
+        courseCode: materialMeta.courseCode,
+        pageCount: materialMeta.pageCount,
+        fileSizeBytes: materialMeta.fileSizeBytes,
+        documentVersion: materialMeta.documentVersion,
+        availableVersion: materialMeta.documentVersion,
+        downloadedAt: nowIso,
+        lastUpdatedAt: nowIso,
+        lastReadPage: 1,
+        totalChunks,
+        licenseId: license.licenseId,
+        keyHex: derivedKeyHex,
+        downloadStatus: "downloading",
+        completedChunks: 0,
+      };
+      await offlineStorage.saveMaterialMeta(baseMeta);
+
       // 2. Discover already completed chunks from IndexedDB (Resumption Support)
       const existingCompleted = await offlineStorage.getCompletedChunkIndices(documentId);
       const completedSet = new Set(existingCompleted);
@@ -285,9 +309,10 @@ export class ResumableDownloadEngine {
         }
       }
 
-      // 4. Save material metadata to register in Offline Library
+      // 4. Save completed material metadata to register in Offline Library
       const offlineMeta: OfflineMaterialMeta = {
         documentId: materialMeta.id,
+        studentId,
         title: materialMeta.title,
         lecturerName: materialMeta.lecturerName,
         institutionName: materialMeta.institutionName,
@@ -295,14 +320,19 @@ export class ResumableDownloadEngine {
         pageCount: materialMeta.pageCount,
         fileSizeBytes: materialMeta.fileSizeBytes,
         documentVersion: materialMeta.documentVersion,
+        availableVersion: materialMeta.documentVersion,
         downloadedAt: new Date().toISOString(),
+        lastUpdatedAt: new Date().toISOString(),
         lastReadPage: 1,
         totalChunks,
         licenseId: license.licenseId,
         keyHex: derivedKeyHex,
+        downloadStatus: "completed",
+        completedChunks: totalChunks,
       };
 
       await offlineStorage.saveMaterialMeta(offlineMeta);
+      offlineStorage.requestPersistentStorage().catch(() => {});
 
       this.activeControllers.delete(documentId);
       performanceMonitor.recordDownloadCompleted();
@@ -321,7 +351,29 @@ export class ResumableDownloadEngine {
       if (abortController.signal.aborted) {
         return;
       }
-      const message = err instanceof Error ? err.message : "Download interrupted";
+      const isQuotaError =
+        err instanceof Error &&
+        (err.name === "QuotaExceededError" || /quota|storage/i.test(err.message));
+      const message = isQuotaError
+        ? "Device storage is full. Remove unused downloads in your Offline Library and retry."
+        : err instanceof Error
+          ? err.message
+          : "Download interrupted";
+
+      // Persist failed state so student can see and retry in Offline Library
+      try {
+        const existingMeta = await offlineStorage.getMaterialMeta(documentId, studentId);
+        if (existingMeta && existingMeta.downloadStatus !== "completed") {
+          const completed = await offlineStorage.getCompletedChunkIndices(documentId);
+          await offlineStorage.saveMaterialMeta({
+            ...existingMeta,
+            downloadStatus: "failed",
+            downloadError: message,
+            completedChunks: completed.length,
+          });
+        }
+      } catch { }
+
       this.emitProgress({
         documentId,
         status: "failed",
@@ -332,7 +384,7 @@ export class ResumableDownloadEngine {
         totalChunks: 0,
         error: message,
       });
-      throw err;
+      throw new Error(message);
     }
   }
 }
