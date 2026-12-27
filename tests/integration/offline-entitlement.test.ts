@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
+import { createSessionToken } from "@/lib/auth/user-store";
 import { POST as downloadAuthHandler } from "@/app/api/documents/[id]/download-auth/route";
 import { GET as chunkHandler } from "@/app/api/documents/[id]/encrypted-chunks/[chunkIndex]/route";
 import { POST as renewLicenseHandler } from "@/app/api/documents/[id]/renew-license/route";
@@ -26,9 +27,20 @@ describe("Offline Encrypted Learning & Entitlement Integration Tests (Parts C, F
   const targetDocId = "doc-csc2101-notes";
   const deviceInstallationId = "dev-android-pwa-001";
 
+  const cookieForStudent = (studentId: string) =>
+    `somaug_session=${createSessionToken({
+      id: studentId,
+      role: "student",
+      email: `${studentId}@somaug.ac.ug`,
+      fullName: studentId,
+      passwordHash: "test",
+      createdAt: new Date().toISOString(),
+    })}`;
+
   it("strictly denies download authorization (HTTP 403) to a student without an active purchase entitlement", async () => {
     const req = new NextRequest("http://localhost:3000/api/documents/doc-csc2101-notes/download-auth", {
       method: "POST",
+      headers: { cookie: cookieForStudent(unpurchasedStudentId) },
       body: JSON.stringify({
         studentId: unpurchasedStudentId,
         deviceInstallationId,
@@ -46,6 +58,7 @@ describe("Offline Encrypted Learning & Entitlement Integration Tests (Parts C, F
   it("authorizes download for an entitled student and returns signed license, chunks manifest, and download token", async () => {
     const req = new NextRequest(`http://localhost:3000/api/documents/${targetDocId}/download-auth`, {
       method: "POST",
+      headers: { cookie: cookieForStudent(entitledStudentId) },
       body: JSON.stringify({
         studentId: entitledStudentId,
         deviceInstallationId,
@@ -77,6 +90,7 @@ describe("Offline Encrypted Learning & Entitlement Integration Tests (Parts C, F
     // 1. Obtain authorization token
     const authReq = new NextRequest(`http://localhost:3000/api/documents/${targetDocId}/download-auth`, {
       method: "POST",
+      headers: { cookie: cookieForStudent(entitledStudentId) },
       body: JSON.stringify({
         studentId: entitledStudentId,
         deviceInstallationId,
@@ -139,6 +153,7 @@ describe("Offline Encrypted Learning & Entitlement Integration Tests (Parts C, F
       `http://localhost:3000/api/documents/${targetDocId}/renew-license`,
       {
         method: "POST",
+        headers: { cookie: cookieForStudent(entitledStudentId) },
         body: JSON.stringify({
           studentId: entitledStudentId,
           deviceInstallationId,

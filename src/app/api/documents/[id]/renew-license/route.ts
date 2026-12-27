@@ -1,15 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { OfflineLicenseService } from "@/lib/offline/offline-license";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED: Sign in required to renew offline authorization." },
+        { status: 401 }
+      );
+    }
+
     const documentId = params.id;
     const body = await req.json();
-    const { studentId, deviceInstallationId } = body;
+    const { studentId: requestedStudentId, deviceInstallationId } = body;
+
+    if (requestedStudentId && requestedStudentId !== sessionUser.id && sessionUser.role !== "admin") {
+      return NextResponse.json(
+        { error: "FORBIDDEN: Cannot renew offline license for another student." },
+        { status: 403 }
+      );
+    }
+
+    const studentId = sessionUser.id;
 
     if (!studentId || !deviceInstallationId) {
       return NextResponse.json(

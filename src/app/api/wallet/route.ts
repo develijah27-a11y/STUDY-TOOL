@@ -4,6 +4,7 @@ import { dbStore } from "@/lib/db/in-memory-store";
 import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
 import { verifyUserCredentials, findUserById } from "@/lib/auth/user-store";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 import { MarzPayProvider } from "@/lib/payments/marzpay-adapter";
 import {
   persistDepositAttemptToSupabase,
@@ -23,8 +24,16 @@ function hashPin(pin: string): string {
 }
 
 export async function GET(req: NextRequest) {
+  const sessionUser = await getAuthenticatedRequestUser(req);
+  if (!sessionUser) {
+    return NextResponse.json(
+      { error: "UNAUTHORIZED: Please sign in to access your wallet." },
+      { status: 401 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
-  const callerId = searchParams.get("userId") || "user-student-1";
+  const callerId = sessionUser.id;
   const targetUserId = searchParams.get("targetUserId") || callerId;
   const walletType = (searchParams.get("walletType") || "student") as "student" | "lecturer";
   const queryType = searchParams.get("type"); // "balance" | "transactions" | "full"
@@ -33,7 +42,7 @@ export async function GET(req: NextRequest) {
 
   // Auto-register role in dbStore for dynamic users
   if (!dbStore.userRoles.has(callerId)) {
-    dbStore.userRoles.set(callerId, [walletType]);
+    dbStore.userRoles.set(callerId, [sessionUser.role === "admin" ? "admin" : walletType]);
   }
 
   const callerRoles = dbStore.userRoles.get(callerId) || [walletType];
@@ -220,12 +229,24 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED: Please sign in to perform wallet operations." },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const { action } = body;
 
     // PIN Management Actions
     if (action === "set_pin") {
       const { userId, newPin, currentPassword } = body;
+      if (userId && userId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot modify another user's PIN." }, { status: 403 });
+      }
+      const targetUserId = sessionUser.id;
       if (!newPin || !/^\d{4}$/.test(String(newPin))) {
         return NextResponse.json(
           { error: "PIN must be exactly 4 digits." },
@@ -234,7 +255,7 @@ export async function POST(req: NextRequest) {
       }
 
       // If user is setting a new PIN, verify account password if provided
-      const user = findUserById(userId);
+      const user = findUserById(targetUserId);
       if (user && currentPassword) {
         const verified = verifyUserCredentials(user.email, currentPassword);
         if (!verified) {
@@ -245,13 +266,13 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const wallet = dbStore.walletAccounts.find((w) => w.userId === userId);
+      const wallet = dbStore.walletAccounts.find((w) => w.userId === targetUserId);
       if (wallet) {
         wallet.pinHash = hashPin(String(newPin));
         wallet.pinAttempts = 0;
         wallet.isLocked = false;
         wallet.updatedAt = new Date().toISOString();
-        await persistWalletStateToSupabase(userId, wallet, {
+        await persistWalletStateToSupabase(targetUserId, wallet, {
           email: user?.email,
           fullName: user?.fullName,
         });
@@ -265,7 +286,11 @@ export async function POST(req: NextRequest) {
 
     if (action === "verify_pin") {
       const { userId, pin } = body;
-      const wallet = dbStore.walletAccounts.find((w) => w.userId === userId);
+      if (userId && userId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot verify another user's PIN." }, { status: 403 });
+      }
+      const targetUserId = sessionUser.id;
+      const wallet = dbStore.walletAccounts.find((w) => w.userId === targetUserId);
       if (!wallet) {
         return NextResponse.json({ error: "Wallet not found" }, { status: 404 });
       }
@@ -280,7 +305,7 @@ export async function POST(req: NextRequest) {
       const hashedInput = hashPin(String(pin || ""));
       if (wallet.pinHash && wallet.pinHash === hashedInput) {
         wallet.pinAttempts = 0;
-        await persistWalletStateToSupabase(userId, wallet);
+        await persistWalletStateToSupabase(targetUserId, wallet);
         return NextResponse.json({ success: true, verified: true });
       }
 
@@ -288,14 +313,14 @@ export async function POST(req: NextRequest) {
       wallet.pinAttempts = (wallet.pinAttempts || 0) + 1;
       if (wallet.pinAttempts >= 5) {
         wallet.isLocked = true;
-        await persistWalletStateToSupabase(userId, wallet);
+        await persistWalletStateToSupabase(targetUserId, wallet);
         return NextResponse.json(
           { error: "PIN locked after 5 failed attempts. Please reset your PIN." },
           { status: 423 }
         );
       }
 
-      await persistWalletStateToSupabase(userId, wallet);
+      await persistWalletStateToSupabase(targetUserId, wallet);
 
       return NextResponse.json(
         {
@@ -307,7 +332,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "deposit_initiate") {
-      const targetStudentId = body.studentId || "user-student-1";
+      if (body.studentId && body.studentId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot initiate deposit for another user." }, { status: 403 });
+      }
+      const targetStudentId = sessionUser.id;
       const studentUser = findUserById(targetStudentId);
       await syncWalletAndEntitlementsFromSupabase(targetStudentId, "student", {
         email: studentUser?.email,
@@ -415,7 +443,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "purchase_document") {
-      const targetStudentId = body.studentId || "user-student-1";
+      if (body.studentId && body.studentId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot purchase on behalf of another student." }, { status: 403 });
+      }
+      const targetStudentId = sessionUser.id;
       const studentUser = findUserById(targetStudentId);
       dbStore.loadCustomDocuments();
       await syncDocumentsFromSupabase();
@@ -488,7 +519,10 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "student_withdraw") {
-      const targetStudentId = body.studentId || "user-student-1";
+      if (body.studentId && body.studentId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot withdraw from another student's wallet." }, { status: 403 });
+      }
+      const targetStudentId = sessionUser.id;
       const studentUser = findUserById(targetStudentId);
       await syncWalletAndEntitlementsFromSupabase(targetStudentId, "student", {
         email: studentUser?.email,
@@ -514,7 +548,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "lecturer_payout") {
-      const targetLecturerId = body.lecturerId || "lec-1";
+      const lecForSession = dbStore.lecturerProfiles.find((l) => l.userId === sessionUser.id);
+      const targetLecturerId = body.lecturerId || lecForSession?.id || "lec-1";
+      const targetLec = dbStore.lecturerProfiles.find((l) => l.id === targetLecturerId);
+      if (targetLec && targetLec.userId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot request payout for another lecturer." }, { status: 403 });
+      }
       const res = WalletAndLedgerService.requestLecturerPayout({
         lecturerId: targetLecturerId,
         amountUGX: Number(body.amountUGX),

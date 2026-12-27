@@ -7,12 +7,23 @@ import {
 } from "@/lib/supabase/persistence";
 import { getStorageAdapter } from "@/lib/storage/storage-adapter";
 import { extractSinglePdfPageText } from "@/lib/documents/pdf-extractor";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 
 export async function GET(req: NextRequest) {
   dbStore.loadCustomDocuments();
   await syncDocumentsFromSupabase();
+  const sessionUser = await getAuthenticatedRequestUser(req);
   const { searchParams } = new URL(req.url);
-  const userId = searchParams.get("userId") || undefined;
+  const requestedUserId = searchParams.get("userId") || undefined;
+
+  if (requestedUserId && (!sessionUser || (requestedUserId !== sessionUser.id && sessionUser.role !== "admin"))) {
+    return NextResponse.json(
+      { authorized: false, error: "UNAUTHORIZED: Invalid session for requested user." },
+      { status: sessionUser ? 403 : 401 }
+    );
+  }
+
+  const userId = sessionUser?.id;
   if (userId) {
     await syncWalletAndEntitlementsFromSupabase(userId, "student");
   }
@@ -79,8 +90,19 @@ export async function POST(req: NextRequest) {
   dbStore.loadCustomDocuments();
   await syncDocumentsFromSupabase();
   try {
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    }
+
     const body = await req.json();
-    const { action, studentId, documentId } = body;
+    const { action, studentId: requestedStudentId, documentId } = body;
+
+    if (requestedStudentId && requestedStudentId !== sessionUser.id && sessionUser.role !== "admin") {
+      return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+    }
+
+    const studentId = sessionUser.id;
 
     if (!studentId || !documentId) {
       return NextResponse.json({ error: "MISSING_PARAMETERS" }, { status: 400 });

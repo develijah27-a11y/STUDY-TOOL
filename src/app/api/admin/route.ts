@@ -3,6 +3,7 @@ import { dbStore } from "@/lib/db/in-memory-store";
 import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
 import { getAllUsers, updateUserVerification, UserVerificationStatus, findUserById, createSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/user-store";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   persistLecturerApprovalToSupabase,
@@ -46,8 +47,14 @@ function verifyAdminCaller(callerId: string): { allowed: boolean; context: UserA
 }
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const callerId = searchParams.get("adminId") || "user-admin-develijah";
+  const sessionUser = await getAuthenticatedRequestUser(req);
+  if (!sessionUser) {
+    return NextResponse.json(
+      { error: "UNAUTHORIZED: Administrator sign-in required" },
+      { status: 401 }
+    );
+  }
+  const callerId = sessionUser.id;
   const check = verifyAdminCaller(callerId);
 
   if (!check.allowed) {
@@ -164,8 +171,16 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { error: "UNAUTHORIZED: Administrator sign-in required" },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
-    const callerId = body.adminId || "user-admin-1";
+    const callerId = sessionUser.id;
     const check = verifyAdminCaller(callerId);
 
     if (!check.allowed) {

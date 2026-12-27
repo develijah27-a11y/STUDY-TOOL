@@ -1,14 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { findUserById } from "@/lib/auth/user-store";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const userId = searchParams.get("userId");
-
-  if (!userId) {
-    return NextResponse.json({ error: "userId is required" }, { status: 400 });
+  const sessionUser = await getAuthenticatedRequestUser(req);
+  if (!sessionUser) {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   }
+
+  const { searchParams } = new URL(req.url);
+  const requestedUserId = searchParams.get("userId");
+
+  if (requestedUserId && requestedUserId !== sessionUser.id && sessionUser.role !== "admin") {
+    return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+  }
+
+  const userId = sessionUser.id;
 
   const storedItems = dbStore.notifications.filter((n) => n.userId === userId);
   const user = findUserById(userId);
@@ -88,8 +96,17 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+    }
+
     const body = await req.json();
-    const { action, userId, notificationId } = body;
+    const { action, userId: requestedUserId, notificationId } = body;
+    if (requestedUserId && requestedUserId !== sessionUser.id && sessionUser.role !== "admin") {
+      return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
+    }
+    const userId = sessionUser.id;
 
     if (action === "mark_read" && notificationId) {
       const target = dbStore.notifications.find(

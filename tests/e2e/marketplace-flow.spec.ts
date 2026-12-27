@@ -74,7 +74,12 @@ test.describe("SomaUG Academic Marketplace E2E Flow", () => {
     await searchInput.fill(docTitle);
     await expect(page.getByText(docTitle).first()).toBeVisible({ timeout: 15_000 });
 
-    // 4. Deposit UGX into Student Wallet & Purchase the document
+    // 4. Sign back in as Student, Deposit UGX into Student Wallet & Purchase the document
+    const reSignIn = await request.post("/api/auth/sign-in", {
+      data: { email: studentEmail, password: "Password123!" },
+    });
+    expect(reSignIn.ok()).toBeTruthy();
+
     const depRef = `E2E-DEP-${uniqueSuffix}`;
     const initDep = await request.post("/api/wallet", {
       data: {

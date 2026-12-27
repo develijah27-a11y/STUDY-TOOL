@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { OfflineLicenseService } from "@/lib/offline/offline-license";
 import { DocumentEncryptionService } from "@/lib/crypto/document-encryption";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 import {
   syncDocumentsFromSupabase,
   syncWalletAndEntitlementsFromSupabase,
@@ -16,11 +17,28 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json(
+        { authorized: false, error: "UNAUTHORIZED: Please sign in to download materials." },
+        { status: 401 }
+      );
+    }
+
     dbStore.loadCustomDocuments();
     await syncDocumentsFromSupabase();
     const documentId = params.id;
     const body = await req.json();
-    const { studentId, deviceInstallationId } = body;
+    const { studentId: requestedStudentId, deviceInstallationId } = body;
+
+    if (requestedStudentId && requestedStudentId !== sessionUser.id && sessionUser.role !== "admin") {
+      return NextResponse.json(
+        { authorized: false, error: "FORBIDDEN: Cannot request download authorization for another user." },
+        { status: 403 }
+      );
+    }
+
+    const studentId = sessionUser.id;
 
     if (studentId) {
       await syncWalletAndEntitlementsFromSupabase(studentId, "student");
