@@ -9,13 +9,20 @@ export async function GET() {
     dbStore.programmes,
     dbStore.courses
   );
-  return NextResponse.json({
-    success: true,
-    institutions: dbStore.institutions,
-    programmes: dbStore.programmes,
-    courses: dbStore.courses,
-    stats,
-  });
+  return NextResponse.json(
+    {
+      success: true,
+      institutions: dbStore.institutions,
+      programmes: dbStore.programmes,
+      courses: dbStore.courses,
+      stats,
+    },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    }
+  );
 }
 
 export async function POST(req: NextRequest) {

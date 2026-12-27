@@ -74,7 +74,7 @@ export default function StudentDashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    let currentId = "user-student-1";
+    let currentId = "";
 
     // 1. Immediate sync from localStorage to eliminate flicker / wrong defaults
     if (typeof window !== "undefined") {
@@ -102,12 +102,14 @@ export default function StudentDashboardPage() {
 
     async function loadDashboard() {
       try {
-        // Fetch profile, wallet, and catalogue in parallel instead of a sequential waterfall
+        // Fetch profile, wallet (only if currentId is known), and catalogue in parallel
         const [profileRes, initialWalletRes, catRes] = await Promise.all([
           fetch("/api/auth/profile").catch(() => null),
-          fetch(
-            `/api/wallet?userId=${currentId}&targetUserId=${currentId}&walletType=student`
-          ),
+          currentId
+            ? fetch(`/api/wallet?targetUserId=${encodeURIComponent(currentId)}&walletType=student`, {
+                cache: "no-store",
+              }).catch(() => null)
+            : Promise.resolve(null),
           fetch("/api/catalogue"),
         ]);
 
@@ -149,14 +151,15 @@ export default function StudentDashboardPage() {
         setStudentUserId(resolvedId);
 
         const walletRes =
-          resolvedId !== currentId
+          resolvedId && resolvedId !== currentId
             ? await fetch(
-                `/api/wallet?userId=${resolvedId}&targetUserId=${resolvedId}&walletType=student`
-              )
+                `/api/wallet?targetUserId=${encodeURIComponent(resolvedId)}&walletType=student`,
+                { cache: "no-store" }
+              ).catch(() => null)
             : initialWalletRes;
 
-        const walletData = await walletRes.json();
-        const catData = await catRes.json();
+        const walletData = walletRes && walletRes.ok ? await walletRes.json() : {};
+        const catData = catRes.ok ? await catRes.json() : {};
         const docs: CatalogueDocument[] = catData.documents || [];
 
         const orders = walletData.orders || [];

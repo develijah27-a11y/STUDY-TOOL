@@ -416,19 +416,38 @@ export async function deleteDocumentInSupabase(documentId: string): Promise<void
   }
 }
 
+const DOCS_SYNC_TTL_MS = 15_000;
+let lastDocsSyncAt = 0;
+let docsSyncInFlight: Promise<void> | null = null;
+
+export function invalidateDocumentsCache(): void {
+  lastDocsSyncAt = 0;
+}
+
 /**
  * Loads all documents from Supabase PostgreSQL and merges them into dbStore.documents
  * so serverless cold starts always have the latest published catalog.
+ * Uses a 15s TTL + in-flight deduplication so 50k concurrent users don't stampede Supabase.
  */
-export async function syncDocumentsFromSupabase(): Promise<void> {
+export async function syncDocumentsFromSupabase(force = false): Promise<void> {
   if (!isSupabasePersistenceEnabled()) return;
 
-  try {
-    const sb = getAdminSupabase();
-    const { data, error } = await sb
-      .from("documents")
-      .select(
-        `
+  const now = Date.now();
+  if (!force && now - lastDocsSyncAt < DOCS_SYNC_TTL_MS) {
+    return;
+  }
+
+  if (docsSyncInFlight) {
+    return docsSyncInFlight;
+  }
+
+  docsSyncInFlight = (async () => {
+    try {
+      const sb = getAdminSupabase();
+      const { data, error } = await sb
+        .from("documents")
+        .select(
+          `
         id,
         lecturer_id,
         title,
@@ -454,10 +473,12 @@ export async function syncDocumentsFromSupabase(): Promise<void> {
         courses ( id, code, name ),
         lecturer_profiles ( id, user_id, full_name, department, verification_status )
       `
-      )
-      .order("created_at", { ascending: false });
+        )
+        .order("created_at", { ascending: false })
+        .limit(500);
 
-    if (error || !data) return;
+      if (error || !data) return;
+      lastDocsSyncAt = Date.now();
 
     for (const row of data as any[]) {
       const instObj = Array.isArray(row.institutions) ? row.institutions[0] : row.institutions;
@@ -545,9 +566,14 @@ export async function syncDocumentsFromSupabase(): Promise<void> {
         dbStore.documents.unshift(mappedDoc);
       }
     }
-  } catch (err) {
-    console.error("[Supabase Persistence] Error syncing documents:", err);
-  }
+    } catch (err) {
+      console.error("[Supabase Persistence] Error syncing documents:", err);
+    } finally {
+      docsSyncInFlight = null;
+    }
+  })();
+
+  return docsSyncInFlight;
 }
 
 /**

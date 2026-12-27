@@ -32,11 +32,16 @@ export async function GET(req: NextRequest) {
     docs = docs.filter((d) => d.priceUGX <= maxPriceUGX);
   }
 
+  const instById = new Map(dbStore.institutions.map((i) => [i.id, i]));
+  const progById = new Map(dbStore.programmes.map((p) => [p.id, p]));
+  const courseById = new Map(dbStore.courses.map((c) => [c.id, c]));
+  const lecById = new Map(dbStore.lecturerProfiles.map((l) => [l.id, l]));
+
   let enrichedDocs = docs.map((d) => {
-    const inst = dbStore.institutions.find((i) => i.id === d.institutionId);
-    const prog = dbStore.programmes.find((p) => p.id === d.programmeId);
-    const course = dbStore.courses.find((c) => c.id === d.courseUnitId);
-    const lecturer = dbStore.lecturerProfiles.find((l) => l.id === d.lecturerId);
+    const inst = instById.get(d.institutionId);
+    const prog = d.programmeId ? progById.get(d.programmeId) : undefined;
+    const course = courseById.get(d.courseUnitId);
+    const lecturer = lecById.get(d.lecturerId);
     const courseNameFallback =
       course?.name || (d.courseUnitId && !d.courseUnitId.startsWith("course-") ? d.courseUnitId : "");
 
@@ -62,12 +67,19 @@ export async function GET(req: NextRequest) {
       .map((item) => item.doc);
   }
 
-  return NextResponse.json({
-    documents: enrichedDocs,
-    institutions: dbStore.institutions,
-    programmes: dbStore.programmes,
-    courses: dbStore.courses,
-    collections: dbStore.collections.filter((c) => c.isPublished),
-  });
+  return NextResponse.json(
+    {
+      documents: enrichedDocs,
+      institutions: dbStore.institutions,
+      programmes: dbStore.programmes,
+      courses: dbStore.courses,
+      collections: dbStore.collections.filter((c) => c.isPublished),
+    },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60",
+      },
+    }
+  );
 }
 

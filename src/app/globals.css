@@ -107,14 +107,22 @@
     background-image:
       radial-gradient(at 12% 10%, rgba(14, 165, 233, 0.11) 0px, transparent 52%),
       radial-gradient(at 88% 85%, rgba(249, 115, 22, 0.08) 0px, transparent 50%);
-    background-attachment: fixed;
+    background-attachment: scroll;
+    overscroll-behavior-y: contain;
   }
   .dark body {
     background-image:
       radial-gradient(at 15% 12%, rgba(56, 189, 248, 0.13) 0px, transparent 50%),
       radial-gradient(at 85% 82%, rgba(249, 115, 22, 0.08) 0px, transparent 48%),
       radial-gradient(at 50% 50%, rgba(15, 23, 42, 0.5) 0px, transparent 70%);
-    background-attachment: fixed;
+    background-attachment: scroll;
+  }
+
+  @media (hover: hover) and (min-width: 1024px) {
+    body,
+    .dark body {
+      background-attachment: fixed;
+    }
   }
 
   h1,
@@ -170,10 +178,11 @@
 /* Apple iOS 26 Liquid Glass & Layered Material System */
 .glass-card,
 .liquid-glass {
+  contain: layout style;
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(248, 250, 252, 0.72) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(248, 250, 252, 0.76) 100%
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -181,6 +190,16 @@
   box-shadow:
     inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
     0 8px 24px -4px rgba(15, 23, 42, 0.06);
+}
+
+@media (max-width: 767px) {
+  .glass-card,
+  .liquid-glass,
+  .glass-nav,
+  .liquid-glass-nav {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
 }
 
 .dark .glass-card,
