@@ -368,6 +368,7 @@ export async function persistDocumentToSupabase(
       { onConflict: "document_id,version_number" }
     );
 
+    invalidateDocumentsCache();
     return true;
   } catch (err) {
     console.error("[Supabase Persistence] Error persisting document:", err);
@@ -398,6 +399,7 @@ export async function updateDocumentInSupabase(doc: Document): Promise<void> {
         updated_at: new Date().toISOString(),
       })
       .eq("id", doc.id);
+    invalidateDocumentsCache();
   } catch (err) {
     console.error("[Supabase Persistence] Error updating document:", err);
   }
@@ -411,6 +413,7 @@ export async function deleteDocumentInSupabase(documentId: string): Promise<void
   try {
     const sb = getAdminSupabase();
     await sb.from("documents").delete().eq("id", documentId);
+    invalidateDocumentsCache();
   } catch (err) {
     console.error("[Supabase Persistence] Error deleting document:", err);
   }
@@ -480,92 +483,92 @@ export async function syncDocumentsFromSupabase(force = false): Promise<void> {
       if (error || !data) return;
       lastDocsSyncAt = Date.now();
 
-    for (const row of data as any[]) {
-      const instObj = Array.isArray(row.institutions) ? row.institutions[0] : row.institutions;
-      const courseObj = Array.isArray(row.courses) ? row.courses[0] : row.courses;
-      const lecObj = Array.isArray(row.lecturer_profiles)
-        ? row.lecturer_profiles[0]
-        : row.lecturer_profiles;
+      for (const row of data as any[]) {
+        const instObj = Array.isArray(row.institutions) ? row.institutions[0] : row.institutions;
+        const courseObj = Array.isArray(row.courses) ? row.courses[0] : row.courses;
+        const lecObj = Array.isArray(row.lecturer_profiles)
+          ? row.lecturer_profiles[0]
+          : row.lecturer_profiles;
 
-      // Map institution back to local slug if available so UI filters match
-      const matchedLocalInst = dbStore.institutions.find(
-        (i) => i.shortCode.toUpperCase() === (instObj?.short_code || "").toUpperCase()
-      );
-      const institutionId = matchedLocalInst?.id || row.institution_id;
-
-      // Ensure course exists in dbStore.courses if it was custom-created in Supabase
-      let courseUnitId = row.course_unit_id;
-      if (courseObj?.id) {
-        const matchedLocalCourse = dbStore.courses.find(
-          (c) => c.code.toUpperCase() === (courseObj.code || "").toUpperCase()
+        // Map institution back to local slug if available so UI filters match
+        const matchedLocalInst = dbStore.institutions.find(
+          (i) => i.shortCode.toUpperCase() === (instObj?.short_code || "").toUpperCase()
         );
-        if (matchedLocalCourse) {
-          courseUnitId = matchedLocalCourse.id;
-        } else if (!dbStore.courses.some((c) => c.id === courseObj.id)) {
-          dbStore.courses.push({
-            id: courseObj.id,
-            programmeId: row.programme_id || "prog-mak-bsc",
+        const institutionId = matchedLocalInst?.id || row.institution_id;
+
+        // Ensure course exists in dbStore.courses if it was custom-created in Supabase
+        let courseUnitId = row.course_unit_id;
+        if (courseObj?.id) {
+          const matchedLocalCourse = dbStore.courses.find(
+            (c) => c.code.toUpperCase() === (courseObj.code || "").toUpperCase()
+          );
+          if (matchedLocalCourse) {
+            courseUnitId = matchedLocalCourse.id;
+          } else if (!dbStore.courses.some((c) => c.id === courseObj.id)) {
+            dbStore.courses.push({
+              id: courseObj.id,
+              programmeId: row.programme_id || "prog-mak-bsc",
+              institutionId,
+              code: courseObj.code || "COURSE",
+              name: courseObj.name || "Academic Course Unit",
+              year: 1,
+              semester: 1,
+              createdAt: row.created_at || new Date().toISOString(),
+            });
+          }
+        }
+
+        // Ensure lecturer profile exists in dbStore.lecturerProfiles so lecturerName resolves
+        if (lecObj?.id && !dbStore.lecturerProfiles.some((l) => l.id === lecObj.id)) {
+          dbStore.lecturerProfiles.push({
+            id: lecObj.id,
+            userId: lecObj.user_id || lecObj.id,
+            fullName: lecObj.full_name || "Verified Lecturer",
             institutionId,
-            code: courseObj.code || "COURSE",
-            name: courseObj.name || "Academic Course Unit",
-            year: 1,
-            semester: 1,
+            department: lecObj.department || "Academic Department",
+            teachingRole: "Lecturer",
+            verificationStatus: lecObj.verification_status || "approved",
             createdAt: row.created_at || new Date().toISOString(),
+            updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
           });
         }
-      }
 
-      // Ensure lecturer profile exists in dbStore.lecturerProfiles so lecturerName resolves
-      if (lecObj?.id && !dbStore.lecturerProfiles.some((l) => l.id === lecObj.id)) {
-        dbStore.lecturerProfiles.push({
-          id: lecObj.id,
-          userId: lecObj.user_id || lecObj.id,
-          fullName: lecObj.full_name || "Verified Lecturer",
+        const mappedDoc: Document = {
+          id: row.id,
+          accessCode: row.id,
+          lecturerId: row.lecturer_id,
+          title: row.title,
+          description: row.description,
           institutionId,
-          department: lecObj.department || "Academic Department",
-          teachingRole: "Lecturer",
-          verificationStatus: lecObj.verification_status || "approved",
-          createdAt: row.created_at || new Date().toISOString(),
-          updatedAt: row.updated_at || row.created_at || new Date().toISOString(),
-        });
-      }
+          programmeId: row.programme_id || undefined,
+          courseUnitId,
+          documentType: row.document_type as DocumentType,
+          priceUGX: row.price_ugx,
+          pageCount: row.page_count,
+          fileSizeBytes: Number(row.file_size_bytes),
+          currentVersion: row.current_version,
+          status: row.status,
+          topics: Array.isArray(row.topics) ? row.topics : [],
+          allowedPreviewPages: Array.isArray(row.allowed_preview_pages)
+            ? row.allowed_preview_pages
+            : [1, 2],
+          storageKey: row.storage_key,
+          checksumSha256: row.checksum_sha256,
+          viewsCount: row.views_count || 0,
+          salesCount: row.sales_count || 0,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        };
 
-      const mappedDoc: Document = {
-        id: row.id,
-        accessCode: row.id,
-        lecturerId: row.lecturer_id,
-        title: row.title,
-        description: row.description,
-        institutionId,
-        programmeId: row.programme_id || undefined,
-        courseUnitId,
-        documentType: row.document_type as DocumentType,
-        priceUGX: row.price_ugx,
-        pageCount: row.page_count,
-        fileSizeBytes: Number(row.file_size_bytes),
-        currentVersion: row.current_version,
-        status: row.status,
-        topics: Array.isArray(row.topics) ? row.topics : [],
-        allowedPreviewPages: Array.isArray(row.allowed_preview_pages)
-          ? row.allowed_preview_pages
-          : [1, 2],
-        storageKey: row.storage_key,
-        checksumSha256: row.checksum_sha256,
-        viewsCount: row.views_count || 0,
-        salesCount: row.sales_count || 0,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-      };
-
-      const existingIdx = dbStore.documents.findIndex(
-        (d) => d.id === mappedDoc.id || (mappedDoc.storageKey && d.storageKey === mappedDoc.storageKey)
-      );
-      if (existingIdx >= 0) {
-        dbStore.documents[existingIdx] = mappedDoc;
-      } else {
-        dbStore.documents.unshift(mappedDoc);
+        const existingIdx = dbStore.documents.findIndex(
+          (d) => d.id === mappedDoc.id || (mappedDoc.storageKey && d.storageKey === mappedDoc.storageKey)
+        );
+        if (existingIdx >= 0) {
+          dbStore.documents[existingIdx] = mappedDoc;
+        } else {
+          dbStore.documents.unshift(mappedDoc);
+        }
       }
-    }
     } catch (err) {
       console.error("[Supabase Persistence] Error syncing documents:", err);
     } finally {

@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+test.use({ channel: "chrome" });
+
 test.describe("SomaUG Academic Marketplace E2E Flow", () => {
   test("Sign Up -> Publish PDF -> Search Catalogue -> Deposit -> Purchase -> Reader", async ({
     page,
@@ -11,7 +13,7 @@ test.describe("SomaUG Academic Marketplace E2E Flow", () => {
 
     // 1. Register a Student account via Sign Up page
     await page.goto("/sign-up");
-    await expect(page.getByRole("heading")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Create Student Account/i })).toBeVisible();
 
     const signUpRes = await request.post("/api/auth/sign-up", {
       data: {
@@ -90,6 +92,9 @@ test.describe("SomaUG Academic Marketplace E2E Flow", () => {
         reference: depRef,
       },
     });
+    if (!initDep.ok()) {
+      throw new Error(`deposit_initiate failed (${initDep.status()}): ${await initDep.text()}`);
+    }
     expect(initDep.ok()).toBeTruthy();
 
     const confirmDep = await request.post("/api/wallet", {
