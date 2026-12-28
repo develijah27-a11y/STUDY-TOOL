@@ -169,7 +169,7 @@ export function SupportTicketCenter({ workspace }: SupportTicketCenterProps) {
           </div>
           <div className="space-y-1">
             <h1 className="text-xl sm:text-2xl font-black tracking-tight">
-              Help &amp; Issue Reporting
+              Support Tickets
             </h1>
             <p className="text-xs sm:text-sm text-sky-100 leading-relaxed">
               Experiencing a frustrating bug, payment delay, or need help in your{" "}

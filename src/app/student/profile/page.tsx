@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   GraduationCap,
   Building2,
@@ -14,11 +15,18 @@ import {
   Camera,
   User,
 } from "lucide-react";
-import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
+import {
+  getInstitutionName,
+  getProgrammeName,
+  SEEDED_INSTITUTIONS,
+  SEEDED_PROGRAMMES,
+} from "@/lib/constants/academic";
 import { compressProfileImage } from "@/lib/utils";
 import { StudentVerificationCard } from "@/components/verification/StudentVerificationCard";
+import { SuccessRingCheck } from "@/components/common/success-ring-check";
 
 export default function StudentAcademicProfilePage() {
+  const router = useRouter();
   const [studentId, setStudentId] = useState<string>("");
   const [verificationStatus, setVerificationStatus] = useState<string>("registered");
   const [studentName, setStudentName] = useState("Student");
@@ -137,7 +145,7 @@ export default function StudentAcademicProfilePage() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setSavedMessage(data.error || "Failed to persist profile to database.");
+        setSavedMessage(data.error || "Could not save changes.");
         return;
       }
 
@@ -159,14 +167,14 @@ export default function StudentAcademicProfilePage() {
       };
       localStorage.setItem("somaug_user_session", JSON.stringify(updated));
 
-      setSavedMessage(
-        "Academic profile saved to database! Dashboard and catalogue recommendations are now updated."
-      );
+      setSavedMessage("Saved");
+      setTimeout(() => {
+        router.push("/student/dashboard");
+      }, 750);
     } catch {
-      setSavedMessage("Network error saving profile to server.");
+      setSavedMessage("Network error. Please try again.");
     } finally {
       setSaving(false);
-      setTimeout(() => setSavedMessage(null), 5000);
     }
   };
 
@@ -281,38 +289,57 @@ export default function StudentAcademicProfilePage() {
                     className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
                   >
                     <optgroup label="Universities">
-                      <option value="inst-mak">Makerere University (MAK)</option>
-                      <option value="inst-kyu">Kyambogo University (KYU)</option>
-                      <option value="inst-must">Mbarara University of Science &amp; Tech (MUST)</option>
-                      <option value="inst-ucu">Uganda Christian University (UCU)</option>
-                      <option value="inst-mubs">Makerere University Business School (MUBS)</option>
-                      <option value="inst-kiu">Kampala International University (KIU)</option>
+                      {SEEDED_INSTITUTIONS.filter(
+                        (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "university"
+                      ).map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
+                        </option>
+                      ))}
                     </optgroup>
-                    <optgroup label="Vocational &amp; Technical Institutes">
-                      <option value="inst-bribte">Buganda Royal Institute (BRIBTE)</option>
-                      <option value="inst-uict">UICT Nakawa</option>
-                      <option value="inst-kpm">Kampala Polytechnic Mengo (KPM)</option>
-                      <option value="inst-htti">Hotel &amp; Tourism Training Institute (HTTI Jinja)</option>
-                      <option value="inst-ymca">YMCA Comprehensive Institute Kampala</option>
+                    <optgroup label="Other Degree-Awarding Institutions">
+                      {SEEDED_INSTITUTIONS.filter(
+                        (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "odai"
+                      ).map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Colleges, Technical &amp; Vocational Institutes">
+                      {SEEDED_INSTITUTIONS.filter(
+                        (i) =>
+                          i.accreditationStatus !== "revoked_transitioning" &&
+                          i.category !== "university" &&
+                          i.category !== "odai"
+                      ).map((i) => (
+                        <option key={i.id} value={i.id}>
+                          {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
+                        </option>
+                      ))}
                     </optgroup>
                   </select>
                 </div>
 
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                    Degree Programme
+                    Programme (Certificate / Diploma / Degree / Masters)
                   </label>
-                  <select
+                  <input
+                    type="text"
+                    list="academic-programmes-list"
                     value={programme}
                     onChange={(e) => setProgramme(e.target.value)}
+                    placeholder="Select or type your programme..."
                     className="w-full rounded-lg border border-slate-300 bg-white dark:bg-slate-900 px-3 py-2.5 font-medium"
-                  >
-                    <option value="prog-bsse">BSSE — B.Sc. Software Engineering</option>
-                    <option value="prog-bcs">BCS — B.Sc. Computer Science</option>
-                    <option value="prog-llb">LLB — Bachelor of Laws</option>
-                    <option value="prog-bba">BBA — Bachelor of Business Administration</option>
-                    <option value="prog-beng">BENG — B.Eng. Civil &amp; Building</option>
-                  </select>
+                  />
+                  <datalist id="academic-programmes-list">
+                    {SEEDED_PROGRAMMES.map((p) => (
+                      <option key={p.id} value={p.name}>
+                        {p.code} • {p.degreeLevel}
+                      </option>
+                    ))}
+                  </datalist>
                 </div>
               </div>
 
@@ -420,8 +447,8 @@ export default function StudentAcademicProfilePage() {
               </div>
 
               {savedMessage && (
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-emerald-900 font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3 text-emerald-900 dark:text-emerald-200 font-bold flex items-center gap-2.5">
+                  <SuccessRingCheck size="sm" />
                   <span>{savedMessage}</span>
                 </div>
               )}

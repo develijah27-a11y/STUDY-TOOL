@@ -238,7 +238,7 @@ export default function StudentLayout({
     { href: "/student/wallet", label: "Wallet", icon: Wallet },
     { href: "/student/notifications", label: "Notifications", icon: Bell },
     { href: "/student/profile", label: "Profile", icon: User },
-    { href: "/student/support", label: "Help & Issues", icon: LifeBuoy },
+    { href: "/student/support", label: "Support Tickets", icon: LifeBuoy },
   ];
 
   return (

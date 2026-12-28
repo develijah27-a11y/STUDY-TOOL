@@ -209,7 +209,7 @@ function LecturerLayoutContent({
     },
     {
       href: "/lecturer/support",
-      label: "Help & Issues",
+      label: "Support Tickets",
       icon: LifeBuoy,
       isActive: pathname === "/lecturer/support",
     },

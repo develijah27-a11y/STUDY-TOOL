@@ -142,7 +142,7 @@ export function Navbar() {
                 href={authenticatedUser.role === "lecturer" ? "/lecturer/support" : "/student/support"}
                 className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
               >
-                Help &amp; Issues
+                Support Tickets
               </Link>
             </>
           ) : (
@@ -284,7 +284,7 @@ export function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="py-2.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                Help &amp; Issues
+                Support Tickets
               </Link>
             ) : (
               <>
