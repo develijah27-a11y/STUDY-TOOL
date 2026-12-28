@@ -35,6 +35,8 @@ export async function GET(req: NextRequest) {
               ? "Your student verification is currently under review."
               : "Verify your university registration number and Student ID under Profile.",
           category: "verification",
+          severity: "warning",
+          actionUrl: "/student/profile",
           isRead: false,
           createdAt: new Date().toISOString(),
         });
@@ -47,6 +49,8 @@ export async function GET(req: NextRequest) {
           title: "Offline Revision Ready",
           message: `You have ${userOrders.length} unlocked publication${userOrders.length === 1 ? "" : "s"} in My Library ready to download for offline reading.`,
           category: "purchase",
+          severity: "success",
+          actionUrl: "/student/library",
           isRead: true,
           createdAt: new Date().toISOString(),
         });
@@ -62,6 +66,8 @@ export async function GET(req: NextRequest) {
               ? "Your lecturer credentials are under review by the academic team."
               : "Complete your lecturer verification to publish study materials.",
           category: "verification",
+          severity: "warning",
+          actionUrl: "/lecturer/verify",
           isRead: false,
           createdAt: new Date().toISOString(),
         });
@@ -77,6 +83,8 @@ export async function GET(req: NextRequest) {
           title: "Pending Lecturer Payouts",
           message: `${pendingPayouts} lecturer withdrawal batch${pendingPayouts === 1 ? "" : "es"} awaiting review.`,
           category: "payout",
+          severity: "info",
+          actionUrl: "/admin/dashboard?tab=payouts",
           isRead: false,
           createdAt: new Date().toISOString(),
         });

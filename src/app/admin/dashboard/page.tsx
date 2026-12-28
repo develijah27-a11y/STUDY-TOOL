@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { formatUGX, formatDate } from "@/lib/utils";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import {
   LayoutDashboard,
   Users,
@@ -256,6 +257,41 @@ export default function AdminDashboardPage() {
       active = false;
     };
   }, [fetchData]);
+
+  const [analyticsInstFilter, setAnalyticsInstFilter] = useState("all");
+  const [analyticsProgFilter, setAnalyticsProgFilter] = useState("all");
+  const [analyticsCourseFilter, setAnalyticsCourseFilter] = useState("all");
+  const [adminAnalytics, setAdminAnalytics] = useState<{
+    totalPublishedDocuments: number;
+    totalVerifiedSales: number;
+    totalGrossUGX: number;
+    topMaterials: Array<{
+      documentId: string;
+      title: string;
+      institutionName: string;
+      courseCode: string;
+      verifiedSalesCount: number;
+      grossRevenueUGX: number;
+    }>;
+    topInstitutions: Array<{ name: string; sales: number; revenueUGX: number; docs: number }>;
+    topProgrammes: Array<{ name: string; sales: number; revenueUGX: number; docs: number }>;
+    topCourseUnits: Array<{ name: string; sales: number; revenueUGX: number; docs: number }>;
+  } | null>(null);
+
+  useEffect(() => {
+    if (activeTab !== "revenue") return;
+    const params = new URLSearchParams({ scope: "admin" });
+    if (analyticsInstFilter !== "all") params.set("institutionId", analyticsInstFilter);
+    if (analyticsProgFilter !== "all") params.set("programmeId", analyticsProgFilter);
+    if (analyticsCourseFilter !== "all") params.set("courseUnitId", analyticsCourseFilter);
+
+    fetch(`/api/analytics?${params.toString()}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.analytics) setAdminAnalytics(d.analytics);
+      })
+      .catch(() => {});
+  }, [activeTab, analyticsInstFilter, analyticsProgFilter, analyticsCourseFilter]);
 
   useEffect(() => {
     if (!confirmModal && !selectedUser && !selectedLecturer && !selectedWithdrawal && !activeTicket) return;
@@ -554,6 +590,8 @@ export default function AdminDashboardPage() {
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin text-sky-400" : ""}`} aria-hidden="true" />
           </button>
+
+          <NotificationBell userId={currentAdminId} />
 
           {/* Persona / Role Switcher Pill */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-950/70 border border-sky-700/60">
@@ -1655,6 +1693,89 @@ export default function AdminDashboardPage() {
                   </div>
                   <div className="text-[10px] text-emerald-400">Exact zero disparity</div>
                 </div>
+              </div>
+
+              {/* Real Marketplace Performance & Filters (Aggregated, no private student info) */}
+              <div className="rounded-2xl bg-[#111622] border border-white/[0.08] p-5 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-black text-white">Marketplace Demand &amp; Popularity</h2>
+                    <p className="text-[11px] text-slate-400">
+                      Aggregated verified sales across institutions, programmes, and course units (private student data excluded).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    <select
+                      value={analyticsInstFilter}
+                      onChange={(e) => setAnalyticsInstFilter(e.target.value)}
+                      aria-label="Filter analytics by institution"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    >
+                      <option value="all">All Institutions</option>
+                      {(data?.institutions || []).map((inst: { id: string; name: string }) => (
+                        <option key={inst.id} value={inst.id}>{inst.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={analyticsProgFilter}
+                      onChange={(e) => setAnalyticsProgFilter(e.target.value)}
+                      aria-label="Filter analytics by programme"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    >
+                      <option value="all">All Programmes</option>
+                      {(data?.programmes || []).map((p: { id: string; name: string }) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={analyticsCourseFilter}
+                      onChange={(e) => setAnalyticsCourseFilter(e.target.value)}
+                      aria-label="Filter analytics by course unit"
+                      className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-white"
+                    >
+                      <option value="all">All Course Units</option>
+                      {(data?.courses || []).map((c: { id: string; code: string; name: string }) => (
+                        <option key={c.id} value={c.id}>{c.code} — {c.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {adminAnalytics && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                    <div className="rounded-xl bg-[#161C2B] p-4 space-y-2">
+                      <h3 className="font-bold text-slate-200 uppercase text-[11px]">Top Materials (Verified Sales)</h3>
+                      {adminAnalytics.topMaterials.slice(0, 5).map((m) => (
+                        <div key={m.documentId} className="flex items-center justify-between gap-2 border-b border-white/[0.05] pb-1.5 last:border-0">
+                          <span className="text-slate-300 truncate">{m.title} ({m.courseCode})</span>
+                          <span className="font-mono font-bold text-sky-400 shrink-0">
+                            {m.verifiedSalesCount} sales • {formatUGX(m.grossRevenueUGX)}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-xl bg-[#161C2B] p-4 space-y-2">
+                      <h3 className="font-bold text-slate-200 uppercase text-[11px]">Top Institutions &amp; Course Units</h3>
+                      {adminAnalytics.topInstitutions.slice(0, 3).map((inst) => (
+                        <div key={inst.name} className="flex items-center justify-between gap-2 border-b border-white/[0.05] pb-1.5">
+                          <span className="text-slate-300 truncate">{inst.name} ({inst.docs} docs)</span>
+                          <span className="font-mono font-bold text-emerald-400 shrink-0">
+                            {inst.sales} sales • {formatUGX(inst.revenueUGX)}
+                          </span>
+                        </div>
+                      ))}
+                      {adminAnalytics.topCourseUnits.slice(0, 3).map((cu) => (
+                        <div key={cu.name} className="flex items-center justify-between gap-2 border-b border-white/[0.05] pb-1.5 last:border-0">
+                          <span className="text-slate-400 truncate">Unit: {cu.name}</span>
+                          <span className="font-mono font-bold text-orange-400 shrink-0">
+                            {cu.sales} sales
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

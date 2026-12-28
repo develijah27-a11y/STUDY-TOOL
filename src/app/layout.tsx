@@ -6,6 +6,7 @@ import { MobileBottomNav } from "@/components/common/mobile-bottom-nav";
 import ConnectivityBanner from "@/components/common/connectivity-banner";
 import PwaRegistrar from "@/components/common/pwa-registrar";
 import InstallPrompt from "@/components/common/install-prompt";
+import { ToastProvider } from "@/components/common/toast-provider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -107,13 +108,15 @@ export default function RootLayout({
         </a>
         <PwaRegistrar />
         <InstallPrompt />
-        <ConnectivityBanner />
-        <Navbar />
-        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
-        <Footer />
-        <MobileBottomNav />
+        <ToastProvider>
+          <ConnectivityBanner />
+          <Navbar />
+          <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <Footer />
+          <MobileBottomNav />
+        </ToastProvider>
       </body>
     </html>
   );

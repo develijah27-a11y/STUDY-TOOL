@@ -118,6 +118,24 @@ function LecturerDashboardContent() {
   const [editDepartment, setEditDepartment] = useState("");
   const [editTeachingRole, setEditTeachingRole] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
+  const [lecturerAnalytics, setLecturerAnalytics] = useState<{
+    totalVerifiedSales: number;
+    totalGrossUGX: number;
+    totalNetEarningsUGX: number;
+    bestSellingMaterials: Array<{
+      documentId: string;
+      title: string;
+      courseCode: string;
+      verifiedSalesCount: number;
+      grossRevenueUGX: number;
+    }>;
+    demandByCourseUnit: Array<{
+      courseCode: string;
+      courseName: string;
+      sales: number;
+      revenueUGX: number;
+    }>;
+  } | null>(null);
   const [profileMsg, setProfileMsg] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
 
@@ -195,6 +213,16 @@ function LecturerDashboardContent() {
   };
 
   const [activeTab, setActiveTab] = useState<LecturerTab>("overview");
+
+  useEffect(() => {
+    if (activeTab !== "analytics") return;
+    fetch("/api/analytics?scope=lecturer", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.analytics) setLecturerAnalytics(d.analytics);
+      })
+      .catch(() => {});
+  }, [activeTab]);
   const [profileSection, setProfileSection] = useState<"details" | "verification">("details");
   const [walletBalance, setWalletBalance] = useState(0);
   const [reservedBalance, setReservedBalance] = useState(0);
@@ -1779,27 +1807,48 @@ function LecturerDashboardContent() {
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Gross Sales Volume
+                    Verified Gross Sales Volume
                   </span>
                   <span className="text-sm font-black text-orange-600 dark:text-orange-400 font-mono">
-                    {formatUGX(totalGrossUGX)}
+                    {formatUGX(lecturerAnalytics?.totalGrossUGX ?? totalGrossUGX)}
                   </span>
                 </div>
-                {myDocuments.slice(0, 3).map((d) => {
-                  const rev = (d.salesCount || 0) * d.priceUGX;
-                  const pct = totalGrossUGX > 0 ? Math.round((rev / totalGrossUGX) * 100) : 0;
-                  return (
-                    <div key={d.id} className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-600 dark:text-slate-400 truncate max-w-[55%]">
-                        {d.title}
+                {lecturerAnalytics && (
+                  <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                    <span>Verified Net Earnings ({lecturerAnalytics.totalVerifiedSales} sales)</span>
+                    <span className="font-mono">{formatUGX(lecturerAnalytics.totalNetEarningsUGX)}</span>
+                  </div>
+                )}
+                {(lecturerAnalytics?.bestSellingMaterials || []).slice(0, 3).map((d) => (
+                  <div key={d.documentId} className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-600 dark:text-slate-400 truncate max-w-[55%]">
+                      {d.title} ({d.verifiedSalesCount} sales)
+                    </span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">
+                      {formatUGX(d.grossRevenueUGX)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              {/* Demand by Course Unit */}
+              {lecturerAnalytics && lecturerAnalytics.demandByCourseUnit.length > 0 && (
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+                    Demand by Course Unit
+                  </span>
+                  {lecturerAnalytics.demandByCourseUnit.slice(0, 4).map((cu) => (
+                    <div key={cu.courseCode} className="flex items-center justify-between text-[11px]">
+                      <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[60%]">
+                        {cu.courseCode} — {cu.courseName}
                       </span>
-                      <span className="font-mono font-bold text-slate-900 dark:text-white">
-                        {formatUGX(rev)} ({pct}%)
+                      <span className="font-mono font-bold text-sky-700 dark:text-sky-400">
+                        {cu.sales} sales • {formatUGX(cu.revenueUGX)}
                       </span>
                     </div>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

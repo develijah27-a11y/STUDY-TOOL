@@ -31,6 +31,7 @@ import { offlineStorage } from "@/lib/offline/offline-storage";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { ThemeToggle } from "@/components/common/theme-toggle";
 import { DailyVerificationReminder } from "@/components/verification/DailyVerificationReminder";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 export default function StudentLayout({
   children,
@@ -261,7 +262,10 @@ export default function StudentLayout({
               </span>
             </div>
           </Link>
-          <ThemeToggle className="h-8 w-8 shrink-0" />
+          <div className="flex items-center gap-1 shrink-0">
+            <NotificationBell userId={student.id} />
+            <ThemeToggle className="h-8 w-8 shrink-0" />
+          </div>
         </div>
 
         {/* Quick Wallet Glance in Sidebar */}
@@ -396,13 +400,7 @@ export default function StudentLayout({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <Link
-            href="/student/notifications"
-            aria-label="Notifications"
-            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            <Bell className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <NotificationBell userId={student.id} />
         </div>
       </div>
 

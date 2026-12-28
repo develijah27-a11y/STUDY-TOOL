@@ -68,7 +68,7 @@ export function Navbar() {
     let active = true;
     async function checkSession() {
       try {
-        const res = await fetch("/api/auth/session");
+        const res = await fetch("/api/auth/session", { cache: "no-store" });
         if (!active) return;
         if (res.ok) {
           const data = await res.json();
@@ -83,10 +83,14 @@ export function Navbar() {
       } catch { }
     }
     checkSession();
+
+    const onAuthChanged = () => checkSession();
+    window.addEventListener("somaug-auth-changed", onAuthChanged);
     return () => {
       active = false;
+      window.removeEventListener("somaug-auth-changed", onAuthChanged);
     };
-  }, [isDashboardRoute, isAuthRoute]);
+  }, [pathname, isDashboardRoute, isAuthRoute]);
 
   if (isDashboardRoute) {
     return null;
@@ -168,23 +172,7 @@ export function Navbar() {
         {/* Desktop Actions */}
         <div className="hidden md:flex items-center gap-2.5">
           <ThemeToggle />
-          {pathname === "/" || isAuthRoute ? (
-            <div className="flex items-center gap-2">
-              <Link
-                href="/sign-in"
-                className="px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 transition"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/sign-up"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 px-4 py-2 text-xs font-black text-white shadow-orange-soft transition"
-              >
-                <span>Create Account</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          ) : authenticatedUser ? (
+          {authenticatedUser && !isAuthRoute ? (
             <div className="flex items-center gap-2">
               <Link
                 href={
@@ -225,30 +213,32 @@ export function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 href="/sign-in"
-                className="px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 hover:text-orange-600 dark:hover:text-orange-400 transition"
+                className="px-3.5 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 hover:text-sky-600 dark:hover:text-sky-400 transition"
               >
                 Sign In
               </Link>
-              <Link
-                href="/sign-up"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 px-4 py-2 text-xs font-bold text-white shadow-orange-soft transition"
-              >
-                <span>Create Account</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
+              {pathname !== "/sign-in" && (
+                <Link
+                  href="/sign-up"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 px-4 py-2 text-xs font-bold text-white shadow-orange-soft transition"
+                >
+                  <span>Create Account</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           )}
         </div>
 
-        {/* Mobile Actions: Theme Toggle + Prominent Sign In + Hamburger */}
+        {/* Mobile Actions: Theme Toggle + Sign In / Dashboard + Hamburger */}
         <div className="md:hidden flex items-center gap-1.5">
           <ThemeToggle className="h-8 w-8" />
           {isAuthRoute || !authenticatedUser ? (
             <Link
-              href={pathname === "/sign-in" ? "/sign-up" : "/sign-in"}
+              href="/sign-in"
               className="px-3 py-1.5 rounded-xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/60 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition shadow-2xs"
             >
-              {pathname === "/sign-in" ? "Create Account" : "Sign In"}
+              Sign In
             </Link>
           ) : (
             <Link

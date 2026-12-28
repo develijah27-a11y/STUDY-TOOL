@@ -4,21 +4,15 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  GraduationCap,
   Lock,
   Mail,
   ArrowRight,
-  ShieldCheck,
   Eye,
   EyeOff,
   AlertCircle,
   CheckCircle2,
-  Sparkles,
-  BookOpen,
-  Wallet,
-  Zap,
-  Building2,
 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -26,14 +20,19 @@ export default function SignInPage() {
   useEffect(() => {
     router.prefetch("/student/dashboard");
     router.prefetch("/lecturer/dashboard");
+    router.prefetch("/admin/dashboard");
   }, [router]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [demoLoading, setDemoLoading] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [forgotMode, setForgotMode] = useState(false);
+  const [resetSentMsg, setResetSentMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
   const routeByRole = (roles: string[]) => {
     let dest = "/student/dashboard";
@@ -44,6 +43,7 @@ export default function SignInPage() {
     }
 
     if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("somaug-auth-changed"));
       window.location.replace(dest);
     } else {
       router.replace(dest);
@@ -52,19 +52,23 @@ export default function SignInPage() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
     setErrorMsg(null);
+    setResetSentMsg(null);
 
     try {
       const res = await fetch("/api/auth/sign-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.success) {
-        setErrorMsg(data.error || "Invalid email or password. Please check your credentials and try again.");
+        setErrorMsg(
+          data.error || "Invalid email or password. Please check your credentials and try again."
+        );
         return;
       }
 
@@ -77,7 +81,7 @@ export default function SignInPage() {
       const msg = err instanceof Error ? err.message : "";
       if (msg.toLowerCase().includes("failed to fetch")) {
         setErrorMsg(
-          "Could not reach the authentication server. Please check your internet connection or ensure the app server is running."
+          "Could not reach the authentication server. Please check your internet connection."
         );
       } else {
         setErrorMsg(msg || "Authentication request failed.");
@@ -87,226 +91,223 @@ export default function SignInPage() {
     }
   };
 
-  const handleInstantDemoLogin = async (demoEmail: string, roleName: string) => {
-    setDemoLoading(roleName);
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      setErrorMsg("Enter your account email address first to receive a password reset link.");
+      return;
+    }
+    setLoading(true);
     setErrorMsg(null);
-
+    setResetSentMsg(null);
     try {
-      const res = await fetch("/api/auth/sign-in", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: demoEmail, isDemo: true }),
+      const supabase = createClient();
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/sign-in`,
       });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setErrorMsg(data.error || "Instant login failed.");
-        return;
+      if (error) {
+        setErrorMsg(error.message || "Could not send password reset email.");
+      } else {
+        setResetSentMsg(
+          "If an account exists for that email, a password reset link has been sent."
+        );
       }
-
-      if (typeof window !== "undefined" && data.user) {
-        localStorage.setItem("somaug_user_session", JSON.stringify(data.user));
-      }
-
-      routeByRole(data.user?.roles || []);
-    } catch (err) {
-      setErrorMsg("Network error during instant sign-in.");
+    } catch {
+      setErrorMsg("Unable to process password reset right now. Please try again.");
     } finally {
-      setDemoLoading(null);
+      setLoading(false);
     }
   };
 
-  const handleApplyPreset = (presetEmail: string, presetPass: string) => {
-    setEmail(presetEmail);
-    setPassword(presetPass);
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
     setErrorMsg(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/student/dashboard`,
+        },
+      });
+      if (error) {
+        setErrorMsg(error.message || "Google sign-in could not be started.");
+        setGoogleLoading(false);
+      }
+    } catch {
+      setErrorMsg("Google sign-in is unavailable right now.");
+      setGoogleLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-[calc(100svh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
-      {errorMsg && (
-        <div
-          role="alert"
-          aria-live="assertive"
-          className="fixed top-4 left-4 right-4 sm:left-1/2 sm:-translate-x-1/2 sm:max-w-md z-50 animate-error-shake rounded-2xl bg-red-600 text-white px-4 py-3.5 shadow-xl flex items-start justify-between gap-3 text-xs font-bold"
-        >
-          <div className="flex items-start gap-2.5">
-            <AlertCircle className="h-4 w-4 text-white shrink-0 mt-0.5" aria-hidden="true" />
+    <div className="min-h-[calc(100svh-5rem)] flex items-center justify-center py-10 px-4 sm:px-6 bg-slate-50 dark:bg-slate-950">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-7 sm:p-9 shadow-lg space-y-6">
+        {/* Brand & Heading */}
+        <div className="text-center space-y-2">
+          <Link href="/" className="inline-flex items-center justify-center gap-2.5">
+            <img
+              src="/images/somaug-logo.png"
+              alt="SomaUG"
+              className="h-10 w-10 rounded-xl object-cover shadow-xs"
+            />
+            <span className="text-xl font-black tracking-tight text-sky-700 dark:text-sky-400">
+              SomaUG
+            </span>
+          </Link>
+          <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            {forgotMode ? "Reset your password" : "Sign in to your account"}
+          </h1>
+        </div>
+
+        {errorMsg && (
+          <div
+            role="alert"
+            aria-live="assertive"
+            className="rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-3.5 py-2.5 text-xs font-semibold text-red-700 dark:text-red-300 flex items-start gap-2"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{errorMsg}</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setErrorMsg(null)}
-            aria-label="Dismiss error"
-            className="text-white/80 hover:text-white font-black px-1"
+        )}
+
+        {resetSentMsg && (
+          <div
+            role="status"
+            className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-start gap-2"
           >
-            ✕
-          </button>
-        </div>
-      )}
-      <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl">
-        
-        {/* Left Side: Scholarly Visual Brand Hero (5 cols) */}
-        <div className="md:col-span-5 bg-sky-600 dark:bg-sky-800 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-          <div className="relative z-10 space-y-6">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 backdrop-blur border border-white/25 text-orange-300 shadow-sm">
-                <GraduationCap className="h-6 w-6" />
-              </div>
-              <div>
-                <span className="block text-base font-extrabold tracking-tight">
-                  Soma<span className="text-orange-300">UG</span>
-                </span>
-                <span className="block text-[11px] font-medium text-sky-100">
-                  Academic Marketplace
-                </span>
-              </div>
-            </Link>
-
-            <div className="space-y-2 pt-2">
-              <h1 className="text-2xl font-extrabold leading-snug">
-                Welcome back to your study workspace.
-              </h1>
-              <p className="text-xs text-sky-100 leading-relaxed font-normal">
-                Log in to access your purchased study materials, library highlights, or manage your lecturer publications.
-              </p>
-            </div>
-
-            {/* Feature Highlights */}
-            <div className="space-y-3 pt-4 border-t border-white/15 text-xs text-sky-50">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-orange-300 shrink-0" />
-                <span>Access your offline downloads and study notes</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-orange-300 shrink-0" />
-                <span>Highlighter tools and personal study revision desk</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-orange-300 shrink-0" />
-                <span>Mobile money receipts and purchase history</span>
-              </div>
-            </div>
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{resetSentMsg}</span>
           </div>
+        )}
 
-          <div className="relative z-10 pt-6 mt-6 border-t border-white/15 text-[11px] text-sky-100/80">
-            Independent educational platform · Verified university study materials
-          </div>
-        </div>
-
-        {/* Right Side: Sign-In Form (7 cols) */}
-        <div className="md:col-span-7 p-8 md:p-12 flex flex-col justify-between space-y-8">
-          <div>
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Sign in to your account
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                  Enter your email address and password to continue
-                </p>
+        {forgotMode ? (
+          <form onSubmit={handleForgotPassword} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="reset-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  id="reset-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@university.ac.ug"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                />
               </div>
             </div>
 
-            {errorMsg && (
-              <div role="alert" aria-live="assertive" className="animate-error-shake mt-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-4 text-xs font-semibold text-red-800 dark:text-red-300 flex items-start gap-2.5">
-                <AlertCircle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSignIn} className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="sign-in-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-                  <input
-                    id="sign-in-email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@mak.ac.ug or personal email"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label htmlFor="sign-in-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Password
-                  </label>
-                  <a
-                    href="#forgot"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      alert("Password reset instructions have been dispatched to your email address.");
-                    }}
-                    className="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline"
-                  >
-                    Forgot password?
-                  </a>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-                  <input
-                    id="sign-in-password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter your password"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-10 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                    aria-pressed={showPassword}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-lg"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-orange-700 hover:bg-orange-800 px-5 py-3 text-xs font-black text-white disabled:opacity-50 transition shadow-orange-soft"
-              >
-                {loading ? (
-                  <>
-                    <div className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                    <span>Verifying Credentials...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Sign In to Dashboard</span>
-                    <ArrowRight className="h-3.5 w-3.5 text-white" />
-                  </>
-                )}
-              </button>
-            </form>
-          </div>
-
-          <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs gap-3">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">
-              Don&apos;t have an account yet?
-            </span>
-            <Link
-              href="/sign-up"
-              className="font-black text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1"
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition disabled:opacity-50"
             >
-              <span>Create an account</span>
-              <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
+              {loading ? "Sending reset link..." : "Send Password Reset Link"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setForgotMode(false);
+                setErrorMsg(null);
+                setResetSentMsg(null);
+              }}
+              className="w-full text-center text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline"
+            >
+              Back to Sign In
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleSignIn} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="signin-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  id="signin-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@university.ac.ug"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="signin-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForgotMode(true);
+                    setErrorMsg(null);
+                  }}
+                  className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  id="signin-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-11 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition shadow-xs disabled:opacity-50"
+            >
+              <span>{loading ? "Signing in..." : "Sign In"}</span>
+              {!loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            </button>
+
+            {googleAuthEnabled && (
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={googleLoading}
+                className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 transition disabled:opacity-50"
+              >
+                <span>{googleLoading ? "Connecting to Google..." : "Continue with Google"}</span>
+              </button>
+            )}
+          </form>
+        )}
+
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-600 dark:text-slate-400">
+          Don&apos;t have an account?{" "}
+          <Link href="/sign-up" className="font-bold text-sky-600 dark:text-sky-400 hover:underline">
+            Create an account
+          </Link>
         </div>
       </div>
     </div>

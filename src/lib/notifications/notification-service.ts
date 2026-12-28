@@ -5,6 +5,8 @@ export interface TransactionalNotificationInput {
   title: string;
   message: string;
   category: NotificationItem["category"];
+  severity?: NotificationItem["severity"];
+  actionUrl?: string;
   email?: string;
 }
 
@@ -49,6 +51,8 @@ export async function sendTransactionalNotification(
     title: input.title,
     message: input.message,
     category: input.category,
+    severity: input.severity || "info",
+    actionUrl: input.actionUrl,
     isRead: false,
     createdAt: new Date().toISOString(),
   };

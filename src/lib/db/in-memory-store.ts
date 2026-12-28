@@ -76,7 +76,18 @@ export interface NotificationItem {
   userId: string;
   title: string;
   message: string;
-  category: "wallet" | "purchase" | "verification" | "payout" | "moderation" | "security";
+  category:
+    | "wallet"
+    | "purchase"
+    | "verification"
+    | "payout"
+    | "moderation"
+    | "security"
+    | "announcement"
+    | "upload"
+    | "system";
+  severity?: "info" | "success" | "warning" | "error" | "critical";
+  actionUrl?: string;
   isRead: boolean;
   createdAt: string;
 }

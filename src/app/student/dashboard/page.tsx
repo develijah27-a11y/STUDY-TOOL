@@ -36,6 +36,16 @@ interface CatalogueDocument {
   priceUGX: number;
   pageCount: number;
   ratingAverage: number;
+  verifiedSalesCount?: number;
+  popularityBadge?: string | null;
+}
+
+interface MarketplaceSections {
+  popularInCourseUnit: CatalogueDocument[];
+  popularInProgramme: CatalogueDocument[];
+  trendingThisWeek: CatalogueDocument[];
+  mostPurchasedThisSemester: CatalogueDocument[];
+  recommendedForStudies: CatalogueDocument[];
 }
 
 function getGreeting(): string {
@@ -71,6 +81,7 @@ export default function StudentDashboardPage() {
   const [activeCourseUnits, setActiveCourseUnits] = useState<string[]>([]);
   const [entitlements, setEntitlements] = useState<EntitlementItem[]>([]);
   const [recommendedDocs, setRecommendedDocs] = useState<CatalogueDocument[]>([]);
+  const [marketplaceSections, setMarketplaceSections] = useState<MarketplaceSections | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -102,8 +113,8 @@ export default function StudentDashboardPage() {
 
     async function loadDashboard() {
       try {
-        // Fetch profile, wallet (only if currentId is known), and catalogue in parallel
-        const [profileRes, initialWalletRes, catRes] = await Promise.all([
+        // Fetch profile, wallet, catalogue, and real analytics/recommendations in parallel
+        const [profileRes, initialWalletRes, catRes, analyticsRes] = await Promise.all([
           fetch("/api/auth/profile").catch(() => null),
           currentId
             ? fetch(`/api/wallet?targetUserId=${encodeURIComponent(currentId)}&walletType=student`, {
@@ -111,6 +122,7 @@ export default function StudentDashboardPage() {
               }).catch(() => null)
             : Promise.resolve(null),
           fetch("/api/catalogue"),
+          fetch("/api/analytics?scope=student", { cache: "no-store" }).catch(() => null),
         ]);
 
         let resolvedId = currentId;
@@ -181,14 +193,17 @@ export default function StudentDashboardPage() {
         );
         setEntitlements(unlocked);
 
-        const recommended = docs.filter(
-          (d) =>
-            d.title.toLowerCase().includes("engineering") ||
-            d.title.toLowerCase().includes("programming") ||
-            d.courseCode.includes("CSC") ||
-            d.courseCode.includes("BSSE")
-        );
-        setRecommendedDocs(recommended.slice(0, 3));
+        if (analyticsRes && analyticsRes.ok) {
+          const analyticsData = await analyticsRes.json();
+          if (analyticsData?.sections) {
+            setMarketplaceSections(analyticsData.sections);
+            setRecommendedDocs(analyticsData.sections.recommendedForStudies || []);
+            return;
+          }
+        }
+
+        // Fallback if unauthenticated/offline: show relevant docs without fake popularity badges
+        setRecommendedDocs(docs.slice(0, 3));
       } catch (err) {
         console.error("Dashboard failed to initialize:", err);
       }
@@ -226,7 +241,13 @@ export default function StudentDashboardPage() {
               {(programme || institution) && <span> • </span>}
               <span className="text-orange-300 dark:text-orange-400 font-bold">
                 Year {academicYear}, Semester {semester === 1 ? "I" : "II"}
-              </span>
+              </span>{" "}
+              <Link
+                href="/student/profile"
+                className="underline text-sky-100 hover:text-white text-[11px] font-bold ml-1"
+              >
+                Update academic details
+              </Link>
             </p>
 
             {activeCourseUnits.length > 0 && (
@@ -342,7 +363,55 @@ export default function StudentDashboardPage() {
         )}
       </div>
 
-      {/* 4. Recommended Study Materials (Full subject words, no course codes) */}
+      {/* 4. Real Popularity Sections (Only shown when verified purchases exist) */}
+      {marketplaceSections &&
+        [
+          { title: "Popular in Your Course Unit", items: marketplaceSections.popularInCourseUnit },
+          { title: "Popular in Your Programme", items: marketplaceSections.popularInProgramme },
+          { title: "Trending This Week", items: marketplaceSections.trendingThisWeek },
+          { title: "Most Purchased This Semester", items: marketplaceSections.mostPurchasedThisSemester },
+        ]
+          .filter((sec) => sec.items && sec.items.length > 0)
+          .map((sec) => (
+            <div key={sec.title} className="rounded-2xl glass-card p-5 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h2 className="text-sm font-black text-slate-900 dark:text-white">{sec.title}</h2>
+                <Link href="/catalogue" className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
+                  View all →
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {sec.items.map((doc) => (
+                  <Link
+                    key={doc.id}
+                    href={`/catalogue/${doc.id}`}
+                    className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 p-4 flex flex-col justify-between hover:border-sky-400 transition space-y-2.5"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded bg-sky-100 dark:bg-sky-950 px-2 py-0.5 text-[10px] font-bold text-sky-800 dark:text-sky-300">
+                          {getSubjectNameInWords(doc.courseCode, doc.title)}
+                        </span>
+                        <span className="text-xs font-black text-orange-600 dark:text-orange-400">
+                          {doc.priceUGX === 0 ? "Free" : formatUGX(doc.priceUGX)}
+                        </span>
+                      </div>
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-white line-clamp-2">
+                        {doc.title}
+                      </h4>
+                      {doc.popularityBadge && (
+                        <span className="inline-block rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-bold">
+                          {doc.popularityBadge}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+
+      {/* 5. Recommended for Your Studies */}
       <div className="rounded-2xl glass-card p-5 space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
@@ -351,7 +420,7 @@ export default function StudentDashboardPage() {
             </div>
             <div>
               <h2 className="text-sm font-black text-slate-900 dark:text-white">
-                Recommended for {programme || "Your Programme"}
+                Recommended for Your Studies
               </h2>
             </div>
           </div>
