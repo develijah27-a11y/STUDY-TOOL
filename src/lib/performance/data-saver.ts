@@ -17,7 +17,7 @@ export interface DataSaverConfig {
   showDownloadConfirmation: boolean;
 }
 
-let inMemoryMode: DataSaverMode = "standard";
+let inMemoryMode: DataSaverMode = "automatic";
 
 /**
  * Returns whether Data Saver mode is actively reducing data transfer.
@@ -27,8 +27,14 @@ export function isDataSaverActive(): boolean {
   if (mode === "data_saver") return true;
   if (mode === "automatic") {
     if (typeof navigator !== "undefined") {
-      const nav = navigator as unknown as { connection?: { saveData?: boolean } };
-      return Boolean(nav.connection?.saveData);
+      const nav = navigator as unknown as {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      };
+      return Boolean(
+        nav.connection?.saveData ||
+        nav.connection?.effectiveType === "slow-2g" ||
+        nav.connection?.effectiveType === "2g"
+      );
     }
     return false;
   }

@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { SuccessRingCheck } from "@/components/common/success-ring-check";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -30,6 +31,7 @@ export default function SignInPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
   const [resetSentMsg, setResetSentMsg] = useState<string | null>(null);
+  const [signInSuccess, setSignInSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
@@ -76,7 +78,10 @@ export default function SignInPage() {
         localStorage.setItem("somaug_user_session", JSON.stringify(data.user));
       }
 
-      routeByRole(data.user?.roles || []);
+      setSignInSuccess(true);
+      setTimeout(() => {
+        routeByRole(data.user?.roles || []);
+      }, 280);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "";
       if (msg.toLowerCase().includes("failed to fetch")) {
@@ -159,6 +164,16 @@ export default function SignInPage() {
             {forgotMode ? "Reset your password" : "Sign in to your account"}
           </h1>
         </div>
+
+        {signInSuccess && (
+          <div
+            role="status"
+            className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3.5 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-2.5"
+          >
+            <SuccessRingCheck size="sm" />
+            <span>Signed in successfully. Opening your workspace...</span>
+          </div>
+        )}
 
         {errorMsg && (
           <div

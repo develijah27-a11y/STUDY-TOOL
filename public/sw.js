@@ -1,7 +1,7 @@
 /**
  * SomaUG Academic PWA Service Worker
- * Version: somaug-v1.0.6
- * Provides reliable mobile PWA launch, safe static caching, and offline fallback.
+ * Version: somaug-v1.0.7
+ * Provides fast mobile PWA launch on poor networks, safe static caching, and offline fallback.
  *
  * SECURITY INVARIANT:
  * This service worker NEVER caches private document binary chunks (/api/documents/.../encrypted-chunks/...)
@@ -9,13 +9,17 @@
  * within IndexedDB, governed by authenticated Offline Licenses.
  */
 
-const CACHE_NAME_SHELL = "somaug-shell-v6";
-const CACHE_NAME_STATIC = "somaug-static-v6";
+const CACHE_NAME_SHELL = "somaug-shell-v7";
+const CACHE_NAME_STATIC = "somaug-static-v7";
 
 const PRECACHE_URLS = [
+  "/",
   "/offline.html",
+  "/images/somaug-logo.png",
   "/icon-192.png",
   "/icon-512.png",
+  "/sign-in",
+  "/catalogue",
   "/student/offline",
   "/student/revision",
   "/student/progress",
@@ -107,12 +111,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML Navigation: Always Network-First so online users never get falsely sent to offline.html
+  // Brand logos & static images: Stale-While-Revalidate for instant launch on 2G/3G
+  if (url.pathname.startsWith("/images/") || url.pathname === "/icon-192.png" || url.pathname === "/icon-512.png") {
+    event.respondWith(
+      caches.open(CACHE_NAME_STATIC).then(async (cache) => {
+        const cached = await cache.match(request);
+        const networkPromise = fetch(request)
+          .then((res) => {
+            if (res && res.status === 200) {
+              cache.put(request, res.clone());
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || networkPromise;
+      })
+    );
+    return;
+  }
+
+  // HTML Navigation: Network-First with 2.5s poor-network timeout fallback to cached shell
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
-        try {
-          const networkResponse = await fetch(request);
+        const cached = await caches.match(request);
+        const networkFetch = fetch(request).then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && !networkResponse.redirected) {
             const responseToCache = networkResponse.clone();
             caches.open(CACHE_NAME_SHELL).then((cache) => {
@@ -120,8 +143,19 @@ self.addEventListener("fetch", (event) => {
             });
           }
           return networkResponse;
+        });
+
+        try {
+          if (cached) {
+            // If network is slower than 2.5s on poor 2G/3G, serve cached shell immediately while network updates cache
+            const raced = await Promise.race([
+              networkFetch,
+              new Promise((resolve) => setTimeout(() => resolve(cached), 2500)),
+            ]);
+            return raced;
+          }
+          return await networkFetch;
         } catch {
-          const cached = await caches.match(request);
           if (cached) return cached;
 
           // If opening any downloaded document reader offline, reuse any cached /student/read/ or /student/offline shell

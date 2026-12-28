@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, ShieldAlert, X } from "lucide-react";
+import { SuccessRingCheck } from "@/components/common/success-ring-check";
 
 export type ToastVariant = "success" | "info" | "warning" | "error" | "critical";
 
@@ -124,7 +125,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               role={t.variant === "error" || t.variant === "critical" ? "alert" : "status"}
               className={`pointer-events-auto rounded-2xl border px-4 py-3 text-xs flex items-start gap-2.5 transition-all ${style.container}`}
             >
-              <Icon className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              {t.variant === "success" ? (
+                <SuccessRingCheck size="sm" className="mt-0.5" />
+              ) : (
+                <Icon className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              )}
               <div className="flex-1 min-w-0 space-y-0.5">
                 <div className="font-extrabold tracking-tight">
                   {t.title || style.label}

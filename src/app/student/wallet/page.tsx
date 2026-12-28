@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { formatUGX, formatWalletAccountNumber } from "@/lib/utils";
+import { SuccessRingCheck } from "@/components/common/success-ring-check";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -444,8 +445,8 @@ export default function StudentWalletPage() {
             </div>
 
             {depositMessage && (
-              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2.5">
+                <SuccessRingCheck size="sm" />
                 <span>{depositMessage}</span>
               </div>
             )}
@@ -532,8 +533,8 @@ export default function StudentWalletPage() {
             </div>
 
             {withdrawMessage && (
-              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-2.5">
+                <SuccessRingCheck size="sm" />
                 <span>{withdrawMessage}</span>
               </div>
             )}
