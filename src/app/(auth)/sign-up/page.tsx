@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -9,7 +9,6 @@ import {
   SEEDED_INSTITUTIONS,
   SEEDED_PROGRAMMES,
 } from "@/lib/constants/academic";
-import { compressProfileImage } from "@/lib/utils";
 import { SuccessRingCheck } from "@/components/common/success-ring-check";
 import {
   Lock,
@@ -21,7 +20,6 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
-  Camera,
 } from "lucide-react";
 
 export default function SignUpPage() {
@@ -34,31 +32,12 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [institutionId, setInstitutionId] = useState("inst-mak");
-  const [faculty, setFaculty] = useState("");
-  const [department, setDepartment] = useState("");
   const [programmeId, setProgrammeId] = useState("prog-bsse");
+  const [customProgramme, setCustomProgramme] = useState("");
   const [academicYear, setAcademicYear] = useState<number>(2);
   const [semester, setSemester] = useState<number>(1);
   const [activeCourseUnits, setActiveCourseUnits] = useState("");
-  const [teachingRole, setTeachingRole] = useState("Lecturer");
-  const [staffId, setStaffId] = useState("");
-  const [coursesTaught, setCoursesTaught] = useState("");
-  const [payoutMobileNumber, setPayoutMobileNumber] = useState("");
-  const [payoutMobileNetwork, setPayoutMobileNetwork] = useState<"MTN" | "AIRTEL">("MTN");
-  const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [agreeTerms, setAgreeTerms] = useState(false);
-  const avatarInputRef = useRef<HTMLInputElement>(null);
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const compressed = await compressProfileImage(file);
-      setAvatarUrl(compressed);
-    } catch {
-      setErrorMsg("Could not process profile photo. Please try another image.");
-    }
-  };
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -93,10 +72,8 @@ export default function SignUpPage() {
         .map((u) => u.trim())
         .filter(Boolean);
 
-      const parsedCourses = coursesTaught
-        .split(",")
-        .map((c) => c.trim())
-        .filter(Boolean);
+      const resolvedProgramme =
+        programmeId === "__other__" ? customProgramme.trim() || "Other Programme" : programmeId;
 
       const res = await fetch("/api/auth/sign-up", {
         method: "POST",
@@ -108,18 +85,10 @@ export default function SignUpPage() {
           phoneNumber: phoneNumber.trim(),
           role,
           institutionId,
-          faculty: faculty.trim() || undefined,
-          department: department.trim() || undefined,
-          programmeId: role === "student" ? programmeId : undefined,
+          programmeId: role === "student" ? resolvedProgramme : undefined,
           academicYear: role === "student" ? Number(academicYear) : undefined,
           semester: role === "student" ? Number(semester) : undefined,
           activeCourseUnits: role === "student" ? parsedUnits : undefined,
-          teachingRole: role === "lecturer" ? teachingRole : undefined,
-          staffId: role === "lecturer" ? staffId.trim() || undefined : undefined,
-          coursesTaught: role === "lecturer" ? parsedCourses : undefined,
-          payoutMobileNumber: role === "lecturer" ? payoutMobileNumber.trim() || undefined : undefined,
-          payoutMobileNetwork: role === "lecturer" ? payoutMobileNetwork : undefined,
-          avatarUrl: avatarUrl || undefined,
         }),
       });
 
@@ -131,12 +100,15 @@ export default function SignUpPage() {
 
       if (typeof window !== "undefined" && data.user) {
         const instName = getInstitutionName(institutionId);
-        const progName = getProgrammeName(programmeId);
+        const progName =
+          programmeId === "__other__"
+            ? customProgramme.trim() || "Other Programme"
+            : getProgrammeName(programmeId);
         const fullUser = {
           ...data.user,
           institutionId,
           institutionName: data.user.institutionName || instName,
-          programmeId,
+          programmeId: resolvedProgramme,
           programme: data.user.programme || progName,
           academicYear: Number(academicYear),
           semester: Number(semester),
@@ -224,41 +196,6 @@ export default function SignUpPage() {
             )}
 
             <form onSubmit={handleRegister} className="mt-4 space-y-4 text-xs">
-              {/* Profile Photo Picker */}
-              <div className="flex items-center gap-4 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50">
-                <input
-                  ref={avatarInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarUpload}
-                  className="hidden"
-                />
-                <div
-                  onClick={() => avatarInputRef.current?.click()}
-                  className="h-14 w-14 rounded-full bg-sky-100 dark:bg-sky-900/60 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden cursor-pointer shrink-0"
-                >
-                  {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={avatarUrl} alt="Profile preview" className="h-full w-full object-cover" />
-                  ) : (
-                    <Camera className="h-6 w-6 text-sky-600 dark:text-sky-400" />
-                  )}
-                </div>
-                <div className="space-y-1">
-                  <span className="block font-bold text-slate-900 dark:text-white">
-                    Profile Photo
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => avatarInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 hover:bg-sky-600 text-white px-3 py-1.5 text-[11px] font-bold transition shadow-xs"
-                  >
-                    <Camera className="h-3.5 w-3.5" />
-                    <span>{avatarUrl ? "Change Photo" : "Add Profile Photo"}</span>
-                  </button>
-                </div>
-              </div>
-
               <div>
                 <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">Full Legal Name</label>
                 <div className="relative">
@@ -291,7 +228,7 @@ export default function SignUpPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    {role === "lecturer" ? "Institutional Email" : "Email Address"}
+                    {role === "lecturer" ? "Email" : "Email Address"}
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -352,42 +289,53 @@ export default function SignUpPage() {
                 </div>
               </div>
 
-              {/* Student Academic Details (Department, Programme, Year, Semester, Course Units) */}
+              {/* Student Academic Details (Programme, Year, Semester, Course Units) */}
               {role === "student" && (
                 <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-4 space-y-3">
-                  <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                      Department / School
-                    </label>
-                    <input
-                      type="text"
-                      value={department}
-                      onChange={(e) => setDepartment(e.target.value)}
-                      placeholder="e.g. Department of Software Engineering / School of Law"
-                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none focus:border-sky-500"
-                    />
-                  </div>
-
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-1">
-                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                        Programme (Cert / Diploma / Degree / Masters)
+                      <label htmlFor="signup-programme" className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                        Programme
                       </label>
-                      <input
-                        type="text"
-                        list="signup-programmes-list"
+                      <select
+                        id="signup-programme"
                         value={programmeId}
                         onChange={(e) => setProgrammeId(e.target.value)}
-                        placeholder="Select or type programme"
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none focus:border-sky-500"
-                      />
-                      <datalist id="signup-programmes-list">
-                        {SEEDED_PROGRAMMES.map((p) => (
-                          <option key={p.id} value={p.name}>
-                            {p.code} • {p.degreeLevel}
-                          </option>
-                        ))}
-                      </datalist>
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                      >
+                        {(
+                          [
+                            { key: "bachelors", label: "Bachelors Degree Programmes" },
+                            { key: "diploma", label: "Diploma Programmes" },
+                            { key: "certificate", label: "Certificate Programmes" },
+                            { key: "postgraduate", label: "Postgraduate Programmes" },
+                            { key: "masters", label: "Masters Programmes" },
+                          ] as const
+                        ).map(({ key, label }) => {
+                          const items = SEEDED_PROGRAMMES.filter((p) => p.degreeLevel === key);
+                          if (items.length === 0) return null;
+                          return (
+                            <optgroup key={key} label={label}>
+                              {items.map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  {p.name} ({p.code})
+                                </option>
+                              ))}
+                            </optgroup>
+                          );
+                        })}
+                        <option value="__other__">Other (Type Programme Name)</option>
+                      </select>
+                      {programmeId === "__other__" && (
+                        <input
+                          type="text"
+                          value={customProgramme}
+                          onChange={(e) => setCustomProgramme(e.target.value)}
+                          placeholder="Enter your programme name"
+                          className="mt-2 w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium outline-none focus:border-sky-500"
+                          required
+                        />
+                      )}
                     </div>
 
                     <div>
@@ -484,109 +432,6 @@ export default function SignUpPage() {
                   </span>
                 </div>
               </div>
-
-              {/* Extra Lecturer Details */}
-              {role === "lecturer" && (
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 p-4 space-y-3">
-                  <span className="font-bold text-slate-900 dark:text-white block border-b border-slate-200 dark:border-slate-700 pb-1.5">
-                    Teaching Appointment &amp; Payout Setup:
-                  </span>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Faculty / School *</label>
-                      <input
-                        type="text"
-                        value={faculty}
-                        onChange={(e) => setFaculty(e.target.value)}
-                        placeholder="e.g. Faculty of Technology, School of Law"
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs outline-none focus:border-sky-500"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Department *</label>
-                      <input
-                        type="text"
-                        value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
-                        placeholder="e.g. Computer Science, Accounting"
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs outline-none focus:border-sky-500"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Academic Title</label>
-                      <select
-                        value={teachingRole}
-                        onChange={(e) => setTeachingRole(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium"
-                      >
-                        <option value="Professor">Professor</option>
-                        <option value="Associate Professor">Associate Professor</option>
-                        <option value="Senior Lecturer">Senior Lecturer</option>
-                        <option value="Lecturer">Lecturer</option>
-                        <option value="Assistant Lecturer">Assistant Lecturer</option>
-                        <option value="Teaching Assistant">Teaching Assistant / Tutor</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Staff ID / Staff Number</label>
-                      <input
-                        type="text"
-                        value={staffId}
-                        onChange={(e) => setStaffId(e.target.value)}
-                        placeholder="e.g. MAK/STAFF/2021/04"
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs outline-none focus:border-sky-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Courses Taught</label>
-                    <input
-                      type="text"
-                      value={coursesTaught}
-                      onChange={(e) => setCoursesTaught(e.target.value)}
-                      placeholder="e.g. Data Structures, Database Systems (comma separated)"
-                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-                    />
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
-                    <span className="block font-bold text-slate-800 dark:text-slate-200 mb-2">Mobile Money Payout Destination (Direct Withdrawals):</span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Network</label>
-                        <select
-                          value={payoutMobileNetwork}
-                          onChange={(e) => setPayoutMobileNetwork(e.target.value as "MTN" | "AIRTEL")}
-                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium"
-                        >
-                          <option value="MTN">MTN Mobile Money</option>
-                          <option value="AIRTEL">Airtel Money</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
-                        <input
-                          type="tel"
-                          inputMode="tel"
-                          name="payoutMobilePhone"
-                          autoComplete="tel"
-                          value={payoutMobileNumber}
-                          onChange={(e) => setPayoutMobileNumber(e.target.value)}
-                          placeholder="e.g. 0772 123 456"
-                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono outline-none focus:border-sky-500"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
 
               {/* Mandatory Consent Checkbox */}
               <label className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer pt-2">
