@@ -82,9 +82,9 @@ export default function SignUpPage() {
           email,
           password,
           fullName,
-          phoneNumber: phoneNumber.trim(),
+          phoneNumber: role === "student" ? phoneNumber.trim() : undefined,
           role,
-          institutionId,
+          institutionId: role === "student" ? institutionId : undefined,
           programmeId: role === "student" ? resolvedProgramme : undefined,
           academicYear: role === "student" ? Number(academicYear) : undefined,
           semester: role === "student" ? Number(semester) : undefined,
@@ -211,21 +211,23 @@ export default function SignUpPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Phone Number (Mobile Money / Contact)
-                </label>
-                <input
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="e.g. 0772 123 456 or +256 701 234 567"
-                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
-                  required
-                />
-              </div>
+              {role === "student" && (
+                <div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Phone Number (Mobile Money / Contact)
+                  </label>
+                  <input
+                    type="tel"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    placeholder="e.g. 0772 123 456 or +256 701 234 567"
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none transition"
+                    required
+                  />
+                </div>
+              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className={`grid grid-cols-1 ${role === "student" ? "sm:grid-cols-2" : ""} gap-3.5`}>
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                     {role === "lecturer" ? "Email" : "Email Address"}
@@ -236,57 +238,59 @@ export default function SignUpPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder={role === "lecturer" ? "name@mak.ac.ug" : "name@email.com"}
+                      placeholder={role === "lecturer" ? "name@university.ac.ug" : "name@email.com"}
                       className="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white focus:bg-white dark:bg-slate-900 focus:border-[#0B192C] focus:ring-2 focus:ring-[#0B192C]/10 outline-none transition"
                       required
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                    {role === "lecturer" ? "Academic Institution" : "University / Vocational Institute"}
-                  </label>
-                  <div className="relative">
-                    <Building2 className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-                    <select
-                      value={institutionId}
-                      onChange={(e) => setInstitutionId(e.target.value)}
-                      className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none transition font-medium"
-                    >
-                      <optgroup label="Universities">
-                        {SEEDED_INSTITUTIONS.filter(
-                          (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "university"
-                        ).map((i) => (
-                          <option key={i.id} value={i.id}>
-                            {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="Other Degree-Awarding Institutions">
-                        {SEEDED_INSTITUTIONS.filter(
-                          (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "odai"
-                        ).map((i) => (
-                          <option key={i.id} value={i.id}>
-                            {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="Colleges, Technical &amp; Vocational Institutes">
-                        {SEEDED_INSTITUTIONS.filter(
-                          (i) =>
-                            i.accreditationStatus !== "revoked_transitioning" &&
-                            i.category !== "university" &&
-                            i.category !== "odai"
-                        ).map((i) => (
-                          <option key={i.id} value={i.id}>
-                            {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </select>
+                {role === "student" && (
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                      University / Vocational Institute
+                    </label>
+                    <div className="relative">
+                      <Building2 className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                      <select
+                        value={institutionId}
+                        onChange={(e) => setInstitutionId(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none transition font-medium"
+                      >
+                        <optgroup label="Universities">
+                          {SEEDED_INSTITUTIONS.filter(
+                            (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "university"
+                          ).map((i) => (
+                            <option key={i.id} value={i.id}>
+                              {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Other Degree-Awarding Institutions">
+                          {SEEDED_INSTITUTIONS.filter(
+                            (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "odai"
+                          ).map((i) => (
+                            <option key={i.id} value={i.id}>
+                              {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Colleges, Technical &amp; Vocational Institutes">
+                          {SEEDED_INSTITUTIONS.filter(
+                            (i) =>
+                              i.accreditationStatus !== "revoked_transitioning" &&
+                              i.category !== "university" &&
+                              i.category !== "odai"
+                          ).map((i) => (
+                            <option key={i.id} value={i.id}>
+                              {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
+                            </option>
+                          ))}
+                        </optgroup>
+                      </select>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Student Academic Details (Programme, Year, Semester, Course Units) */}

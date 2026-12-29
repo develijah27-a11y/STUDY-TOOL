@@ -320,6 +320,17 @@ export default function StudentLayout({
                 </Link>
               );
             })}
+            <a
+              href="https://chat.whatsapp.com/COl0seb1LtPFnkDlmPZMX0?s=cl&p=a&iam=2"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition"
+            >
+              <span className="h-4 w-4 rounded-full bg-[#25D366]/20 text-[#25D366] flex items-center justify-center text-[10px] font-black shrink-0">
+                W
+              </span>
+              <span className="truncate">Join SomaUG Community</span>
+            </a>
           </div>
 
           {/* Quick Document Access in Sidebar */}

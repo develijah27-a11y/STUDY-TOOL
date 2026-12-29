@@ -179,8 +179,8 @@ export function SupportTicketCenter({ workspace }: SupportTicketCenterProps) {
         </div>
       </div>
 
-      {/* Quick Escalation Channels */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Quick Escalation & Community Channels */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <a
           href={`https://wa.me/256786857587?text=${encodeURIComponent(
             `Hello Educate Support, I am ${userInfo.fullName} (${workspace}) and I need help with: `
@@ -221,6 +221,27 @@ export function SupportTicketCenter({ workspace }: SupportTicketCenterProps) {
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
               support@somaug.ac.ug →
+            </div>
+          </div>
+        </a>
+
+        <a
+          href="https://chat.whatsapp.com/COl0seb1LtPFnkDlmPZMX0?s=cl&p=a&iam=2"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="glass-card rounded-2xl p-4 flex items-center gap-3.5 hover:border-emerald-400/60 transition"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#25D366]/15 text-[#25D366] shrink-0">
+            <svg viewBox="0 0 32 32" className="h-5 w-5 fill-current" aria-hidden="true">
+              <path d="M16.002 2.667C8.636 2.667 2.667 8.636 2.667 16c0 2.352.616 4.647 1.787 6.671L2.667 29.333l6.832-1.792A13.27 13.27 0 0 0 16.002 29.333C23.368 29.333 29.333 23.364 29.333 16S23.368 2.667 16.002 2.667zm0 24.427c-2.067 0-4.093-.555-5.86-1.604l-.42-.25-4.054 1.063 1.082-3.952-.274-.436A11.055 11.055 0 0 1 4.907 16c0-6.128 4.967-11.093 11.095-11.093S27.093 9.872 27.093 16s-4.963 11.094-11.091 11.094zm6.085-8.308c-.333-.167-1.972-.973-2.277-1.084-.306-.111-.528-.167-.75.167-.223.333-.861 1.084-1.056 1.306-.194.223-.389.25-.722.083-.333-.167-1.407-.519-2.68-1.653-.991-.884-1.66-1.975-1.855-2.309-.194-.333-.021-.513.146-.68.15-.15.333-.389.5-.583.167-.194.223-.333.333-.555.111-.223.056-.417-.028-.583-.083-.167-.75-1.806-1.028-2.473-.27-.65-.546-.562-.75-.572l-.639-.011c-.223 0-.583.083-.889.417-.306.333-1.167 1.139-1.167 2.778s1.195 3.222 1.361 3.445c.167.223 2.352 3.591 5.697 5.035.796.344 1.417.549 1.901.703.799.254 1.526.218 2.101.132.641-.096 1.972-.806 2.25-1.584.278-.778.278-1.445.194-1.584-.083-.139-.306-.222-.639-.389z" />
+            </svg>
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-extrabold text-slate-900 dark:text-white">
+              Join SomaUG Community
+            </div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              Official WhatsApp group for users →
             </div>
           </div>
         </a>

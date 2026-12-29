@@ -6,6 +6,17 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { formatUGX, formatDate, compressProfileImage, formatWalletAccountNumber } from "@/lib/utils";
 import { SEEDED_INSTITUTIONS } from "@/lib/constants/academic";
 import { LecturerVerificationCard } from "@/components/verification/LecturerVerificationCard";
+import { AccountProgressTracker } from "@/components/verification/AccountProgressTracker";
+import {
+  BundlesSection,
+  PromotionsSection,
+  AnalyticsReportsSection,
+  LecturerProfileSection,
+  LecturerBundleItem,
+  LecturerPromotionItem,
+  LecturerAnalyticsData,
+  LecturerProfileForm,
+} from "@/components/lecturer/LecturerWorkspaceSections";
 import {
   LayoutDashboard,
   UploadCloud,
@@ -37,6 +48,8 @@ import {
   SlidersHorizontal,
   Camera,
   User,
+  Layers,
+  Tag,
 } from "lucide-react";
 
 interface PayoutItem {
@@ -74,10 +87,13 @@ type LecturerTab =
   | "overview"
   | "publications"
   | "publish"
+  | "bundles"
+  | "promotions"
   | "share"
   | "analytics"
   | "earnings"
   | "transactions"
+  | "withdrawals"
   | "profile"
   | "settings";
 
@@ -213,6 +229,36 @@ function LecturerDashboardContent() {
   };
 
   const [activeTab, setActiveTab] = useState<LecturerTab>("overview");
+  const [workspaceBundles, setWorkspaceBundles] = useState<LecturerBundleItem[]>([]);
+  const [workspacePromotions, setWorkspacePromotions] = useState<LecturerPromotionItem[]>([]);
+  const [workspaceAnalytics, setWorkspaceAnalytics] = useState<LecturerAnalyticsData | null>(null);
+  const [workspaceProfile, setWorkspaceProfile] = useState<LecturerProfileForm | null>(null);
+  const [analyticsRange, setAnalyticsRange] = useState("30d");
+
+  const loadWorkspaceData = useCallback(
+    async (range = analyticsRange, from?: string, to?: string) => {
+      try {
+        const params = new URLSearchParams({ range });
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        const res = await fetch(`/api/lecturer/workspace?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const d = await res.json();
+          if (d?.bundles) setWorkspaceBundles(d.bundles);
+          if (d?.promotions) setWorkspacePromotions(d.promotions);
+          if (d?.analytics) setWorkspaceAnalytics(d.analytics);
+          if (d?.profile) setWorkspaceProfile(d.profile);
+        }
+      } catch { }
+    },
+    [analyticsRange]
+  );
+
+  useEffect(() => {
+    loadWorkspaceData();
+  }, [loadWorkspaceData]);
 
   useEffect(() => {
     if (activeTab !== "analytics") return;
@@ -241,10 +287,13 @@ function LecturerDashboardContent() {
         "overview",
         "publications",
         "publish",
+        "bundles",
+        "promotions",
         "share",
         "analytics",
         "earnings",
         "transactions",
+        "withdrawals",
         "profile",
         "settings",
       ].includes(tab)
@@ -761,56 +810,115 @@ function LecturerDashboardContent() {
 
       {/* 2. TAB: OVERVIEW */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
-          {/* Key Metrics Grid (iPhone Glassmorphism) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl glass-card p-5 space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Available Earnings
-              </span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white">
-                {formatUGX(walletBalance)}
-              </div>
-              <span className="text-xs text-sky-600 dark:text-sky-400 font-medium block">
-                Ready to withdraw to MoMo
-              </span>
-            </div>
+        <div className="space-y-5">
+          <AccountProgressTracker
+            role="lecturer"
+            profileCompleted={Boolean(
+              (workspaceProfile?.institutionId || currentUser.institutionName) &&
+                (workspaceProfile?.coursesTaught?.length || currentUser.department)
+            )}
+            verificationStatus={currentUser.verificationStatus}
+            continueHref="/lecturer/verify"
+          />
 
-            <div className="rounded-2xl glass-card p-5 space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Published Materials
-              </span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white">
-                {publishedCount}
-              </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
-                {draftCount} in drafts
-              </span>
-            </div>
+          {/* 8 Compact Clickable Statistics Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              {
+                label: "Total Uploaded",
+                value: String(myDocuments.length),
+                sub: "All materials",
+                tab: "publications" as LecturerTab,
+              },
+              {
+                label: "Published",
+                value: String(publishedCount),
+                sub: `${draftCount} drafts`,
+                tab: "publications" as LecturerTab,
+              },
+              {
+                label: "Documents Sold",
+                value: String(totalSalesCount),
+                sub: "Verified units",
+                tab: "analytics" as LecturerTab,
+              },
+              {
+                label: "Total Purchases",
+                value: String(workspaceAnalytics?.totalOrders ?? totalSalesCount),
+                sub: "Completed orders",
+                tab: "transactions" as LecturerTab,
+              },
+              {
+                label: "Gross Revenue",
+                value: formatUGX(workspaceAnalytics?.grossRevenueUGX ?? totalGrossUGX),
+                sub: "Before commission",
+                tab: "analytics" as LecturerTab,
+              },
+              {
+                label: "Net Earnings",
+                value: formatUGX(workspaceAnalytics?.netEarningsUGX ?? walletBalance + totalWithdrawn),
+                sub: "Lecturer share",
+                tab: "earnings" as LecturerTab,
+              },
+              {
+                label: "Available Balance",
+                value: formatUGX(walletBalance),
+                sub: "Ready to withdraw",
+                tab: "withdrawals" as LecturerTab,
+              },
+              {
+                label: "Total Withdrawn",
+                value: formatUGX(totalWithdrawn),
+                sub: "Settled payouts",
+                tab: "withdrawals" as LecturerTab,
+              },
+            ].map((stat) => (
+              <button
+                key={stat.label}
+                type="button"
+                onClick={() => setActiveTab(stat.tab)}
+                className="text-left rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 hover:border-sky-500 transition shadow-xs space-y-1"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
+                  {stat.label}
+                </span>
+                <div className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-mono truncate">
+                  {stat.value}
+                </div>
+                <span className="text-[11px] text-sky-600 dark:text-sky-400 font-semibold block">
+                  {stat.sub} →
+                </span>
+              </button>
+            ))}
+          </div>
 
-            <div className="rounded-2xl glass-card p-5 space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Student Purchases
-              </span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white">
-                {totalSalesCount}
-              </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
-                Across your course units
-              </span>
-            </div>
-
-            <div className="rounded-2xl glass-card p-5 space-y-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Total Withdrawn
-              </span>
-              <div className="text-2xl font-black text-orange-600 dark:text-orange-400">
-                {formatUGX(totalWithdrawn)}
-              </div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
-                Settled to MTN / Airtel
-              </span>
-            </div>
+          {/* 6 Prominent Quick Actions */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            {[
+              { label: "Upload Material", icon: PlusCircle, tab: "publish" as LecturerTab, primary: true },
+              { label: "Create Bundle", icon: Layers, tab: "bundles" as LecturerTab },
+              { label: "Create Discount", icon: Tag, tab: "promotions" as LecturerTab },
+              { label: "View Reports", icon: BarChart3, tab: "analytics" as LecturerTab },
+              { label: "Manage Publications", icon: UploadCloud, tab: "publications" as LecturerTab },
+              { label: "Withdraw Earnings", icon: Wallet, tab: "withdrawals" as LecturerTab },
+            ].map((qa) => {
+              const Icon = qa.icon;
+              return (
+                <button
+                  key={qa.label}
+                  type="button"
+                  onClick={() => setActiveTab(qa.tab)}
+                  className={`rounded-xl px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-xs ${
+                    qa.primary
+                      ? "bg-orange-500 hover:bg-orange-600 text-white"
+                      : "bg-[#0B192C] hover:bg-sky-700 text-white"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{qa.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Recent Publications & Quick Actions */}
@@ -1647,8 +1755,37 @@ function LecturerDashboardContent() {
         </div>
       )}
 
-      {/* 6. TAB: ANALYTICS (Visual Graphs + Real Metrics) */}
+      {/* 5B. TAB: COLLECTIONS & BUNDLES */}
+      {activeTab === "bundles" && (
+        <BundlesSection
+          docs={myDocuments}
+          bundles={workspaceBundles}
+          onRefresh={() => loadWorkspaceData()}
+        />
+      )}
+
+      {/* 5C. TAB: PROMOTIONS & DISCOUNTS */}
+      {activeTab === "promotions" && (
+        <PromotionsSection
+          docs={myDocuments}
+          bundles={workspaceBundles}
+          promotions={workspacePromotions}
+          onRefresh={() => loadWorkspaceData()}
+        />
+      )}
+
+      {/* 6. TAB: ANALYTICS (Visual Graphs + Real Metrics + CSV Reports) */}
       {activeTab === "analytics" && (
+        <div className="space-y-6">
+          <AnalyticsReportsSection
+            analytics={workspaceAnalytics}
+            range={analyticsRange}
+            onRangeChange={(r, f, t) => {
+              setAnalyticsRange(r);
+              loadWorkspaceData(r, f, t);
+            }}
+          />
+
         <div className="rounded-3xl glass-card p-6 space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-2">
@@ -1897,10 +2034,11 @@ function LecturerDashboardContent() {
             </div>
           </div>
         </div>
+        </div>
       )}
 
-      {/* 7. TAB: WALLET & EARNINGS (Sleek Digital Card UI + Glassmorphism) */}
-      {activeTab === "earnings" && (
+      {/* 7. TAB: WALLET & EARNINGS / WITHDRAWALS */}
+      {(activeTab === "earnings" || activeTab === "withdrawals") && (
         <div className="space-y-6 max-w-4xl">
           {/* 1. Header: "Your Balance" & Big Number */}
           <div className="flex items-start justify-between">
@@ -2281,6 +2419,12 @@ function LecturerDashboardContent() {
               defaultDepartment={currentUser.department}
               defaultTeachingRole={currentUser.teachingRole}
               initialStatus={currentUser.verificationStatus}
+            />
+          ) : workspaceProfile ? (
+            <LecturerProfileSection
+              key={workspaceProfile.fullName + workspaceProfile.institutionId}
+              initialProfile={workspaceProfile}
+              onSaved={() => loadWorkspaceData()}
             />
           ) : (
         <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">

@@ -65,7 +65,14 @@ export async function POST(req: NextRequest) {
         { status: 200 }
       );
     }
-    if (user.verificationStatus === "pending_verification" && !fields.forceResubmit) {
+    const hasExistingSubmission = Boolean(
+      user.staffIdCardUrl ||
+        user.appointmentLetterUrl ||
+        user.studentIdCardUrl ||
+        user.admissionLetterUrl ||
+        (user.role === "lecturer" && user.institutionalEmail)
+    );
+    if (user.verificationStatus === "pending_verification" && hasExistingSubmission && !fields.forceResubmit) {
       return NextResponse.json(
         {
           error: "Your verification is already submitted and under review.",
@@ -194,11 +201,22 @@ export async function POST(req: NextRequest) {
     const appointmentLetterUrl =
       uploadedAppointmentUrl || fields.appointmentLetterUrl || user.appointmentLetterUrl;
 
-    if (!staffIdCardUrl && !appointmentLetterUrl) {
+    const verificationMethod = String(fields.verificationMethod || "staff_id").trim();
+    const staffDirectoryUrl = String(fields.staffDirectoryUrl || "").trim();
+    const manualVerificationNote = String(fields.manualVerificationNote || "").trim();
+
+    const hasEvidence =
+      Boolean(staffIdCardUrl) ||
+      Boolean(appointmentLetterUrl) ||
+      (verificationMethod === "institutional_email" && institutionalEmail.includes("@")) ||
+      (verificationMethod === "staff_directory" && staffDirectoryUrl.startsWith("http")) ||
+      (verificationMethod === "manual" && manualVerificationNote.length >= 10);
+
+    if (!hasEvidence) {
       return NextResponse.json(
         {
           error:
-            "Please upload your Staff ID card (or an Official appointment letter / employment confirmation as alternative evidence).",
+            "Provide at least one verification method: Institutional Email, Staff ID card, Appointment Letter, Official Staff Directory URL, or Manual Verification details.",
         },
         { status: 400 }
       );

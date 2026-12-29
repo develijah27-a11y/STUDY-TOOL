@@ -447,6 +447,96 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
 
+    if (action === "purchase_bundle") {
+      const targetStudentId = sessionUser.id;
+      const bundle = dbStore.collections.find(
+        (c) => c.id === body.bundleId || c.shareCode === body.shareCode
+      );
+      if (!bundle || !bundle.isPublished) {
+        return NextResponse.json({ success: false, error: "Bundle not found or unpublished." }, { status: 404 });
+      }
+
+      const ownedSet = new Set(
+        dbStore.entitlements
+          .filter((e) => e.studentId === targetStudentId && e.isActive)
+          .map((e) => e.documentId)
+      );
+      const unownedIds = bundle.documentIds.filter((id) => !ownedSet.has(id));
+      if (unownedIds.length === 0) {
+        return NextResponse.json(
+          { success: false, error: "You already own all materials included in this bundle." },
+          { status: 400 }
+        );
+      }
+
+      const bundleDocs = bundle.documentIds
+        .map((id) => dbStore.documents.find((d) => d.id === id))
+        .filter((d): d is NonNullable<typeof d> => Boolean(d));
+      const fullIndividualTotal = bundleDocs.reduce((s, d) => s + (d.priceUGX || 0), 0);
+      const baseBundlePrice =
+        typeof bundle.bundlePriceUGX === "number"
+          ? bundle.bundlePriceUGX
+          : Math.round(fullIndividualTotal * 0.8);
+
+      const finalChargeUGX = Math.max(
+        500,
+        Math.round((baseBundlePrice * unownedIds.length) / Math.max(1, bundle.documentIds.length))
+      );
+
+      const studentWallet = dbStore.walletAccounts.find(
+        (w) => w.userId === targetStudentId && w.walletType === "student"
+      );
+      if (!studentWallet || studentWallet.spendableBalanceUGX < finalChargeUGX) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Insufficient wallet balance. Required UGX ${finalChargeUGX.toLocaleString()} for ${unownedIds.length} remaining document(s).`,
+          },
+          { status: 400 }
+        );
+      }
+
+      studentWallet.spendableBalanceUGX -= finalChargeUGX;
+      const pct = dbStore.settings.commissionPercent || 15;
+      const platformFee = Math.floor((finalChargeUGX * pct) / 100);
+      const lecturerNet = finalChargeUGX - platformFee;
+
+      const lecProfile = dbStore.lecturerProfiles.find(
+        (l) => l.id === bundle.lecturerId || l.userId === bundle.lecturerId
+      );
+      if (lecProfile) {
+        const lecWallet = dbStore.walletAccounts.find((w) => w.userId === lecProfile.userId);
+        if (lecWallet) {
+          lecWallet.spendableBalanceUGX += lecturerNet;
+        }
+      }
+
+      const now = new Date().toISOString();
+      for (const docId of unownedIds) {
+        const docObj = bundleDocs.find((d) => d.id === docId);
+        dbStore.entitlements.push({
+          id: `ent-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          studentId: targetStudentId,
+          documentId: docId,
+          documentVersion: docObj?.currentVersion || 1,
+          orderId: `ord-bnd-${Date.now()}`,
+          isActive: true,
+          grantedAt: now,
+        });
+      }
+
+      bundle.salesCount = (bundle.salesCount || 0) + 1;
+      bundle.revenueUGX = (bundle.revenueUGX || 0) + lecturerNet;
+
+      return NextResponse.json({
+        success: true,
+        chargedUGX: finalChargeUGX,
+        unlockedDocumentIds: unownedIds,
+        skippedOwnedCount: bundle.documentIds.length - unownedIds.length,
+        lecturerNetUGX: lecturerNet,
+      });
+    }
+
     if (action === "purchase_document") {
       if (body.studentId && body.studentId !== sessionUser.id && sessionUser.role !== "admin") {
         return NextResponse.json({ error: "FORBIDDEN: Cannot purchase on behalf of another student." }, { status: 403 });

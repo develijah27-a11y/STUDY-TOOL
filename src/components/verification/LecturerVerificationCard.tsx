@@ -33,6 +33,11 @@ export function LecturerVerificationCard({
   );
   const [staffId, setStaffId] = useState("");
   const [institutionalEmail, setInstitutionalEmail] = useState("");
+  const [verificationMethod, setVerificationMethod] = useState<
+    "institutional_email" | "staff_id" | "appointment_letter" | "staff_directory" | "manual"
+  >("staff_id");
+  const [staffDirectoryUrl, setStaffDirectoryUrl] = useState("");
+  const [manualVerificationNote, setManualVerificationNote] = useState("");
   const [staffIdFile, setStaffIdFile] = useState<File | null>(null);
   const [appointmentLetterFile, setAppointmentLetterFile] = useState<File | null>(null);
 
@@ -47,9 +52,16 @@ export function LecturerVerificationCard({
     setSuccessMsg(null);
 
     if (submitting || status === "pending_verification" || status === "verified") return;
-    if (!staffIdFile && !appointmentLetterFile) {
+    const hasEvidence =
+      Boolean(staffIdFile) ||
+      Boolean(appointmentLetterFile) ||
+      (verificationMethod === "institutional_email" && institutionalEmail.includes("@")) ||
+      (verificationMethod === "staff_directory" && staffDirectoryUrl.trim().startsWith("http")) ||
+      (verificationMethod === "manual" && manualVerificationNote.trim().length >= 10);
+
+    if (!hasEvidence) {
       setErrorMsg(
-        "Please upload your Staff ID card (or Official appointment letter as alternative evidence)."
+        "Please provide your selected verification method (Institutional Email, Staff ID, Appointment Letter, Staff Directory URL, or Manual Verification details)."
       );
       return;
     }
@@ -97,8 +109,11 @@ export function LecturerVerificationCard({
       formData.append("department", department.trim());
       formData.append("teachingRole", teachingRole.trim());
       formData.append("coursesTaught", coursesTaught.trim());
+      formData.append("verificationMethod", verificationMethod);
       if (staffId.trim()) formData.append("staffId", staffId.trim());
       if (institutionalEmail.trim()) formData.append("institutionalEmail", institutionalEmail.trim());
+      if (staffDirectoryUrl.trim()) formData.append("staffDirectoryUrl", staffDirectoryUrl.trim());
+      if (manualVerificationNote.trim()) formData.append("manualVerificationNote", manualVerificationNote.trim());
       if (staffIdFile) formData.append("staffIdFile", staffIdFile);
       if (appointmentLetterFile) formData.append("appointmentLetterFile", appointmentLetterFile);
 
@@ -320,10 +335,37 @@ export function LecturerVerificationCard({
 
         <div className="space-y-1">
           <label className="block font-bold text-slate-700 dark:text-slate-200">
-            Institutional Email (Optional)
+            Verification Method *
+          </label>
+          <select
+            value={verificationMethod}
+            onChange={(e) =>
+              setVerificationMethod(
+                e.target.value as
+                  | "institutional_email"
+                  | "staff_id"
+                  | "appointment_letter"
+                  | "staff_directory"
+                  | "manual"
+              )
+            }
+            className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-slate-900 dark:text-white outline-none focus:border-sky-500 font-medium"
+          >
+            <option value="institutional_email">Institutional Email (.ac.ug / official domain)</option>
+            <option value="staff_id">Staff Identification Card (Optional)</option>
+            <option value="appointment_letter">Appointment Letter / Employment Confirmation</option>
+            <option value="staff_directory">Official University Staff Directory Link</option>
+            <option value="manual">Manual Verification Request</option>
+          </select>
+        </div>
+
+        <div className="space-y-1">
+          <label className="block font-bold text-slate-700 dark:text-slate-200">
+            Institutional Email {verificationMethod === "institutional_email" ? "*" : "(Optional)"}
           </label>
           <input
             type="email"
+            required={verificationMethod === "institutional_email"}
             value={institutionalEmail}
             onChange={(e) => setInstitutionalEmail(e.target.value)}
             placeholder="e.g. name@cis.mak.ac.ug"
@@ -331,11 +373,43 @@ export function LecturerVerificationCard({
           />
         </div>
 
+        {verificationMethod === "staff_directory" && (
+          <div className="space-y-1">
+            <label className="block font-bold text-slate-700 dark:text-slate-200">
+              Official Staff Directory URL *
+            </label>
+            <input
+              type="url"
+              required
+              value={staffDirectoryUrl}
+              onChange={(e) => setStaffDirectoryUrl(e.target.value)}
+              placeholder="https://mak.ac.ug/staff/your-profile"
+              className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-slate-900 dark:text-white outline-none focus:border-sky-500"
+            />
+          </div>
+        )}
+
+        {verificationMethod === "manual" && (
+          <div className="space-y-1">
+            <label className="block font-bold text-slate-700 dark:text-slate-200">
+              Manual Verification Details *
+            </label>
+            <textarea
+              required
+              rows={2}
+              value={manualVerificationNote}
+              onChange={(e) => setManualVerificationNote(e.target.value)}
+              placeholder="Provide your department head contact, timetable reference, or explain how we can verify your teaching role."
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-900 dark:text-white outline-none focus:border-sky-500"
+            />
+          </div>
+        )}
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
           <label className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 dark:border-slate-700 p-4 text-center cursor-pointer hover:border-sky-400 transition">
             <UploadCloud className="h-5 w-5 text-sky-600 dark:text-sky-400 mb-1" />
             <span className="font-bold text-slate-800 dark:text-slate-200">
-              {staffIdFile ? staffIdFile.name : "Staff ID Card Upload *"}
+              {staffIdFile ? staffIdFile.name : "Staff ID Card (Optional)"}
             </span>
             <span className="text-[11px] text-slate-500">PDF, JPG, or PNG</span>
             <input
@@ -351,9 +425,9 @@ export function LecturerVerificationCard({
             <span className="font-bold text-slate-800 dark:text-slate-200">
               {appointmentLetterFile
                 ? appointmentLetterFile.name
-                : "Appointment Letter (Alternative Evidence)"}
+                : "Appointment Letter (Optional Alternative)"}
             </span>
-            <span className="text-[11px] text-slate-500">Required if Staff ID card is unavailable</span>
+            <span className="text-[11px] text-slate-500">PDF, JPG, or PNG</span>
             <input
               type="file"
               accept=".pdf,image/*"

@@ -25,6 +25,7 @@ import {
   QuizAttempt,
   FlashcardItem,
   MockExamSession,
+  PromotionItem,
 } from "@/types/domain";
 import {
   LedgerAccount,
@@ -119,6 +120,7 @@ class MarketplaceStore {
   documents: Document[] = [];
   documentVersions: DocumentVersion[] = [];
   collections: Collection[] = [];
+  promotions: PromotionItem[] = [];
   readingProgress: ReadingProgress[] = [];
   bookmarks: Bookmark[] = [];
   personalNotes: PersonalNote[] = [];
@@ -187,6 +189,7 @@ class MarketplaceStore {
     this.documents = [];
     this.documentVersions = [];
     this.collections = [];
+    this.promotions = [];
     this.readingProgress = [];
     this.bookmarks = [];
     this.personalNotes = [];
@@ -1256,6 +1259,7 @@ class MarketplaceStore {
       this.documents = [];
       this.documentVersions = [];
       this.collections = [];
+    this.promotions = [];
     }
 
     // 10. Sample Moderation & Copyright Report

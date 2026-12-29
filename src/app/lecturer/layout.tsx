@@ -7,14 +7,15 @@ import {
   LayoutDashboard,
   UploadCloud,
   PlusCircle,
-  Share2,
+  Layers,
+  Tag,
   BarChart3,
   Wallet,
   Receipt,
-  CheckCircle2,
+  ArrowDownToLine,
   ShieldCheck,
+  Lock,
   LogOut,
-  GraduationCap,
   Menu,
   X,
   User,
@@ -146,72 +147,110 @@ function LecturerLayoutContent({
     window.location.replace("/sign-in");
   };
 
-  const navItems = [
+  const navGroups = [
     {
-      href: "/lecturer/dashboard?tab=overview",
-      label: "Overview",
-      icon: LayoutDashboard,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "overview",
+      heading: "WORKSPACE",
+      items: [
+        {
+          href: "/lecturer/dashboard?tab=overview",
+          label: "Overview",
+          icon: LayoutDashboard,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "overview",
+        },
+        {
+          href: "/lecturer/dashboard?tab=publications",
+          label: "My Materials",
+          icon: UploadCloud,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "publications",
+        },
+        {
+          href: "/lecturer/dashboard?tab=publish",
+          label: "Publish Material",
+          icon: PlusCircle,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "publish",
+        },
+        {
+          href: "/lecturer/dashboard?tab=bundles",
+          label: "Collections & Bundles",
+          icon: Layers,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "bundles",
+        },
+        {
+          href: "/lecturer/dashboard?tab=promotions",
+          label: "Promotions & Discounts",
+          icon: Tag,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "promotions",
+        },
+        {
+          href: "/lecturer/dashboard?tab=analytics",
+          label: "Analytics & Reports",
+          icon: BarChart3,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "analytics",
+        },
+      ],
     },
     {
-      href: "/lecturer/dashboard?tab=publications",
-      label: "My Publications",
-      icon: UploadCloud,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "publications",
+      heading: "FINANCES",
+      items: [
+        {
+          href: "/lecturer/dashboard?tab=earnings",
+          label: "Wallet & Earnings",
+          icon: Wallet,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "earnings",
+        },
+        {
+          href: "/lecturer/dashboard?tab=transactions",
+          label: "Transactions",
+          icon: Receipt,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "transactions",
+        },
+        {
+          href: "/lecturer/dashboard?tab=withdrawals",
+          label: "Withdrawals",
+          icon: ArrowDownToLine,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "withdrawals",
+        },
+      ],
     },
     {
-      href: "/lecturer/dashboard?tab=publish",
-      label: "Publish Material",
-      icon: PlusCircle,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "publish",
+      heading: "ACCOUNT",
+      items: [
+        {
+          href: "/lecturer/dashboard?tab=profile",
+          label: "My Profile",
+          icon: User,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "profile",
+        },
+        {
+          href: "/lecturer/verify",
+          label: "Verification",
+          icon: ShieldCheck,
+          isActive: pathname === "/lecturer/verify",
+        },
+        {
+          href: "/lecturer/dashboard?tab=settings",
+          label: "Settings & Security",
+          icon: Lock,
+          isActive: pathname === "/lecturer/dashboard" && currentTab === "settings",
+        },
+      ],
     },
     {
-      href: "/lecturer/dashboard?tab=share",
-      label: "Share Materials",
-      icon: Share2,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "share",
-    },
-    {
-      href: "/lecturer/dashboard?tab=analytics",
-      label: "Analytics",
-      icon: BarChart3,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "analytics",
-    },
-    {
-      href: "/lecturer/dashboard?tab=earnings",
-      label: "Wallet & Earnings",
-      icon: Wallet,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "earnings",
-    },
-    {
-      href: "/lecturer/dashboard?tab=transactions",
-      label: "Transactions",
-      icon: Receipt,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "transactions",
-    },
-    {
-      href: "/lecturer/dashboard?tab=profile",
-      label: "Profile",
-      icon: CheckCircle2,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "profile",
-    },
-    {
-      href: "/lecturer/dashboard?tab=settings",
-      label: "Settings & Security",
-      icon: ShieldCheck,
-      isActive: pathname === "/lecturer/dashboard" && currentTab === "settings",
-    },
-    {
-      href: "/lecturer/notifications",
-      label: "Notifications",
-      icon: Bell,
-      isActive: pathname === "/lecturer/notifications",
-    },
-    {
-      href: "/lecturer/support",
-      label: "Support Tickets",
-      icon: LifeBuoy,
-      isActive: pathname === "/lecturer/support",
+      heading: "SUPPORT",
+      items: [
+        {
+          href: "/lecturer/notifications",
+          label: "Notifications",
+          icon: Bell,
+          isActive: pathname === "/lecturer/notifications",
+        },
+        {
+          href: "/lecturer/support",
+          label: "Support Tickets",
+          icon: LifeBuoy,
+          isActive: pathname === "/lecturer/support",
+        },
+      ],
     },
   ];
 
@@ -240,26 +279,45 @@ function LecturerLayoutContent({
         </div>
 
         {/* Navigation Items (Independent Scrolling) */}
-        <nav className="flex-1 min-h-0 px-3 py-1 space-y-1 dashboard-sidebar-scroll overscroll-contain">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${item.isActive
-                  ? "bg-sky-500 text-white shadow-xs"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-600 dark:hover:text-sky-300"
-                  }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className={`h-4 w-4 ${item.isActive ? "text-white" : "text-slate-400 dark:text-slate-500"}`} />
-                  <span>{item.label}</span>
-                </div>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 min-h-0 px-3 py-2 space-y-4 dashboard-sidebar-scroll overscroll-contain">
+          {navGroups.map((group) => (
+            <div key={group.heading} className="space-y-1">
+              <div className="px-3 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+                {group.heading}
+              </div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-bold transition ${item.isActive
+                      ? "bg-[#0B192C] dark:bg-sky-600 text-white shadow-xs"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-700 dark:hover:text-sky-300"
+                      }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Icon className={`h-4 w-4 ${item.isActive ? "text-orange-400 dark:text-white" : "text-slate-400 dark:text-slate-500"}`} />
+                      <span>{item.label}</span>
+                    </div>
+                  </Link>
+                );
+              })}
+              {group.heading === "SUPPORT" && (
+                <a
+                  href="https://chat.whatsapp.com/COl0seb1LtPFnkDlmPZMX0?s=cl&p=a&iam=2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition"
+                >
+                  <span className="h-4 w-4 rounded-full bg-[#25D366]/20 text-[#25D366] flex items-center justify-center text-[10px] font-black shrink-0">
+                    W
+                  </span>
+                  <span className="truncate">Join SomaUG Community</span>
+                </a>
+              )}
+            </div>
+          ))}
         </nav>
 
         {/* Bottom User Card & Sign Out */}
@@ -375,27 +433,44 @@ function LecturerLayoutContent({
               </div>
             </div>
 
-            <nav className="flex-1 space-y-1 dashboard-sidebar-scroll overscroll-contain min-h-0">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${item.isActive
-                      ? "bg-sky-500 text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-600"
-                      }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className={`h-4 w-4 ${item.isActive ? "text-white" : "text-slate-400"}`} />
-                      <span>{item.label}</span>
-                    </div>
-                  </Link>
-                );
-              })}
+            <nav className="flex-1 space-y-3 dashboard-sidebar-scroll overscroll-contain min-h-0">
+              {navGroups.map((group) => (
+                <div key={group.heading} className="space-y-1">
+                  <div className="px-3 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+                    {group.heading}
+                  </div>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-bold transition ${item.isActive
+                          ? "bg-[#0B192C] dark:bg-sky-600 text-white shadow-xs"
+                          : "text-slate-600 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 hover:text-sky-700"
+                          }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon className={`h-4 w-4 ${item.isActive ? "text-orange-400 dark:text-white" : "text-slate-400"}`} />
+                          <span>{item.label}</span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+              <a
+                href="https://chat.whatsapp.com/COl0seb1LtPFnkDlmPZMX0?s=cl&p=a&iam=2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition"
+              >
+                <span className="h-4 w-4 rounded-full bg-[#25D366]/20 text-[#25D366] flex items-center justify-center text-[10px] font-black shrink-0">
+                  W
+                </span>
+                <span>Join SomaUG Community</span>
+              </a>
             </nav>
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800">

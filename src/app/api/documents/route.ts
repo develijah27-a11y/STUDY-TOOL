@@ -28,19 +28,25 @@ function getAuthContextFromUser(userId: string, req?: NextRequest): UserAuthCont
   const isSuspendedOrRejected =
     localUser?.verificationStatus === "rejected" ||
     localUser?.verificationStatus === "suspended" ||
-    lec?.verificationStatus === "rejected";
+    lec?.verificationStatus === "rejected" ||
+    lec?.verificationStatus === "suspended";
 
-  const canPublishAsLecturer =
+  const isVerifiedLecturer =
+    roles.includes("admin") ||
+    localUser?.verificationStatus === "verified" ||
+    lec?.verificationStatus === "approved";
+
+  const canHoldLecturerProfile =
     !isSuspendedOrRejected && (roles.includes("lecturer") || roles.includes("admin"));
 
   return {
     userId: localUser?.id || userId,
     email: profile?.email || localUser?.email || "",
     roles,
-    lecturerProfile: canPublishAsLecturer
+    lecturerProfile: canHoldLecturerProfile
       ? {
         id: lec ? lec.id : `lec-${localUser?.id || userId}`,
-        verificationStatus: "approved",
+        verificationStatus: isVerifiedLecturer ? "approved" : "under_review",
         institutionId: lec?.institutionId || localUser?.institutionId || "inst-mak",
       }
       : undefined,
@@ -90,38 +96,92 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const res = PublishingAndDeliveryService.publishDocument({
-        authContext,
-        title: body.title,
-        description: body.description,
-        institutionId: body.institutionId || "inst-mak",
-        programmeId: body.programmeId,
-        courseUnitId: body.courseUnitId || "course-csc2101",
-        documentType: (body.documentType || "lecture_notes") as DocumentType,
-        priceUGX: Number(body.priceUGX),
-        isFree:
-          body.isFree === true ||
-          body.isFree === "true" ||
-          Number(body.priceUGX) === 0,
-        allowPrinting:
-          body.allowPrinting === true || body.allowPrinting === "true",
-        pageCount: detectedPageCount,
-        fileBuffer: rawBuffer,
-        fileName,
-        topics: Array.isArray(body.topics)
-          ? body.topics
-          : String(body.topics || "University Notes")
-            .split(",")
-            .map((t: string) => t.trim())
-            .filter(Boolean),
-        suggestedPreviewPages: body.suggestedPreviewPages
-          ? typeof body.suggestedPreviewPages === "string"
-            ? JSON.parse(body.suggestedPreviewPages)
-            : body.suggestedPreviewPages
-          : undefined,
-        ownershipConfirmed:
-          body.ownershipConfirmed === true || body.ownershipConfirmed === "true",
-      });
+      const wantsDraft = body.saveAsDraft === true || body.saveAsDraft === "true";
+      const isPendingAccount =
+        authContext.lecturerProfile &&
+        authContext.lecturerProfile.verificationStatus !== "approved" &&
+        !authContext.roles.includes("admin");
+
+      let res: ReturnType<typeof PublishingAndDeliveryService.publishDocument>;
+
+      if ((wantsDraft || isPendingAccount) && authContext.lecturerProfile) {
+        // Allow saving as draft or under_review without ever making it Live ("published")
+        const approvedContext: UserAuthContext = {
+          ...authContext,
+          lecturerProfile: {
+            ...authContext.lecturerProfile,
+            verificationStatus: "approved",
+          },
+        };
+        res = PublishingAndDeliveryService.publishDocument({
+          authContext: approvedContext,
+          title: body.title,
+          description: body.description,
+          institutionId: body.institutionId || "inst-mak",
+          programmeId: body.programmeId,
+          courseUnitId: body.courseUnitId || "course-csc2101",
+          documentType: (body.documentType || "lecture_notes") as DocumentType,
+          priceUGX: Number(body.priceUGX),
+          isFree:
+            body.isFree === true ||
+            body.isFree === "true" ||
+            Number(body.priceUGX) === 0,
+          allowPrinting:
+            body.allowPrinting === true || body.allowPrinting === "true",
+          pageCount: detectedPageCount,
+          fileBuffer: rawBuffer,
+          fileName,
+          topics: Array.isArray(body.topics)
+            ? body.topics
+            : String(body.topics || "University Notes")
+              .split(",")
+              .map((t: string) => t.trim())
+              .filter(Boolean),
+          suggestedPreviewPages: body.suggestedPreviewPages
+            ? typeof body.suggestedPreviewPages === "string"
+              ? JSON.parse(body.suggestedPreviewPages)
+              : body.suggestedPreviewPages
+            : undefined,
+          ownershipConfirmed:
+            body.ownershipConfirmed === true || body.ownershipConfirmed === "true",
+        });
+        if (res.success && res.document) {
+          res.document.status = wantsDraft ? "draft" : "under_review";
+        }
+      } else {
+        res = PublishingAndDeliveryService.publishDocument({
+          authContext,
+          title: body.title,
+          description: body.description,
+          institutionId: body.institutionId || "inst-mak",
+          programmeId: body.programmeId,
+          courseUnitId: body.courseUnitId || "course-csc2101",
+          documentType: (body.documentType || "lecture_notes") as DocumentType,
+          priceUGX: Number(body.priceUGX),
+          isFree:
+            body.isFree === true ||
+            body.isFree === "true" ||
+            Number(body.priceUGX) === 0,
+          allowPrinting:
+            body.allowPrinting === true || body.allowPrinting === "true",
+          pageCount: detectedPageCount,
+          fileBuffer: rawBuffer,
+          fileName,
+          topics: Array.isArray(body.topics)
+            ? body.topics
+            : String(body.topics || "University Notes")
+              .split(",")
+              .map((t: string) => t.trim())
+              .filter(Boolean),
+          suggestedPreviewPages: body.suggestedPreviewPages
+            ? typeof body.suggestedPreviewPages === "string"
+              ? JSON.parse(body.suggestedPreviewPages)
+              : body.suggestedPreviewPages
+            : undefined,
+          ownershipConfirmed:
+            body.ownershipConfirmed === true || body.ownershipConfirmed === "true",
+        });
+      }
 
       if (res.success && res.document) {
         const docVersion = dbStore.documentVersions.find(

@@ -61,6 +61,12 @@ export interface LecturerProfile {
   payoutMobileNumber?: string;
   payoutNetwork?: "MTN" | "AIRTEL";
   payoutAccountName?: string;
+  faculty?: string;
+  coursesTaught?: string[];
+  bio?: string;
+  contactPhone?: string;
+  verificationMethod?: string;
+  staffDirectoryUrl?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -166,8 +172,25 @@ export interface Collection {
   shareCode: string;
   qrCodeDataUrl?: string;
   documentIds: string[];
+  bundlePriceUGX?: number;
+  salesCount?: number;
+  revenueUGX?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PromotionItem {
+  id: string;
+  lecturerId: string;
+  title: string;
+  targetType: "document" | "bundle";
+  targetId: string;
+  discountType: "percent" | "fixed";
+  discountValue: number;
+  startsAt: string;
+  endsAt: string;
+  isActive: boolean;
+  createdAt: string;
 }
 
 export interface ReadingProgress {
