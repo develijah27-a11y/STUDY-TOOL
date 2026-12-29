@@ -19,7 +19,12 @@ export default function RevisionProgressPage() {
   const [annotations, setAnnotations] = useState<StudyAnnotation[]>([]);
   const [offlineCount, setOfflineCount] = useState(0);
   const [quizAttemptsCount, setQuizAttemptsCount] = useState(0);
+  const [avgQuizScore, setAvgQuizScore] = useState<number | null>(null);
+  const [mockExamsCompleted, setMockExamsCompleted] = useState(0);
+  const [avgMockScore, setAvgMockScore] = useState<number | null>(null);
   const [flashcardsReviewedCount, setFlashcardsReviewedCount] = useState(0);
+  const [cardsNeedingRevision, setCardsNeedingRevision] = useState(0);
+  const [weakTopics, setWeakTopics] = useState<Array<{ topic: string; accuracyPercent: number; isWeak: boolean; attempts: number }>>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -61,11 +66,35 @@ export default function RevisionProgressPage() {
             const learnData = await learnRes.json();
             if (Array.isArray(learnData.quizAttempts)) {
               setQuizAttemptsCount(learnData.quizAttempts.length);
+              if (learnData.quizAttempts.length > 0) {
+                const avg = Math.round(
+                  learnData.quizAttempts.reduce((s: number, a: { scorePercent?: number }) => s + (a.scorePercent || 0), 0) /
+                    learnData.quizAttempts.length
+                );
+                setAvgQuizScore(avg);
+              }
+            }
+            if (Array.isArray(learnData.mockExams)) {
+              const submitted = learnData.mockExams.filter((e: { status: string }) => e.status === "submitted");
+              setMockExamsCompleted(submitted.length);
+              if (submitted.length > 0) {
+                const avgM = Math.round(
+                  submitted.reduce((s: number, e: { scorePercent?: number }) => s + (e.scorePercent || 0), 0) /
+                    submitted.length
+                );
+                setAvgMockScore(avgM);
+              }
             }
             if (Array.isArray(learnData.flashcards)) {
               setFlashcardsReviewedCount(
                 learnData.flashcards.reduce((sum: number, c: { reviewCount?: number }) => sum + (c.reviewCount || 0), 0)
               );
+              setCardsNeedingRevision(
+                learnData.flashcards.filter((c: { masteryStatus?: string }) => c.masteryStatus === "need_revision").length
+              );
+            }
+            if (Array.isArray(learnData.weakTopics)) {
+              setWeakTopics(learnData.weakTopics);
             }
           }
         }
@@ -108,39 +137,69 @@ export default function RevisionProgressPage() {
 
       {/* Summary KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl glass-card p-4 space-y-1">
+        <Link href="/student/library" className="rounded-2xl glass-card p-4 space-y-1 hover:border-sky-400 transition block">
           <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span>Overall Progress</span>
+            <span>Reading Completion</span>
             <BarChart3 className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
           </div>
           <div className="text-2xl font-black text-slate-900 dark:text-white">{overallPct}%</div>
-        </div>
+          <p className="text-[11px] text-slate-500">{totalRead} pages read</p>
+        </Link>
 
-        <div className="rounded-2xl glass-card p-4 space-y-1">
+        <Link href="/student/revision" className="rounded-2xl glass-card p-4 space-y-1 hover:border-sky-400 transition block">
           <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span>Pages Read</span>
+            <span>Quiz Performance</span>
             <BookOpen className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
           </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">{totalRead}</div>
-        </div>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">
+            {avgQuizScore !== null ? `${avgQuizScore}%` : "—"}
+          </div>
+          <p className="text-[11px] text-slate-500">{quizAttemptsCount} quiz attempt{quizAttemptsCount === 1 ? "" : "s"}</p>
+        </Link>
 
-        <div className="rounded-2xl glass-card p-4 space-y-1">
+        <Link href="/student/revision" className="rounded-2xl glass-card p-4 space-y-1 hover:border-sky-400 transition block">
           <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span>Saved Notes</span>
+            <span>Mock Exams</span>
             <Highlighter className="h-4 w-4 text-orange-600 dark:text-orange-400" aria-hidden="true" />
           </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">{annotations.length}</div>
-        </div>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">
+            {avgMockScore !== null ? `${avgMockScore}%` : "—"}
+          </div>
+          <p className="text-[11px] text-slate-500">{mockExamsCompleted} completed</p>
+        </Link>
 
-        <div className="rounded-2xl glass-card p-4 space-y-1">
+        <Link href="/student/revision" className="rounded-2xl glass-card p-4 space-y-1 hover:border-sky-400 transition block">
           <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-300">
-            <span>Quiz &amp; Cards</span>
+            <span>Flashcards &amp; Notes</span>
             <HardDrive className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
           </div>
-          <div className="text-2xl font-black text-slate-900 dark:text-white">{quizAttemptsCount}</div>
-          <p className="text-[11px] text-slate-500">{flashcardsReviewedCount} card reviews • {offlineCount} offline</p>
-        </div>
+          <div className="text-2xl font-black text-slate-900 dark:text-white">{flashcardsReviewedCount}</div>
+          <p className="text-[11px] text-slate-500">
+            {cardsNeedingRevision} need revision • {annotations.length} notes • {offlineCount} offline
+          </p>
+        </Link>
       </div>
+
+      {/* Topic Strengths & Weaknesses */}
+      {weakTopics.length > 0 && (
+        <div className="rounded-2xl glass-card p-5 space-y-3">
+          <h2 className="text-sm font-black text-slate-900 dark:text-white">Topic Strengths &amp; Weaknesses</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            {weakTopics.map((wt) => (
+              <Link
+                key={wt.topic}
+                href="/student/revision"
+                className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 flex items-center justify-between hover:border-sky-400 border border-transparent transition"
+              >
+                <span className="font-bold text-slate-800 dark:text-slate-200">{wt.topic}</span>
+                <span className={`font-mono font-bold ${wt.isWeak ? "text-rose-600" : "text-emerald-600"}`}>
+                  {wt.accuracyPercent}% ({wt.attempts} Qs)
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Per-Publication Recorded Progress */}
       <div className="rounded-2xl glass-card p-5 space-y-4">

@@ -261,6 +261,8 @@ export default function AdminDashboardPage() {
   const [analyticsInstFilter, setAnalyticsInstFilter] = useState("all");
   const [analyticsProgFilter, setAnalyticsProgFilter] = useState("all");
   const [analyticsCourseFilter, setAnalyticsCourseFilter] = useState("all");
+  const [ticketStatusFilter, setTicketStatusFilter] = useState("all");
+  const [auditSearch, setAuditSearch] = useState("");
   const [adminAnalytics, setAdminAnalytics] = useState<{
     totalPublishedDocuments: number;
     totalVerifiedSales: number;
@@ -2066,6 +2068,17 @@ export default function AdminDashboardPage() {
                     Resolve student payment issues, verification queries, and academic feedback.
                   </p>
                 </div>
+                <select
+                  value={ticketStatusFilter}
+                  onChange={(e) => setTicketStatusFilter(e.target.value)}
+                  aria-label="Filter support tickets by status"
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-bold text-white"
+                >
+                  <option value="all">All Tickets ({data?.supportTickets?.length || 0})</option>
+                  <option value="open">Open</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                </select>
               </div>
 
               <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
@@ -2077,22 +2090,39 @@ export default function AdminDashboardPage() {
                         <th className="p-3.5">User</th>
                         <th className="p-3.5">Category</th>
                         <th className="p-3.5">Subject</th>
+                        <th className="p-3.5">Submitted</th>
                         <th className="p-3.5">Status</th>
                         <th className="p-3.5 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
-                      {data?.supportTickets.map((t) => (
+                      {(() => {
+                        const filteredTickets = (data?.supportTickets || []).filter(
+                          (t) => ticketStatusFilter === "all" || t.status === ticketStatusFilter
+                        );
+                        if (filteredTickets.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={7} className="p-8 text-center text-xs text-slate-400">
+                                No support tickets match this filter.
+                              </td>
+                            </tr>
+                          );
+                        }
+                        return filteredTickets.map((t) => (
                         <tr key={t.id} className="hover:bg-[#161C2B]/50 transition">
-                          <td className="p-3.5 font-mono text-white font-bold">{t.ticketNumber}</td>
+                          <td className="p-3.5 font-mono text-white font-bold whitespace-nowrap">{t.ticketNumber}</td>
                           <td className="p-3.5">
                             <div className="font-bold text-white">{t.userName}</div>
                             <div className="text-[11px] font-mono text-slate-400">{t.userEmail}</div>
                           </td>
-                          <td className="p-3.5 font-mono uppercase text-sky-400">
+                          <td className="p-3.5 font-mono uppercase text-sky-400 whitespace-nowrap">
                             {t.category.replace("_", " ")}
                           </td>
-                          <td className="p-3.5 text-slate-200">{t.subject}</td>
+                          <td className="p-3.5 text-slate-200 max-w-xs truncate">{t.subject}</td>
+                          <td className="p-3.5 font-mono text-slate-400 text-[11px] whitespace-nowrap">
+                            {formatDate(t.createdAt)}
+                          </td>
                           <td className="p-3.5">
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
@@ -2115,7 +2145,8 @@ export default function AdminDashboardPage() {
                             </button>
                           </td>
                         </tr>
-                      ))}
+                        ));
+                      })()}
                     </tbody>
                   </table>
                 </div>
@@ -2200,77 +2231,99 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Create Announcement Form */}
-              <div className="rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-3">
-                <div className="text-xs font-bold text-white flex items-center gap-2">
-                  <Send className="h-4 w-4 text-sky-400" />
-                  Broadcast New Announcement
-                </div>
-                <div className="space-y-3 text-xs">
-                  <input
-                    type="text"
-                    value={newAnnTitle}
-                    onChange={(e) => setNewAnnTitle(e.target.value)}
-                    placeholder="Announcement Title (e.g. Semester Exam Revision Materials Active)"
-                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
-                  />
-                  <textarea
-                    rows={2}
-                    value={newAnnMessage}
-                    onChange={(e) => setNewAnnMessage(e.target.value)}
-                    placeholder="Full announcement body for in-app delivery..."
-                    className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-white placeholder-slate-500 outline-none focus:border-[#14B8A6]"
-                  />
-                  <div className="flex items-center justify-between gap-3">
-                    <select
-                      value={newAnnAudience}
-                      onChange={(e: any) => setNewAnnAudience(e.target.value)}
-                      className="bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-1.5 text-xs text-white"
-                    >
-                      <option value="all">Audience: All Students &amp; Lecturers</option>
-                      <option value="students">Audience: Students Only</option>
-                      <option value="lecturers">Audience: Lecturers Only</option>
-                    </select>
-                    <button
-                      onClick={() => {
-                        if (!newAnnTitle.trim() || !newAnnMessage.trim()) {
-                          showToast("Title and message are required", "error");
-                          return;
-                        }
-                        handleAdminAction({
-                          action: "create_announcement",
-                          title: newAnnTitle,
-                          message: newAnnMessage,
-                          audience: newAnnAudience,
-                        });
-                        setNewAnnTitle("");
-                        setNewAnnMessage("");
-                      }}
-                      className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-teal-600 font-bold text-white transition"
-                    >
-                      Broadcast Announcement
-                    </button>
+              {/* Broadcast Grid: Form + Sent History */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-[#111622] p-5 shadow-sm space-y-3 h-fit">
+                  <div className="text-xs font-bold text-white flex items-center gap-2">
+                    <Send className="h-4 w-4 text-sky-400" />
+                    <span>Broadcast New Announcement</span>
                   </div>
-                </div>
-              </div>
-
-              {/* Announcements Feed */}
-              <div className="space-y-3">
-                {data?.announcements.map((ann) => (
-                  <div
-                    key={ann.id}
-                    className="rounded-2xl border border-white/[0.08] bg-[#111622] p-4 shadow-sm space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-sky-400 uppercase">
-                        {ann.audience}
-                      </span>
-                      <span className="text-[10px] font-mono text-slate-400">{formatDate(ann.createdAt)}</span>
+                  <div className="space-y-3 text-xs">
+                    <input
+                      type="text"
+                      value={newAnnTitle}
+                      onChange={(e) => setNewAnnTitle(e.target.value)}
+                      placeholder="Announcement Title (e.g. Semester Exam Revision Active)"
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-white placeholder-slate-500 outline-none focus:border-sky-500"
+                    />
+                    <textarea
+                      rows={3}
+                      value={newAnnMessage}
+                      onChange={(e) => setNewAnnMessage(e.target.value)}
+                      placeholder="Full announcement body for in-app delivery..."
+                      className="w-full bg-[#161C2B] border border-white/[0.08] rounded-xl p-2.5 text-white placeholder-slate-500 outline-none focus:border-sky-500"
+                    />
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <select
+                        value={newAnnAudience}
+                        onChange={(e: any) => setNewAnnAudience(e.target.value)}
+                        className="bg-[#161C2B] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white"
+                      >
+                        <option value="all">Audience: All Students &amp; Lecturers</option>
+                        <option value="students">Audience: Students Only</option>
+                        <option value="lecturers">Audience: Lecturers Only</option>
+                      </select>
+                      <button
+                        onClick={() => {
+                          if (!newAnnTitle.trim() || !newAnnMessage.trim()) {
+                            showToast("Title and message are required", "error");
+                            return;
+                          }
+                          handleAdminAction({
+                            action: "create_announcement",
+                            title: newAnnTitle,
+                            message: newAnnMessage,
+                            audience: newAnnAudience,
+                          });
+                          setNewAnnTitle("");
+                          setNewAnnMessage("");
+                        }}
+                        className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 font-bold text-white transition"
+                      >
+                        Broadcast
+                      </button>
                     </div>
-                    <h3 className="text-sm font-bold text-white">{ann.title}</h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">{ann.message}</p>
                   </div>
-                ))}
+                </div>
+
+                {/* Announcements Table */}
+                <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="bg-[#161C2B] text-slate-300 border-b border-white/[0.08] font-mono">
+                          <th className="p-3.5">Audience</th>
+                          <th className="p-3.5">Announcement</th>
+                          <th className="p-3.5">Sent</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#263449] text-slate-200">
+                        {(!data?.announcements || data.announcements.length === 0) ? (
+                          <tr>
+                            <td colSpan={3} className="p-8 text-center text-xs text-slate-400">
+                              No announcements broadcast yet.
+                            </td>
+                          </tr>
+                        ) : (
+                          data.announcements.map((ann) => (
+                            <tr key={ann.id} className="hover:bg-[#161C2B]/50 transition">
+                              <td className="p-3.5 font-mono text-[11px] font-bold text-sky-400 uppercase whitespace-nowrap">
+                                {ann.audience}
+                              </td>
+                              <td className="p-3.5">
+                                <div className="font-bold text-white">{ann.title}</div>
+                                <div className="text-[11px] text-slate-400 line-clamp-2">{ann.message}</div>
+                              </td>
+                              <td className="p-3.5 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                                {formatDate(ann.createdAt)}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -2368,6 +2421,13 @@ export default function AdminDashboardPage() {
                     Immutable security log recording actor identities, verification approvals, and financial reversals.
                   </p>
                 </div>
+                <input
+                  type="text"
+                  value={auditSearch}
+                  onChange={(e) => setAuditSearch(e.target.value)}
+                  placeholder="Filter by action, actor, or target..."
+                  className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500 sm:w-64"
+                />
               </div>
 
               <div className="rounded-2xl border border-white/[0.08] bg-[#111622] overflow-hidden shadow-sm">
@@ -2383,19 +2443,39 @@ export default function AdminDashboardPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#263449] text-slate-200">
-                      {data?.auditLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-[#161C2B]/50 transition">
-                          <td className="p-3.5 font-mono text-slate-400 text-[11px]">{log.id}</td>
-                          <td className="p-3.5 font-bold text-white">{log.action}</td>
-                          <td className="p-3.5 font-mono text-teal-400">{log.actorId}</td>
-                          <td className="p-3.5 font-mono text-slate-300">
-                            {log.targetType} / {log.targetId}
-                          </td>
-                          <td className="p-3.5 font-mono text-slate-400 text-[11px]">
-                            {formatDate(log.createdAt)}
-                          </td>
-                        </tr>
-                      ))}
+                      {(() => {
+                        const q = auditSearch.trim().toLowerCase();
+                        const logs = (data?.auditLogs || []).filter(
+                          (log) =>
+                            !q ||
+                            log.action.toLowerCase().includes(q) ||
+                            log.actorId.toLowerCase().includes(q) ||
+                            log.targetType.toLowerCase().includes(q) ||
+                            log.targetId.toLowerCase().includes(q)
+                        );
+                        if (logs.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={5} className="p-8 text-center text-xs text-slate-400">
+                                No security audit logs match your filter.
+                              </td>
+                            </tr>
+                          );
+                        }
+                        return logs.map((log) => (
+                          <tr key={log.id} className="hover:bg-[#161C2B]/50 transition">
+                            <td className="p-3.5 font-mono text-slate-400 text-[11px] whitespace-nowrap">{log.id}</td>
+                            <td className="p-3.5 font-bold text-white whitespace-nowrap">{log.action}</td>
+                            <td className="p-3.5 font-mono text-teal-400 whitespace-nowrap">{log.actorId}</td>
+                            <td className="p-3.5 font-mono text-slate-300 max-w-xs truncate">
+                              {log.targetType} / {log.targetId}
+                            </td>
+                            <td className="p-3.5 font-mono text-slate-400 text-[11px] whitespace-nowrap">
+                              {formatDate(log.createdAt)}
+                            </td>
+                          </tr>
+                        ));
+                      })()}
                     </tbody>
                   </table>
                 </div>

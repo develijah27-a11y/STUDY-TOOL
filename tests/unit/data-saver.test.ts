@@ -14,8 +14,8 @@ describe("DataSaver Utility", () => {
     }
   });
 
-  it("defaults to standard mode when no preference is saved", () => {
-    expect(getDataSaverMode()).toBe("standard");
+  it("defaults to automatic mode when no preference is saved", () => {
+    expect(getDataSaverMode()).toBe("automatic");
     expect(isDataSaverActive()).toBe(false);
   });
 

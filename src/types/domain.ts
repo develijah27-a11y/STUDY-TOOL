@@ -249,11 +249,16 @@ export interface WebsiteContentConfig {
 export interface QuizQuestion {
   id: string;
   courseUnitId: string;
+  documentId?: string;
+  topic?: string;
+  difficulty?: "easy" | "medium" | "difficult";
   questionText: string;
   options: string[];
   correctOptionIndex: number;
   explanation?: string;
-  sourceLabel: "lecturer_verified" | "practice_bank";
+  sourceLabel: "lecturer_verified" | "practice_bank" | "ai_grounded";
+  isGenerated?: boolean;
+  reportedCount?: number;
   createdAt: string;
 }
 
@@ -261,6 +266,7 @@ export interface QuizAttempt {
   id: string;
   studentId: string;
   courseUnitId: string;
+  documentId?: string;
   totalQuestions: number;
   correctCount: number;
   scorePercent: number;
@@ -272,10 +278,42 @@ export interface FlashcardItem {
   id: string;
   studentId: string;
   courseUnitId: string;
+  documentId?: string;
+  topic?: string;
   front: string;
   back: string;
+  masteryStatus?: "known" | "need_revision";
   reviewCount: number;
+  isGenerated?: boolean;
   lastReviewedAt?: string;
   createdAt: string;
+}
+
+export interface MockExamSession {
+  id: string;
+  studentId: string;
+  courseUnitId: string;
+  topics: string[];
+  durationMinutes: number;
+  questionIds: string[];
+  answers: Record<string, number>;
+  flaggedQuestionIds: string[];
+  status: "in_progress" | "submitted" | "expired";
+  isSimulated: boolean;
+  totalQuestions: number;
+  correctCount: number;
+  scorePercent: number;
+  weakTopics: string[];
+  startedAt: string;
+  expiresAt: string;
+  submittedAt?: string;
+}
+
+export interface WeakTopicInsight {
+  topic: string;
+  attempts: number;
+  correct: number;
+  accuracyPercent: number;
+  isWeak: boolean;
 }
 

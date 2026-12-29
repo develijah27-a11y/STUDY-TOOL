@@ -1238,3 +1238,67 @@ export async function persistSyncedAnnotationToSupabase(note: {
     });
   } catch { }
 }
+
+export async function persistMockExamToSupabase(exam: {
+  id: string;
+  studentId: string;
+  courseUnitId: string;
+  topics: string[];
+  durationMinutes: number;
+  questionIds: string[];
+  answers: Record<string, number>;
+  flaggedQuestionIds: string[];
+  status: string;
+  isSimulated: boolean;
+  totalQuestions: number;
+  correctCount: number;
+  scorePercent: number;
+  weakTopics: string[];
+  startedAt: string;
+  expiresAt: string;
+  submittedAt?: string;
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb.from("mock_exams").upsert({
+      id: exam.id,
+      student_id: exam.studentId,
+      course_unit_id: exam.courseUnitId,
+      topics: exam.topics,
+      duration_minutes: exam.durationMinutes,
+      question_ids: exam.questionIds,
+      answers: exam.answers,
+      flagged_question_ids: exam.flaggedQuestionIds,
+      status: exam.status,
+      is_simulated: exam.isSimulated,
+      total_questions: exam.totalQuestions,
+      correct_count: exam.correctCount,
+      score_percent: exam.scorePercent,
+      weak_topics: exam.weakTopics,
+      started_at: exam.startedAt,
+      expires_at: exam.expiresAt,
+      submitted_at: exam.submittedAt || null,
+    });
+  } catch { }
+}
+
+export async function persistQuestionReportToSupabase(report: {
+  id: string;
+  studentId: string;
+  questionId: string;
+  reason: string;
+  createdAt: string;
+}): Promise<void> {
+  if (!isSupabasePersistenceEnabled()) return;
+  try {
+    const sb = getAdminSupabase();
+    await sb.from("question_reports").upsert({
+      id: report.id,
+      student_id: report.studentId,
+      question_id: report.questionId,
+      reason: report.reason,
+      created_at: report.createdAt,
+    });
+  } catch { }
+}

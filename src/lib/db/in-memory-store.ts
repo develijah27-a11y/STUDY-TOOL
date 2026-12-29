@@ -24,6 +24,7 @@ import {
   QuizQuestion,
   QuizAttempt,
   FlashcardItem,
+  MockExamSession,
 } from "@/types/domain";
 import {
   LedgerAccount,
@@ -124,6 +125,14 @@ class MarketplaceStore {
   quizQuestions: QuizQuestion[] = [];
   quizAttempts: QuizAttempt[] = [];
   flashcards: FlashcardItem[] = [];
+  mockExams: MockExamSession[] = [];
+  questionReports: Array<{
+    id: string;
+    studentId: string;
+    questionId: string;
+    reason: string;
+    createdAt: string;
+  }> = [];
 
   // Financial Ledger & Wallets
   ledgerAccounts: LedgerAccount[] = [];
@@ -617,6 +626,8 @@ class MarketplaceStore {
       {
         id: "qq-csc2101-1",
         courseUnitId: "course-csc2101",
+        topic: "Searching & Complexity",
+        difficulty: "easy",
         questionText: "What is the worst-case time complexity of binary search on a sorted array of n elements?",
         options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
         correctOptionIndex: 1,
@@ -627,6 +638,8 @@ class MarketplaceStore {
       {
         id: "qq-csc2101-2",
         courseUnitId: "course-csc2101",
+        topic: "Linear Data Structures",
+        difficulty: "easy",
         questionText: "Which data structure follows Last-In, First-Out (LIFO) ordering?",
         options: ["Queue", "Stack", "Hash Table", "Min-Heap"],
         correctOptionIndex: 1,
@@ -635,8 +648,34 @@ class MarketplaceStore {
         createdAt: now,
       },
       {
+        id: "qq-csc2101-3",
+        courseUnitId: "course-csc2101",
+        topic: "Trees & Graphs",
+        difficulty: "medium",
+        questionText: "Which traversal of a Binary Search Tree (BST) visits nodes in non-decreasing sorted order?",
+        options: ["Pre-order", "In-order", "Post-order", "Level-order"],
+        correctOptionIndex: 1,
+        explanation: "In-order traversal visits Left subtree, Root, then Right subtree, producing sorted keys in a BST.",
+        sourceLabel: "practice_bank",
+        createdAt: now,
+      },
+      {
+        id: "qq-csc2101-4",
+        courseUnitId: "course-csc2101",
+        topic: "Searching & Complexity",
+        difficulty: "difficult",
+        questionText: "What is the amortized time complexity of inserting an element at the end of a dynamic array that doubles capacity when full?",
+        options: ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
+        correctOptionIndex: 0,
+        explanation: "Geometric resizing doubles capacity, so resizing costs sum to O(n) over n insertions, giving O(1) amortized per push.",
+        sourceLabel: "practice_bank",
+        createdAt: now,
+      },
+      {
         id: "qq-csc2201-1",
         courseUnitId: "course-csc2201",
+        topic: "Relational Integrity",
+        difficulty: "easy",
         questionText: "Which SQL constraint uniquely identifies each row in a relational table and disallows NULL?",
         options: ["FOREIGN KEY", "PRIMARY KEY", "CHECK", "DEFAULT"],
         correctOptionIndex: 1,
@@ -647,6 +686,8 @@ class MarketplaceStore {
       {
         id: "qq-bis2104-1",
         courseUnitId: "course-bis2104",
+        topic: "Double-Entry Accounting",
+        difficulty: "easy",
         questionText: "In double-entry accounting, an increase in an asset account is recorded as a:",
         options: ["Credit", "Debit", "Revenue", "Liability"],
         correctOptionIndex: 1,
@@ -655,6 +696,8 @@ class MarketplaceStore {
         createdAt: now,
       },
     ];
+    this.mockExams = [];
+    this.questionReports = [];
 
     // 5. Default Users (Student, Approved Lecturer, Pending Lecturer, Admin)
     this.profiles = [
