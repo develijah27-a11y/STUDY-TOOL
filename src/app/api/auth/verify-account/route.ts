@@ -7,7 +7,7 @@ import {
 } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { getStorageAdapter } from "@/lib/storage/storage-adapter";
-import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
+import { sendVerificationStatusEmail } from "@/lib/notifications/notification-service";
 
 export async function POST(req: NextRequest) {
   try {
@@ -140,10 +140,12 @@ export async function POST(req: NextRequest) {
       });
       updateUserVerification(userId, "pending_verification");
 
-      sendTransactionalNotification({
+      sendVerificationStatusEmail({
         userId,
         email: user.email,
-        category: "verification",
+        fullName: user.fullName,
+        role: "student",
+        status: "submitted",
         title: "Student Verification Submitted",
         message: `Thank you, ${user.fullName}. Your student verification details (Reg No: ${registrationNumber}) have been received and are under review.`,
       }).catch(() => {});
@@ -226,10 +228,12 @@ export async function POST(req: NextRequest) {
       lec.updatedAt = new Date().toISOString();
     }
 
-    sendTransactionalNotification({
+    sendVerificationStatusEmail({
       userId,
       email: institutionalEmail || user.email,
-      category: "verification",
+      fullName: user.fullName,
+      role: "lecturer",
+      status: "submitted",
       title: "Lecturer Verification Submitted",
       message: `Thank you, ${user.fullName}. Your academic credentials (${teachingRole}, ${department}) have been submitted for admin verification.`,
     }).catch(() => {});

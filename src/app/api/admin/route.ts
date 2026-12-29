@@ -12,7 +12,7 @@ import {
   syncLecturerProfilesFromSupabase,
   updateDocumentInSupabase,
 } from "@/lib/supabase/persistence";
-import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
+import { sendVerificationStatusEmail } from "@/lib/notifications/notification-service";
 
 function verifyAdminCaller(callerId: string): { allowed: boolean; context: UserAuthContext } {
   let roles = dbStore.userRoles.get(callerId) || [];
@@ -239,20 +239,28 @@ export async function POST(req: NextRequest) {
           authVerificationStatus: newStatus,
           rejectionReason: body.rejectionReason,
         });
-        await sendTransactionalNotification({
+        await sendVerificationStatusEmail({
           userId: targetUserId,
           email: targetLocal?.email || lec?.institutionalEmail,
-          category: "verification",
+          fullName: targetLocal?.fullName || lec?.fullName || "Lecturer",
+          role: "lecturer",
+          status:
+            newStatus === "verified"
+              ? "verified"
+              : newStatus === "rejected"
+                ? "rejected"
+                : "under_review",
           title:
             newStatus === "verified"
               ? "Lecturer Application Approved"
               : newStatus === "rejected"
-              ? "Lecturer Application Update"
-              : "Account Status Updated",
+                ? "Lecturer Application Update"
+                : "Account Status Updated",
           message:
             newStatus === "verified"
-              ? "Congratulations! Your SomaUG Academic lecturer account is now verified. You can upload and publish study notes."
-              : `Your lecturer verification status is now: ${newStatus}.${body.rejectionReason ? ` Reason: ${body.rejectionReason}` : ""}`,
+              ? "Congratulations! Your Educate lecturer account is now verified. You can upload and publish study notes."
+              : `Your lecturer verification status is now: ${newStatus}.`,
+          rejectionReason: body.rejectionReason,
         });
       }
 

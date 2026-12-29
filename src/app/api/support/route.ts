@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { verifySessionToken, findUserById } from "@/lib/auth/user-store";
-import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
+import { sendSupportTicketEmail } from "@/lib/notifications/notification-service";
 import { SupportTicket } from "@/types/domain";
 
 const VALID_CATEGORIES = new Set<SupportTicket["category"]>([
@@ -112,23 +112,16 @@ export async function POST(req: NextRequest) {
 
     dbStore.supportTickets.unshift(newTicket);
 
-    // Best-effort notification without blocking ticket submission
-    const notifCategory =
-      category === "payment_issue"
-        ? "wallet"
-        : category === "lecturer_verification"
-          ? "verification"
-          : "moderation";
-
     await Promise.race([
-      sendTransactionalNotification({
+      sendSupportTicketEmail({
         userId,
         email: userEmail,
-        category: notifCategory,
-        title: `Support Ticket Received (${ticketNumber})`,
-        message: `We received your ${category.replace(/_/g, " ")} report: "${subject}". Our team will review it shortly.`,
+        ticketNumber,
+        category,
+        subject,
+        rolePath: user?.role === "lecturer" ? "lecturer" : "student",
       }).catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 250)),
+      new Promise((resolve) => setTimeout(resolve, 2500)),
     ]);
 
     return NextResponse.json({

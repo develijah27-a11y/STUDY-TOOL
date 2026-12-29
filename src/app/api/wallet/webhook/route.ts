@@ -6,6 +6,8 @@ import {
   persistDepositAttemptToSupabase,
   persistWalletStateToSupabase,
 } from "@/lib/supabase/persistence";
+import { findUserById } from "@/lib/auth/user-store";
+import { sendWalletReceiptEmail } from "@/lib/notifications/notification-service";
 
 /**
  * Handles incoming webhooks from MarzPay for Mobile Money collections and disbursements.
@@ -69,6 +71,20 @@ export async function POST(req: NextRequest) {
         const wallet = dbStore.walletAccounts.find((w) => w.userId === updatedDep.studentId);
         if (wallet) {
           await persistWalletStateToSupabase(updatedDep.studentId, wallet);
+        }
+        if (updatedDep.status === "completed") {
+          const studentUser = findUserById(updatedDep.studentId);
+          await sendWalletReceiptEmail({
+            userId: updatedDep.studentId,
+            recipientEmail: studentUser?.email,
+            recipientName: studentUser?.fullName || "Student",
+            type: "deposit",
+            providerLabel: `${updatedDep.provider} Mobile Money`,
+            reference: updatedDep.reference,
+            amountUGX: updatedDep.amountUGX,
+            newBalanceUGX: wallet?.spendableBalanceUGX,
+            timestamp: new Date().toISOString(),
+          });
         }
       }
     }

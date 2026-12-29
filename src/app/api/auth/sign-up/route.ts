@@ -5,7 +5,7 @@ import { registerUser, createSessionToken, SESSION_TTL_SECONDS } from "@/lib/aut
 import { dbStore } from "@/lib/db/in-memory-store";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { persistUserRegistrationToSupabase } from "@/lib/supabase/persistence";
-import { sendTransactionalNotification } from "@/lib/notifications/notification-service";
+import { sendWelcomeEmail } from "@/lib/notifications/notification-service";
 
 // Validates passwords: min 6 characters
 function isSufficientPassword(password: string): boolean {
@@ -198,25 +198,19 @@ export async function POST(req: NextRequest) {
             payoutMobileNumber: localUser.payoutMobileNumber,
             payoutMobileNetwork: localUser.payoutMobileNetwork,
           }),
-          sendTransactionalNotification({
+          sendWelcomeEmail({
             userId,
             email,
-            category: "verification",
-            title:
-              role === "lecturer"
-                ? "Welcome to SomaUG Academic — Lecturer Application Received"
-                : "Welcome to SomaUG Academic!",
-            message:
-              role === "lecturer"
-                ? `Hello ${fullName}, thank you for applying as a lecturer on SomaUG Academic. Your credentials are under review and you will be notified once verified.`
-                : `Hello ${fullName}, your SomaUG Academic student account is ready! Explore university notes, preview pages for free, and top up with MTN or Airtel Mobile Money.`,
+            fullName,
+            role,
+            institutionName: dbStore.institutions.find((i) => i.id === localUser.institutionId)?.name,
           }),
         ]);
       } catch (sbErr) {
         console.warn("Supabase background registration fallback:", sbErr);
       }
     })();
-    await Promise.race([backgroundTasks, new Promise((resolve) => setTimeout(resolve, 800))]);
+    await Promise.race([backgroundTasks, new Promise((resolve) => setTimeout(resolve, 3000))]);
 
     // 5. Create session token and HTTP-only cookie
     const sessionToken = createSessionToken(localUser);

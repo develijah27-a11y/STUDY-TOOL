@@ -15,8 +15,9 @@ import {
   syncWalletAndEntitlementsFromSupabase,
 } from "@/lib/supabase/persistence";
 import {
+  sendLecturerSaleEmail,
   sendPurchaseReceiptEmail,
-  sendTransactionalNotification,
+  sendWalletReceiptEmail,
 } from "@/lib/notifications/notification-service";
 
 function hashPin(pin: string): string {
@@ -429,12 +430,16 @@ export async function POST(req: NextRequest) {
             });
           }
           if (dep.status === "completed") {
-            await sendTransactionalNotification({
+            await sendWalletReceiptEmail({
               userId: dep.studentId,
-              email: studentUser?.email,
-              category: "wallet",
-              title: "Wallet Top-Up Confirmed",
-              message: `Your ${dep.provider} Mobile Money deposit of UGX ${dep.amountUGX.toLocaleString()} (Ref: ${dep.reference}) is now available in your SomaUG wallet.`,
+              recipientEmail: studentUser?.email,
+              recipientName: studentUser?.fullName || "Student",
+              type: "deposit",
+              providerLabel: `${dep.provider} Mobile Money`,
+              reference: dep.reference,
+              amountUGX: dep.amountUGX,
+              newBalanceUGX: wallet?.spendableBalanceUGX,
+              timestamp: new Date().toISOString(),
             });
           }
         }
@@ -506,12 +511,17 @@ export async function POST(req: NextRequest) {
         });
 
         if (lecProfile?.userId) {
-          await sendTransactionalNotification({
-            userId: lecProfile.userId,
-            email: lecProfile.institutionalEmail,
-            category: "wallet",
-            title: "New Publication Sale (90% Credited)",
-            message: `A student purchased "${purchasedDoc?.title || "your notes"}". UGX ${res.order.lecturerEarningsUGX.toLocaleString()} has been credited to your wallet.`,
+          const lecUser = findUserById(lecProfile.userId);
+          await sendLecturerSaleEmail({
+            lecturerUserId: lecProfile.userId,
+            lecturerEmail: lecProfile.institutionalEmail || lecUser?.email,
+            lecturerName: lecProfile.fullName || lecUser?.fullName || "Lecturer",
+            documentTitle: purchasedDoc?.title || "Study Material",
+            orderNumber: res.order.orderNumber,
+            grossAmountUGX: res.order.grossAmountUGX,
+            lecturerEarningsUGX: res.order.lecturerEarningsUGX,
+            newBalanceUGX: lecturerWallet?.spendableBalanceUGX,
+            purchasedAt: res.order.createdAt,
           });
         }
       }
@@ -543,6 +553,17 @@ export async function POST(req: NextRequest) {
             fullName: studentUser?.fullName,
           });
         }
+        await sendWalletReceiptEmail({
+          userId: targetStudentId,
+          recipientEmail: studentUser?.email,
+          recipientName: studentUser?.fullName || "Student",
+          type: "withdrawal",
+          providerLabel: `Mobile Money (${body.destinationPhone || "MTN/Airtel"})`,
+          reference: res.withdrawalReference || `WD-${Date.now()}`,
+          amountUGX: Number(body.amountUGX),
+          newBalanceUGX: wallet?.spendableBalanceUGX,
+          timestamp: new Date().toISOString(),
+        });
       }
       return NextResponse.json(res, { status: res.success ? 200 : 400 });
     }
@@ -575,12 +596,17 @@ export async function POST(req: NextRequest) {
               fullName: lec.fullName,
             });
           }
-          await sendTransactionalNotification({
+          const lecUser = findUserById(lec.userId);
+          await sendWalletReceiptEmail({
             userId: lec.userId,
-            email: lec.institutionalEmail,
-            category: "payout",
-            title: "Mobile Money Payout Requested",
-            message: `Your withdrawal of UGX ${Number(body.amountUGX).toLocaleString()} is being processed (Instant to 24 Hours SLA).`,
+            recipientEmail: lec.institutionalEmail || lecUser?.email,
+            recipientName: lec.fullName || lecUser?.fullName || "Lecturer",
+            type: "payout",
+            providerLabel: `${lec.payoutNetwork || "Mobile Money"} (${lec.payoutMobileNumber || "Registered Number"})`,
+            reference: res.payoutItem?.id || `PAY-${Date.now()}`,
+            amountUGX: Number(body.amountUGX),
+            newBalanceUGX: wallet?.spendableBalanceUGX,
+            timestamp: new Date().toISOString(),
           });
         }
       }
