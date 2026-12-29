@@ -30,9 +30,29 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [resetSentMsg, setResetSentMsg] = useState<string | null>(null);
   const [signInSuccess, setSignInSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    if (typeof window !== "undefined" && window.location.hash.includes("type=recovery")) {
+      setRecoveryMode(true);
+    }
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+        setForgotMode(false);
+        setErrorMsg(null);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   const googleAuthEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
@@ -124,6 +144,36 @@ export default function SignInPage() {
     }
   };
 
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      setErrorMsg("Password must be at least 6 characters.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setErrorMsg("Passwords do not match.");
+      return;
+    }
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setErrorMsg(error.message || "Could not update password.");
+      } else {
+        setRecoveryMode(false);
+        setNewPassword("");
+        setConfirmNewPassword("");
+        setResetSentMsg("Password updated successfully. You can now sign in with your new password.");
+      }
+    } catch {
+      setErrorMsg("Unable to update password right now. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
     setErrorMsg(null);
@@ -161,7 +211,11 @@ export default function SignInPage() {
             </span>
           </Link>
           <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {forgotMode ? "Reset your password" : "Sign in to your account"}
+            {recoveryMode
+              ? "Set a new password"
+              : forgotMode
+                ? "Reset your password"
+                : "Sign in to your account"}
           </h1>
         </div>
 
@@ -196,7 +250,63 @@ export default function SignInPage() {
           </div>
         )}
 
-        {forgotMode ? (
+        {recoveryMode ? (
+          <form onSubmit={handleUpdatePassword} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="new-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                New Password
+              </label>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  id="new-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Enter new password"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-10 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="confirm-new-password" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                Confirm New Password
+              </label>
+              <div className="relative">
+                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <input
+                  id="confirm-new-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  className="w-full h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-3 text-sm text-slate-900 dark:text-white outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition disabled:opacity-50"
+            >
+              {loading ? "Updating password..." : "Update Password"}
+            </button>
+          </form>
+        ) : forgotMode ? (
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="reset-email" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
