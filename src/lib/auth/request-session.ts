@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { verifySessionToken } from "@/lib/auth/user-store";
+import { findUserById, verifySessionToken } from "@/lib/auth/user-store";
 import { createClient } from "@/lib/supabase/server";
 
 export interface AuthenticatedRequestUser {
@@ -12,7 +12,7 @@ export interface AuthenticatedRequestUser {
 /**
  * Resolves the authenticated user from the signed `somaug_session` HTTP-only cookie,
  * falling back to Supabase SSR auth when not running in unit-test mode.
- * Never trusts userId/adminId query parameters or request body fields.
+ * Never trusts userId/adminId query parameters, request body fields, or user-writable user_metadata.role.
  */
 export async function getAuthenticatedRequestUser(
   req: NextRequest
@@ -37,12 +37,15 @@ export async function getAuthenticatedRequestUser(
         data: { user },
       } = await supabase.auth.getUser();
       if (user) {
-        const meta = user.user_metadata || {};
+        const appMeta = user.app_metadata || {};
+        const userMeta = user.user_metadata || {};
+        const localUser = findUserById(user.id);
+        const authoritativeRole = String(appMeta.role || localUser?.role || "student");
         return {
           id: user.id,
           email: user.email || "",
-          role: String(meta.role || "student"),
-          fullName: String(meta.full_name || "Authenticated User"),
+          role: authoritativeRole,
+          fullName: String(userMeta.full_name || localUser?.fullName || "Authenticated User"),
         };
       }
     } catch { }

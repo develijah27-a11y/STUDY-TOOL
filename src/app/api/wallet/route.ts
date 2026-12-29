@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbStore } from "@/lib/db/in-memory-store";
-import { WalletAndLedgerService } from "@/lib/financial/wallet-service";
+import { WalletAndLedgerService, hashWalletPin } from "@/lib/financial/wallet-service";
 import { AuthorizationGuard, UserAuthContext } from "@/lib/auth/roles";
 import { verifyUserCredentials, findUserById } from "@/lib/auth/user-store";
 import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
@@ -21,7 +21,7 @@ import {
 } from "@/lib/notifications/notification-service";
 
 function hashPin(pin: string): string {
-  return crypto.createHash("sha256").update(pin.trim()).digest("hex");
+  return hashWalletPin(pin.trim());
 }
 
 export async function GET(req: NextRequest) {
@@ -363,6 +363,9 @@ export async function POST(req: NextRequest) {
       if (!dep) {
         return NextResponse.json({ success: false, status: "not_found", error: "Deposit reference not found." }, { status: 404 });
       }
+      if (dep.studentId !== sessionUser.id && sessionUser.role !== "admin") {
+        return NextResponse.json({ error: "FORBIDDEN: Cannot inspect another student's deposit." }, { status: 403 });
+      }
       if (dep.status === "completed") {
         const wallet = dbStore.walletAccounts.find((w) => w.userId === dep.studentId);
         return NextResponse.json({ success: true, status: "completed", newBalanceUGX: wallet?.spendableBalanceUGX });
@@ -407,6 +410,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "deposit_confirm_webhook") {
+      if (process.env.NODE_ENV === "production" && sessionUser.role !== "admin") {
+        return NextResponse.json(
+          { error: "FORBIDDEN: Deposits can only be confirmed via verified payment provider webhooks." },
+          { status: 403 }
+        );
+      }
       const res = WalletAndLedgerService.confirmDepositWebhook({
         eventId: body.eventId || `EVT-${Date.now()}`,
         reference: body.reference,

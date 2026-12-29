@@ -379,8 +379,11 @@ export function verifyUserCredentials(email: string, password: string): Register
     return user;
   }
 
-  // Support match for initial demo users
-  if (password === "Makerere2026!" || password === "Lecturer2026!" || password === "Admin2026!") {
+  // Support match strictly for built-in seeded demo accounts (never real registered users)
+  if (
+    user.id.startsWith("user-") &&
+    (password === "Makerere2026!" || password === "Lecturer2026!" || password === "Admin2026!")
+  ) {
     return user;
   }
 

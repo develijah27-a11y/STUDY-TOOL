@@ -62,6 +62,7 @@ export default function StudentWalletPage() {
   const [detectedProvider, setDetectedProvider] = useState<"MTN" | "AIRTEL">("MTN");
   const [depositMessage, setDepositMessage] = useState<string | null>(null);
   const [depositError, setDepositError] = useState<string | null>(null);
+  const [depositing, setDepositing] = useState(false);
 
   // USSD Handset Prompt Modal
   const [activeUssdPrompt, setActiveUssdPrompt] = useState<{
@@ -159,8 +160,13 @@ export default function StudentWalletPage() {
   // Deposit handler
   const handleInitiateDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (depositing) return;
     setDepositError(null);
     setDepositMessage(null);
+    setDepositing(true);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
       const res = await fetch("/api/wallet", {
@@ -172,7 +178,9 @@ export default function StudentWalletPage() {
           phoneNumber: depositPhone,
           amountUGX: Number(depositAmount),
         }),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -192,8 +200,15 @@ export default function StudentWalletPage() {
         `A ${data.deposit.provider} Mobile Money prompt has been sent to ${depositPhone}. Approve it on your phone.`
       );
       await loadWalletData();
-    } catch {
-      setDepositError("Network error. Please try again.");
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
+        setDepositError("Request timed out due to slow network. Check your transaction history before retrying.");
+      } else {
+        setDepositError("Network error. Please try again.");
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      setDepositing(false);
     }
   };
 
@@ -515,10 +530,11 @@ export default function StudentWalletPage() {
 
             <button
               type="submit"
-              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition shadow-xs"
+              disabled={depositing}
+              className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white text-xs font-bold transition shadow-xs"
             >
               <Smartphone className="h-4 w-4" />
-              <span>Send Mobile Money Prompt</span>
+              <span>{depositing ? "Sending Prompt..." : "Send Mobile Money Prompt"}</span>
             </button>
           </form>
         ) : (

@@ -4,6 +4,7 @@ import { PublishingAndDeliveryService } from "@/lib/documents/publishing-service
 import { UserAuthContext } from "@/lib/auth/roles";
 import { DocumentType } from "@/types/domain";
 import { findUserById, verifySessionToken } from "@/lib/auth/user-store";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 import { getStorageAdapter } from "@/lib/storage/storage-adapter";
 import { extractPdfMetadataAndPages } from "@/lib/documents/pdf-extractor";
 import {
@@ -77,8 +78,15 @@ export async function POST(req: NextRequest) {
       body = await req.json();
     }
 
-    const { action, userId = "user-lecturer-1" } = body;
-    const authContext = getAuthContextFromUser(userId, req);
+    const sessionUser = await getAuthenticatedRequestUser(req);
+    if (!sessionUser) {
+      return NextResponse.json({ error: "Unauthorized: Please sign in." }, { status: 401 });
+    }
+
+    const { action } = body;
+    const effectiveUserId =
+      sessionUser.role === "admin" && body.userId ? String(body.userId) : sessionUser.id;
+    const authContext = getAuthContextFromUser(effectiveUserId, req);
 
     if (action === "publish_document") {
       // Use real uploaded PDF bytes when provided; fall back to valid PDF header buffer for metadata-only calls

@@ -136,7 +136,7 @@ export async function middleware(request: NextRequest) {
         } = await supabase.auth.getUser();
         supabaseUser = user;
         if (supabaseUser) {
-          userRole = supabaseUser.user_metadata?.role || "student";
+          userRole = String(supabaseUser.app_metadata?.role || "student");
         }
       } catch { }
     }

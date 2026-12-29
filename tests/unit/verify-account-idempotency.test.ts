@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/auth/verify-account/route";
-import { registerUser, updateUserVerification } from "@/lib/auth/user-store";
+import { registerUser, updateUserVerification, createSessionToken } from "@/lib/auth/user-store";
 
 describe("Account Verification Reliability & Duplicate Guard", () => {
   it("submits student verification once and blocks duplicate submission while pending", async () => {
@@ -14,9 +14,10 @@ describe("Account Verification Reliability & Duplicate Guard", () => {
       institutionId: "inst-mak",
     });
 
+    const cookie = `somaug_session=${createSessionToken(user)}`;
     const firstReq = new NextRequest("http://localhost:3000/api/auth/verify-account", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie },
       body: JSON.stringify({
         userId: user.id,
         role: "student",
@@ -39,7 +40,7 @@ describe("Account Verification Reliability & Duplicate Guard", () => {
     // Duplicate submission while pending_verification must be blocked (409)
     const dupReq = new NextRequest("http://localhost:3000/api/auth/verify-account", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie },
       body: JSON.stringify({
         userId: user.id,
         role: "student",
@@ -60,7 +61,7 @@ describe("Account Verification Reliability & Duplicate Guard", () => {
     updateUserVerification(user.id, "verified");
     const verifiedReq = new NextRequest("http://localhost:3000/api/auth/verify-account", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie },
       body: JSON.stringify({
         userId: user.id,
         role: "student",
@@ -89,9 +90,10 @@ describe("Account Verification Reliability & Duplicate Guard", () => {
       institutionId: "inst-mak",
     });
 
+    const cookie = `somaug_session=${createSessionToken(user)}`;
     const req = new NextRequest("http://localhost:3000/api/auth/verify-account", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", cookie },
       body: JSON.stringify({
         userId: user.id,
         role: "student",

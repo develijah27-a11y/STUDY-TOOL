@@ -5,6 +5,7 @@ import {
   persistPayoutItemToSupabase,
   persistWalletStateToSupabase,
 } from "@/lib/supabase/persistence";
+import { getAuthenticatedRequestUser } from "@/lib/auth/request-session";
 
 /**
  * Payout Reconciliation Endpoint (for Vercel Cron or Admin trigger).
@@ -51,17 +52,26 @@ async function reconcilePendingPayouts() {
   });
 }
 
-export async function GET(req: NextRequest) {
+async function isAuthorizedReconcileCaller(req: NextRequest): Promise<boolean> {
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const auth = req.headers.get("authorization");
-    if (auth !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: "UNAUTHORIZED_CRON" }, { status: 401 });
-    }
+  const auth = req.headers.get("authorization");
+  if (cronSecret && auth === `Bearer ${cronSecret}`) {
+    return true;
+  }
+  const user = await getAuthenticatedRequestUser(req);
+  return Boolean(user && user.role === "admin");
+}
+
+export async function GET(req: NextRequest) {
+  if (!(await isAuthorizedReconcileCaller(req))) {
+    return NextResponse.json({ error: "UNAUTHORIZED_RECONCILE" }, { status: 401 });
   }
   return reconcilePendingPayouts();
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  if (!(await isAuthorizedReconcileCaller(req))) {
+    return NextResponse.json({ error: "UNAUTHORIZED_RECONCILE" }, { status: 401 });
+  }
   return reconcilePendingPayouts();
 }

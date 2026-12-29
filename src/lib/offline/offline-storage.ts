@@ -200,8 +200,12 @@ class OfflineStorageManager {
       const request = store.getAll();
       request.onsuccess = () => {
         const all: OfflineMaterialMeta[] = request.result || [];
-        if (studentId) {
-          resolve(all.filter((m) => !m.studentId || m.studentId === studentId));
+        if (typeof studentId === "string") {
+          if (!studentId) {
+            resolve([]);
+            return;
+          }
+          resolve(all.filter((m) => m.studentId === studentId));
         } else {
           resolve(all);
         }
@@ -306,13 +310,22 @@ class OfflineStorageManager {
     const db = await this.getDB();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(
-        ["offline_materials", "encrypted_chunks", "offline_licenses", "download_sessions"],
+        [
+          "offline_materials",
+          "encrypted_chunks",
+          "offline_licenses",
+          "download_sessions",
+          "reading_progress",
+          "annotations",
+        ],
         "readwrite"
       );
       tx.objectStore("offline_materials").clear();
       tx.objectStore("encrypted_chunks").clear();
       tx.objectStore("offline_licenses").clear();
       tx.objectStore("download_sessions").clear();
+      tx.objectStore("reading_progress").clear();
+      tx.objectStore("annotations").clear();
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

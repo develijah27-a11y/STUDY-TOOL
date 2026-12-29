@@ -4,7 +4,7 @@ export default function RootLoading() {
   return (
     <div className="min-h-[80svh] flex flex-col items-center justify-center gap-3 px-4">
       <div className="relative flex items-center justify-center">
-        <span className="absolute h-20 w-20 rounded-2xl bg-sky-500/15 animate-ping" />
+        <span className="absolute h-20 w-20 rounded-2xl bg-sky-500/15 animate-ping motion-reduce:animate-none" />
         <img
           src="/images/somaug-logo.png"
           alt="SomaUG Academic"

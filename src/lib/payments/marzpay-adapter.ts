@@ -62,18 +62,14 @@ export class MarzPayProvider implements UgandaPaymentProvider {
       config?.baseUrl ||
       process.env.MARZPAY_BASE_URL ||
       "https://wallet.wearemarz.com/api/v1";
-    this.apiKey =
-      config?.apiKey ||
-      process.env.MARZPAY_API_KEY ||
-      "marz_nTgOETQMEpnF92bt";
-    this.apiSecret =
-      config?.apiSecret ||
-      process.env.MARZPAY_API_SECRET ||
-      "qKuG6UReRG1JueziXzscJDskGrEMDRrQ";
+    this.apiKey = config?.apiKey || process.env.MARZPAY_API_KEY || "";
+    this.apiSecret = config?.apiSecret || process.env.MARZPAY_API_SECRET || "";
     this.authHeader =
       config?.authHeader ||
       process.env.MARZPAY_AUTH_HEADER ||
-      Buffer.from(`${this.apiKey}:${this.apiSecret}`).toString("base64");
+      (this.apiKey && this.apiSecret
+        ? Buffer.from(`${this.apiKey}:${this.apiSecret}`).toString("base64")
+        : "");
     this.webhookSecret =
       config?.webhookSecret ||
       process.env.MARZPAY_WEBHOOK_SECRET ||
@@ -161,11 +157,11 @@ export class MarzPayProvider implements UgandaPaymentProvider {
           Authorization: `Basic ${this.authHeader}`,
           Accept: "application/json",
         },
+        signal: AbortSignal.timeout(12000),
       });
 
       if (response.status === 404) {
-        // In sandbox mode, transactions are self-contained or instant
-        return this.mode === "sandbox" ? "completed" : "pending";
+        return "pending";
       }
 
       const data = await response.json().catch(() => ({}));
@@ -184,7 +180,7 @@ export class MarzPayProvider implements UgandaPaymentProvider {
       if (status === "completed" || status === "success" || status === "sandbox") {
         return "completed";
       }
-      if (status === "failed" || status === "cancelled" || status === "declined") {
+      if (status === "failed" || status === "cancelled" || status === "declined" || status === "expired" || status === "timeout") {
         return "failed";
       }
 
@@ -293,13 +289,18 @@ export class MarzPayProvider implements UgandaPaymentProvider {
       headers["x-signature"] ||
       headers["x-provider-signature"];
 
-    if (this.mode === "production" && signature && this.webhookSecret) {
+    if (this.mode === "production") {
+      if (!signature || !this.webhookSecret) {
+        throw new Error("Missing webhook signature or secret in production mode");
+      }
       const expected = crypto
         .createHmac("sha256", this.webhookSecret)
         .update(body)
         .digest("hex");
 
-      if (signature !== expected) {
+      const sigBuf = Buffer.from(signature, "utf8");
+      const expBuf = Buffer.from(expected, "utf8");
+      if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
         throw new Error("Invalid webhook signature: security verification failed");
       }
     }

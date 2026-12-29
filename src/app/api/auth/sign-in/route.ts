@@ -32,8 +32,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email address is required." }, { status: 400 });
     }
 
-    // 1. Instant Demo Sign-In
+    // 1. Instant Demo Sign-In (strictly disabled in production)
     if (isInstantDemo) {
+      if (process.env.NODE_ENV === "production") {
+        return NextResponse.json(
+          { error: "Demo sign-in is disabled in production. Please sign in with your password." },
+          { status: 403 }
+        );
+      }
       const demoUser = findUserByEmail(email);
       if (demoUser) {
         const sessionToken = createSessionToken(demoUser);

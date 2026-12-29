@@ -38,10 +38,6 @@ export async function POST(req: NextRequest) {
       Object.assign(fields, await req.json());
     }
 
-    if (!userId && fields.userId) {
-      userId = String(fields.userId);
-    }
-
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized: Please sign in." }, { status: 401 });
     }

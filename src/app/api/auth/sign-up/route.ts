@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/auth/rate-limit";
-import { registerUser, createSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/user-store";
+import { registerUser, findUserByEmail, createSessionToken, SESSION_TTL_SECONDS } from "@/lib/auth/user-store";
 import { dbStore } from "@/lib/db/in-memory-store";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
 import { persistUserRegistrationToSupabase } from "@/lib/supabase/persistence";
@@ -85,6 +85,14 @@ export async function POST(req: NextRequest) {
           error: "Password must be at least 6 characters long.",
         },
         { status: 400 }
+      );
+    }
+
+    // Prevent account takeover by overwriting an existing email
+    if (findUserByEmail(email)) {
+      return NextResponse.json(
+        { error: "An account with this email already exists. Please sign in instead." },
+        { status: 409 }
       );
     }
 
