@@ -963,7 +963,27 @@ export function LecturerProfileSection({
       if (!res.ok || !data.success) {
         setMsg({ type: "err", text: data.error || "Could not update profile." });
       } else {
-        setMsg({ type: "ok", text: "Academic profile updated!" });
+        try {
+          const cached = JSON.parse(localStorage.getItem("somaug_user_session") || "{}");
+          const parsedCourses = coursesInput
+            .split(",")
+            .map((c) => c.trim())
+            .filter(Boolean);
+          localStorage.setItem(
+            "somaug_user_session",
+            JSON.stringify({
+              ...cached,
+              fullName: form.fullName,
+              avatarUrl: form.avatarUrl,
+              institutionId: form.institutionId,
+              faculty: form.faculty,
+              department: form.department,
+              teachingRole: form.teachingRole,
+              coursesTaught: parsedCourses,
+            })
+          );
+        } catch { }
+        setMsg({ type: "ok", text: "Academic profile saved!" });
         onSaved();
       }
     } catch {

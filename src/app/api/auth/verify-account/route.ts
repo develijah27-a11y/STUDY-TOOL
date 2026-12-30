@@ -178,11 +178,11 @@ export async function POST(req: NextRequest) {
       fields.institutionalEmail || user.institutionalEmail || ""
     ).trim();
 
-    if (!institutionId || !faculty || !department || !teachingRole || coursesTaught.length === 0) {
+    if (!institutionId || !department || !teachingRole) {
       return NextResponse.json(
         {
           error:
-            "Institution, Faculty/School, Department, Academic position, and Subjects/Disciplines taught are required.",
+            "Institution, Department, and Academic position are required.",
         },
         { status: 400 }
       );

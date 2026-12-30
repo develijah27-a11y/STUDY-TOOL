@@ -234,6 +234,12 @@ function LecturerDashboardContent() {
   const [workspaceAnalytics, setWorkspaceAnalytics] = useState<LecturerAnalyticsData | null>(null);
   const [workspaceProfile, setWorkspaceProfile] = useState<LecturerProfileForm | null>(null);
   const [analyticsRange, setAnalyticsRange] = useState("30d");
+  const [hasWalletPin, setHasWalletPin] = useState(false);
+  const [showPinForm, setShowPinForm] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const loadWorkspaceData = useCallback(
     async (range = analyticsRange, from?: string, to?: string) => {
@@ -267,7 +273,7 @@ function LecturerDashboardContent() {
       .then((d) => {
         if (d?.analytics) setLecturerAnalytics(d.analytics);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [activeTab]);
   const [profileSection, setProfileSection] = useState<"details" | "verification">("details");
   const [walletBalance, setWalletBalance] = useState(0);
@@ -367,6 +373,7 @@ function LecturerDashboardContent() {
           setReservedBalance(walData.wallet.reservedBalanceUGX ?? 0);
           setTotalWithdrawn(walData.wallet.totalWithdrawnUGX ?? 0);
           setPendingPayouts(walData.wallet.pendingPayoutsUGX ?? 0);
+          setHasWalletPin(Boolean(walData.wallet.hasPin));
         }
       }
 
@@ -764,10 +771,35 @@ function LecturerDashboardContent() {
       }
 
       setPinMsg("Your 4-digit transaction security PIN has been updated successfully.");
+      setHasWalletPin(true);
+      setShowPinForm(false);
       setNewPin("");
       setConfirmPin("");
     } catch {
       setPinError("Network error while setting PIN.");
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmInput.trim().toUpperCase() !== "DELETE") {
+      setDeleteError('Please type "DELETE" to confirm account deletion.');
+      return;
+    }
+    setDeletingAccount(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch("/api/auth/account", { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setDeleteError(data.error || "Could not delete account.");
+        return;
+      }
+      localStorage.removeItem("somaug_user_session");
+      window.location.replace("/sign-in");
+    } catch {
+      setDeleteError("Network error while deleting account.");
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -815,7 +847,7 @@ function LecturerDashboardContent() {
             role="lecturer"
             profileCompleted={Boolean(
               (workspaceProfile?.institutionId || currentUser.institutionName) &&
-                (workspaceProfile?.coursesTaught?.length || currentUser.department)
+              (workspaceProfile?.coursesTaught?.length || currentUser.department)
             )}
             verificationStatus={currentUser.verificationStatus}
             continueHref="/lecturer/verify"
@@ -908,11 +940,10 @@ function LecturerDashboardContent() {
                   key={qa.label}
                   type="button"
                   onClick={() => setActiveTab(qa.tab)}
-                  className={`rounded-xl px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-xs ${
-                    qa.primary
-                      ? "bg-orange-500 hover:bg-orange-600 text-white"
-                      : "bg-[#0B192C] hover:bg-sky-700 text-white"
-                  }`}
+                  className={`rounded-xl px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-xs ${qa.primary
+                    ? "bg-orange-500 hover:bg-orange-600 text-white"
+                    : "bg-[#0B192C] hover:bg-sky-700 text-white"
+                    }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{qa.label}</span>
@@ -1786,254 +1817,254 @@ function LecturerDashboardContent() {
             }}
           />
 
-        <div className="rounded-3xl glass-card p-6 space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
-              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-                Readership &amp; Sales Analytics
-              </h2>
-            </div>
-            <span className="text-xs font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40 px-2.5 py-1 rounded-full border border-orange-200 dark:border-orange-800">
-              Live Metrics
-            </span>
-          </div>
-
-          {/* KPI Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl glass-card space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total Views</span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white">{totalViewsCount}</div>
-            </div>
-
-            <div className="p-4 rounded-2xl glass-card space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Unique Readers</span>
-              <div className="text-2xl font-black text-slate-900 dark:text-white">
-                {myDocuments.reduce((sum, d) => sum + (d.uniqueReaders || 0), 0)}
+          <div className="rounded-3xl glass-card p-6 space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Readership &amp; Sales Analytics
+                </h2>
               </div>
+              <span className="text-xs font-bold text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-950/40 px-2.5 py-1 rounded-full border border-orange-200 dark:border-orange-800">
+                Live Metrics
+              </span>
             </div>
 
-            <div className="p-4 rounded-2xl glass-card space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Verified Purchases</span>
-              <div className="text-2xl font-black text-orange-600 dark:text-orange-400">{totalSalesCount}</div>
-            </div>
-
-            <div className="p-4 rounded-2xl glass-card space-y-1">
-              <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Conversion Rate</span>
-              <div className="text-2xl font-black text-sky-600 dark:text-sky-400">
-                {totalViewsCount > 0 ? ((totalSalesCount / totalViewsCount) * 100).toFixed(1) : "0.0"}%
+            {/* KPI Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 rounded-2xl glass-card space-y-1">
+                <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Total Views</span>
+                <div className="text-2xl font-black text-slate-900 dark:text-white">{totalViewsCount}</div>
               </div>
-            </div>
-          </div>
 
-          {/* Graphs Grid: 1) Views vs Purchases Bar Chart, 2) Revenue Share & Funnel */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Bar Chart: Views vs Purchases by Publication */}
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Views vs. Purchases per Material
-                </h3>
-                <div className="flex items-center gap-3 text-[11px] font-bold">
-                  <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" />
-                    Views
-                  </span>
-                  <span className="flex items-center gap-1.5 text-orange-600 dark:text-orange-400">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-orange-500" />
-                    Purchases
-                  </span>
+              <div className="p-4 rounded-2xl glass-card space-y-1">
+                <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Unique Readers</span>
+                <div className="text-2xl font-black text-slate-900 dark:text-white">
+                  {myDocuments.reduce((sum, d) => sum + (d.uniqueReaders || 0), 0)}
                 </div>
               </div>
 
-              {myDocuments.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400">
-                  Publish materials to view performance charts.
-                </div>
-              ) : (
-                <div className="space-y-3.5 pt-1">
-                  {(() => {
-                    const maxVal = Math.max(
-                      ...myDocuments.map((d) => Math.max(d.viewsCount || 0, d.salesCount || 0)),
-                      1
-                    );
-                    return myDocuments.slice(0, 6).map((d) => {
-                      const viewsPct = Math.max(4, Math.round(((d.viewsCount || 0) / maxVal) * 100));
-                      const salesPct = Math.max(
-                        d.salesCount > 0 ? 4 : 0,
-                        Math.round(((d.salesCount || 0) / maxVal) * 100)
-                      );
-                      return (
-                        <div key={d.id} className="space-y-1.5">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[65%]">
-                              {d.courseName || d.title}
-                            </span>
-                            <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                              {d.viewsCount || 0} views • {d.salesCount || 0} sold
-                            </span>
-                          </div>
-                          <div className="space-y-1">
-                            <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-sky-500 transition-all duration-500"
-                                style={{ width: `${viewsPct}%` }}
-                              />
-                            </div>
-                            <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-orange-500 transition-all duration-500"
-                                style={{ width: `${salesPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    });
-                  })()}
-                </div>
-              )}
-            </div>
-
-            {/* Right 5 cols: Revenue Distribution & Conversion Funnel */}
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-5">
-              <div className="space-y-3">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                  Student Conversion Funnel
-                </h3>
-                {(() => {
-                  const uniqueReaders = myDocuments.reduce((s, d) => s + (d.uniqueReaders || 0), 0);
-                  const readerPct = totalViewsCount > 0 ? Math.min(100, Math.round((uniqueReaders / totalViewsCount) * 100)) : 0;
-                  const buyPct = totalViewsCount > 0 ? Math.min(100, Math.round((totalSalesCount / totalViewsCount) * 100)) : 0;
-
-                  return (
-                    <div className="space-y-3 text-xs">
-                      <div className="space-y-1">
-                        <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                          <span>1. Catalogue Views</span>
-                          <span className="font-mono">{totalViewsCount} (100%)</span>
-                        </div>
-                        <div className="h-2.5 w-full rounded-full bg-sky-500" />
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                          <span>2. Unique Readers</span>
-                          <span className="font-mono">{uniqueReaders} ({readerPct}%)</span>
-                        </div>
-                        <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                          <div className="h-full rounded-full bg-sky-400" style={{ width: `${readerPct}%` }} />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
-                          <span>3. Unlocked Purchases</span>
-                          <span className="font-mono text-orange-600 dark:text-orange-400">{totalSalesCount} ({buyPct}%)</span>
-                        </div>
-                        <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                          <div className="h-full rounded-full bg-orange-500" style={{ width: `${buyPct}%` }} />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
+              <div className="p-4 rounded-2xl glass-card space-y-1">
+                <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Verified Purchases</span>
+                <div className="text-2xl font-black text-orange-600 dark:text-orange-400">{totalSalesCount}</div>
               </div>
 
-              {/* Revenue Share by Material */}
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+              <div className="p-4 rounded-2xl glass-card space-y-1">
+                <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Conversion Rate</span>
+                <div className="text-2xl font-black text-sky-600 dark:text-sky-400">
+                  {totalViewsCount > 0 ? ((totalSalesCount / totalViewsCount) * 100).toFixed(1) : "0.0"}%
+                </div>
+              </div>
+            </div>
+
+            {/* Graphs Grid: 1) Views vs Purchases Bar Chart, 2) Revenue Share & Funnel */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              {/* Bar Chart: Views vs Purchases by Publication */}
+              <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                    Verified Gross Sales Volume
-                  </span>
-                  <span className="text-sm font-black text-orange-600 dark:text-orange-400 font-mono">
-                    {formatUGX(lecturerAnalytics?.totalGrossUGX ?? totalGrossUGX)}
-                  </span>
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Views vs. Purchases per Material
+                  </h3>
+                  <div className="flex items-center gap-3 text-[11px] font-bold">
+                    <span className="flex items-center gap-1.5 text-sky-600 dark:text-sky-400">
+                      <span className="h-2.5 w-2.5 rounded-xs bg-sky-500" />
+                      Views
+                    </span>
+                    <span className="flex items-center gap-1.5 text-orange-600 dark:text-orange-400">
+                      <span className="h-2.5 w-2.5 rounded-xs bg-orange-500" />
+                      Purchases
+                    </span>
+                  </div>
                 </div>
-                {lecturerAnalytics && (
-                  <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                    <span>Verified Net Earnings ({lecturerAnalytics.totalVerifiedSales} sales)</span>
-                    <span className="font-mono">{formatUGX(lecturerAnalytics.totalNetEarningsUGX)}</span>
+
+                {myDocuments.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400">
+                    Publish materials to view performance charts.
+                  </div>
+                ) : (
+                  <div className="space-y-3.5 pt-1">
+                    {(() => {
+                      const maxVal = Math.max(
+                        ...myDocuments.map((d) => Math.max(d.viewsCount || 0, d.salesCount || 0)),
+                        1
+                      );
+                      return myDocuments.slice(0, 6).map((d) => {
+                        const viewsPct = Math.max(4, Math.round(((d.viewsCount || 0) / maxVal) * 100));
+                        const salesPct = Math.max(
+                          d.salesCount > 0 ? 4 : 0,
+                          Math.round(((d.salesCount || 0) / maxVal) * 100)
+                        );
+                        return (
+                          <div key={d.id} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold text-slate-800 dark:text-slate-200 truncate max-w-[65%]">
+                                {d.courseName || d.title}
+                              </span>
+                              <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                                {d.viewsCount || 0} views • {d.salesCount || 0} sold
+                              </span>
+                            </div>
+                            <div className="space-y-1">
+                              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-sky-500 transition-all duration-500"
+                                  style={{ width: `${viewsPct}%` }}
+                                />
+                              </div>
+                              <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-orange-500 transition-all duration-500"
+                                  style={{ width: `${salesPct}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
                   </div>
                 )}
-                {(lecturerAnalytics?.bestSellingMaterials || []).slice(0, 3).map((d) => (
-                  <div key={d.documentId} className="flex items-center justify-between text-[11px]">
-                    <span className="text-slate-600 dark:text-slate-400 truncate max-w-[55%]">
-                      {d.title} ({d.verifiedSalesCount} sales)
-                    </span>
-                    <span className="font-mono font-bold text-slate-900 dark:text-white">
-                      {formatUGX(d.grossRevenueUGX)}
-                    </span>
-                  </div>
-                ))}
               </div>
 
-              {/* Demand by Course Unit */}
-              {lecturerAnalytics && lecturerAnalytics.demandByCourseUnit.length > 0 && (
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
-                    Demand by Course Unit
-                  </span>
-                  {lecturerAnalytics.demandByCourseUnit.slice(0, 4).map((cu) => (
-                    <div key={cu.courseCode} className="flex items-center justify-between text-[11px]">
-                      <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[60%]">
-                        {cu.courseCode} — {cu.courseName}
+              {/* Right 5 cols: Revenue Distribution & Conversion Funnel */}
+              <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-5 space-y-5">
+                <div className="space-y-3">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                    Student Conversion Funnel
+                  </h3>
+                  {(() => {
+                    const uniqueReaders = myDocuments.reduce((s, d) => s + (d.uniqueReaders || 0), 0);
+                    const readerPct = totalViewsCount > 0 ? Math.min(100, Math.round((uniqueReaders / totalViewsCount) * 100)) : 0;
+                    const buyPct = totalViewsCount > 0 ? Math.min(100, Math.round((totalSalesCount / totalViewsCount) * 100)) : 0;
+
+                    return (
+                      <div className="space-y-3 text-xs">
+                        <div className="space-y-1">
+                          <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
+                            <span>1. Catalogue Views</span>
+                            <span className="font-mono">{totalViewsCount} (100%)</span>
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-sky-500" />
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
+                            <span>2. Unique Readers</span>
+                            <span className="font-mono">{uniqueReaders} ({readerPct}%)</span>
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div className="h-full rounded-full bg-sky-400" style={{ width: `${readerPct}%` }} />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex justify-between font-bold text-slate-700 dark:text-slate-300">
+                            <span>3. Unlocked Purchases</span>
+                            <span className="font-mono text-orange-600 dark:text-orange-400">{totalSalesCount} ({buyPct}%)</span>
+                          </div>
+                          <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div className="h-full rounded-full bg-orange-500" style={{ width: `${buyPct}%` }} />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Revenue Share by Material */}
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      Verified Gross Sales Volume
+                    </span>
+                    <span className="text-sm font-black text-orange-600 dark:text-orange-400 font-mono">
+                      {formatUGX(lecturerAnalytics?.totalGrossUGX ?? totalGrossUGX)}
+                    </span>
+                  </div>
+                  {lecturerAnalytics && (
+                    <div className="flex items-center justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                      <span>Verified Net Earnings ({lecturerAnalytics.totalVerifiedSales} sales)</span>
+                      <span className="font-mono">{formatUGX(lecturerAnalytics.totalNetEarningsUGX)}</span>
+                    </div>
+                  )}
+                  {(lecturerAnalytics?.bestSellingMaterials || []).slice(0, 3).map((d) => (
+                    <div key={d.documentId} className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-600 dark:text-slate-400 truncate max-w-[55%]">
+                        {d.title} ({d.verifiedSalesCount} sales)
                       </span>
-                      <span className="font-mono font-bold text-sky-700 dark:text-sky-400">
-                        {cu.sales} sales • {formatUGX(cu.revenueUGX)}
+                      <span className="font-mono font-bold text-slate-900 dark:text-white">
+                        {formatUGX(d.grossRevenueUGX)}
                       </span>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* Performance Breakdown Table */}
-          <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
-              Publication Performance Breakdown
-            </h3>
-            <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 glass-card">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
-                  <tr>
-                    <th className="p-3">Course Unit</th>
-                    <th className="p-3">Title</th>
-                    <th className="p-3">Price</th>
-                    <th className="p-3">Purchases</th>
-                    <th className="p-3">Avg. Progress</th>
-                    <th className="p-3">Rating</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
-                  {myDocuments.map((d) => (
-                    <tr key={d.id} className="hover:bg-sky-50/40 dark:hover:bg-slate-800/40">
-                      <td className="p-3 font-bold text-slate-900 dark:text-white">{d.courseName || "Course Material"}</td>
-                      <td className="p-3 font-semibold text-slate-800 dark:text-slate-200 max-w-xs truncate">{d.title}</td>
-                      <td className="p-3 font-mono font-bold text-orange-600 dark:text-orange-400">{formatUGX(d.priceUGX)}</td>
-                      <td className="p-3 font-bold text-slate-900 dark:text-white">{d.salesCount}</td>
-                      <td className="p-3">
-                        <div className="flex items-center gap-1.5">
-                          <div className="w-16 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
-                            <div className="bg-sky-500 h-1.5 rounded-full" style={{ width: `${d.readingProgressAvg || 75}%` }} />
-                          </div>
-                          <span className="text-xs">{d.readingProgressAvg || 75}%</span>
-                        </div>
-                      </td>
-                      <td className="p-3">
-                        <span className="flex items-center gap-1 font-bold text-orange-500">
-                          <Star className="h-3 w-3 fill-orange-500 text-orange-500" />
-                          <span>{d.ratingAverage || 4.8}</span>
+                {/* Demand by Course Unit */}
+                {lecturerAnalytics && lecturerAnalytics.demandByCourseUnit.length > 0 && (
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 block">
+                      Demand by Course Unit
+                    </span>
+                    {lecturerAnalytics.demandByCourseUnit.slice(0, 4).map((cu) => (
+                      <div key={cu.courseCode} className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[60%]">
+                          {cu.courseCode} — {cu.courseName}
                         </span>
-                      </td>
+                        <span className="font-mono font-bold text-sky-700 dark:text-sky-400">
+                          {cu.sales} sales • {formatUGX(cu.revenueUGX)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Performance Breakdown Table */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+                Publication Performance Breakdown
+              </h3>
+              <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 glass-card">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 font-bold border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                      <th className="p-3">Course Unit</th>
+                      <th className="p-3">Title</th>
+                      <th className="p-3">Price</th>
+                      <th className="p-3">Purchases</th>
+                      <th className="p-3">Avg. Progress</th>
+                      <th className="p-3">Rating</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-600 dark:text-slate-300">
+                    {myDocuments.map((d) => (
+                      <tr key={d.id} className="hover:bg-sky-50/40 dark:hover:bg-slate-800/40">
+                        <td className="p-3 font-bold text-slate-900 dark:text-white">{d.courseName || "Course Material"}</td>
+                        <td className="p-3 font-semibold text-slate-800 dark:text-slate-200 max-w-xs truncate">{d.title}</td>
+                        <td className="p-3 font-mono font-bold text-orange-600 dark:text-orange-400">{formatUGX(d.priceUGX)}</td>
+                        <td className="p-3 font-bold text-slate-900 dark:text-white">{d.salesCount}</td>
+                        <td className="p-3">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-16 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+                              <div className="bg-sky-500 h-1.5 rounded-full" style={{ width: `${d.readingProgressAvg || 75}%` }} />
+                            </div>
+                            <span className="text-xs">{d.readingProgressAvg || 75}%</span>
+                          </div>
+                        </td>
+                        <td className="p-3">
+                          <span className="flex items-center gap-1 font-bold text-orange-500">
+                            <Star className="h-3 w-3 fill-orange-500 text-orange-500" />
+                            <span>{d.ratingAverage || 4.8}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
         </div>
       )}
 
@@ -2221,17 +2252,9 @@ function LecturerDashboardContent() {
 
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
                 <div>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <label className="block font-bold text-slate-700 dark:text-slate-300">
-                      Wallet PIN
-                    </label>
-                    <a
-                      href="#wallet-pin-settings"
-                      className="text-[11px] font-bold text-sky-600 dark:text-sky-400 hover:underline"
-                    >
-                      Set / Change PIN ↓
-                    </a>
-                  </div>
+                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Wallet PIN
+                  </label>
                   <input
                     type="password"
                     inputMode="numeric"
@@ -2253,73 +2276,6 @@ function LecturerDashboardContent() {
                   {withdrawing ? "Processing..." : `Withdraw ${formatUGX(withdrawAmount)}`}
                 </button>
               </div>
-            </form>
-          </div>
-
-          {/* Wallet Security PIN Card (Directly inside Wallet & Earnings) */}
-          <div id="wallet-pin-settings" className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 max-w-2xl">
-            <div className="border-b border-slate-100 dark:border-white/[0.08] pb-3">
-              <h3 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Wallet Security PIN
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Set or update your 4-digit PIN used to authorize Mobile Money wallet withdrawals.
-              </p>
-            </div>
-
-            {pinMsg && (
-              <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                <span>{pinMsg}</span>
-              </div>
-            )}
-
-            {pinError && (
-              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
-                <span>{pinError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSetPin} className="flex flex-wrap items-end gap-4 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  New 4-Digit Wallet PIN
-                </label>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  placeholder="••••"
-                  value={newPin}
-                  onChange={(e) => setNewPin(e.target.value)}
-                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-                  Confirm 4-Digit PIN
-                </label>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  placeholder="••••"
-                  value={confirmPin}
-                  onChange={(e) => setConfirmPin(e.target.value)}
-                  className="w-32 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-5 font-bold transition shadow-sm"
-              >
-                Update Wallet PIN
-              </button>
             </form>
           </div>
         </div>
@@ -2388,22 +2344,20 @@ function LecturerDashboardContent() {
             <button
               type="button"
               onClick={() => setProfileSection("details")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
-                profileSection === "details"
-                  ? "bg-sky-600 text-white shadow-xs"
-                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
-              }`}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition ${profileSection === "details"
+                ? "bg-sky-600 text-white shadow-xs"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+                }`}
             >
               Academic Profile
             </button>
             <button
               type="button"
               onClick={() => setProfileSection("verification")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-                profileSection === "verification"
-                  ? "bg-sky-600 text-white shadow-xs"
-                  : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
-              }`}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${profileSection === "verification"
+                ? "bg-sky-600 text-white shadow-xs"
+                : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400"
+                }`}
             >
               <span>Account Verification</span>
               {currentUser.verificationStatus !== "verified" && (
@@ -2427,140 +2381,140 @@ function LecturerDashboardContent() {
               onSaved={() => loadWorkspaceData()}
             />
           ) : (
-        <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-              Academic Profile &amp; Verification
-            </h2>
-            <p className="text-xs text-slate-500">
-              Your profile photo, registered academic credentials, and institutional affiliation.
-            </p>
-          </div>
+            <div className="glass-card rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+              <div className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+                  Academic Profile &amp; Verification
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Your profile photo, registered academic credentials, and institutional affiliation.
+                </p>
+              </div>
 
-          {/* Lecturer Profile Photo Upload */}
-          <div className="flex items-center gap-4 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
-            <input
-              id="lecturer-avatar-input"
-              type="file"
-              accept="image/*"
-              onChange={handleLecturerAvatarUpload}
-              className="hidden"
-            />
-            <div className="h-16 w-16 rounded-full bg-sky-100 dark:bg-sky-900 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden shrink-0">
-              {currentUser.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={currentUser.avatarUrl} alt={currentUser.fullName} className="h-full w-full object-cover" />
-              ) : (
-                <User className="h-8 w-8 text-sky-600 dark:text-sky-400" />
-              )}
-            </div>
-            <div className="space-y-1">
-              <span className="block text-xs font-bold text-slate-900 dark:text-white">
-                Profile Photo (Visible to Students &amp; Admin)
-              </span>
-              <label
-                htmlFor="lecturer-avatar-input"
-                className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-xs"
-              >
-                <Camera className="h-3.5 w-3.5" />
-                <span>{avatarSaving ? "Saving..." : currentUser.avatarUrl ? "Change Photo" : "Upload Photo"}</span>
-              </label>
-            </div>
-          </div>
-
-          <form onSubmit={handleSaveLecturerProfile} className="space-y-4 text-xs">
-            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
-              {profileMsg && (
-                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-bold">
-                  {profileMsg}
+              {/* Lecturer Profile Photo Upload */}
+              <div className="flex items-center gap-4 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                <input
+                  id="lecturer-avatar-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLecturerAvatarUpload}
+                  className="hidden"
+                />
+                <div className="h-16 w-16 rounded-full bg-sky-100 dark:bg-sky-900 border-2 border-sky-300 dark:border-sky-700 flex items-center justify-center overflow-hidden shrink-0">
+                  {currentUser.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={currentUser.avatarUrl} alt={currentUser.fullName} className="h-full w-full object-cover" />
+                  ) : (
+                    <User className="h-8 w-8 text-sky-600 dark:text-sky-400" />
+                  )}
                 </div>
-              )}
-              {profileError && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-bold">
-                  {profileError}
+                <div className="space-y-1">
+                  <span className="block text-xs font-bold text-slate-900 dark:text-white">
+                    Profile Photo (Visible to Students &amp; Admin)
+                  </span>
+                  <label
+                    htmlFor="lecturer-avatar-input"
+                    className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 text-xs font-bold transition shadow-xs"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                    <span>{avatarSaving ? "Saving..." : currentUser.avatarUrl ? "Change Photo" : "Upload Photo"}</span>
+                  </label>
                 </div>
-              )}
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Full Legal Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={editFullName}
-                  onChange={(e) => setEditFullName(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
-                />
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Institution
-                </label>
-                <input
-                  type="text"
-                  value={editInstitutionName}
-                  onChange={(e) => setEditInstitutionName(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
-                />
-              </div>
+              <form onSubmit={handleSaveLecturerProfile} className="space-y-4 text-xs">
+                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
+                  {profileMsg && (
+                    <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-bold">
+                      {profileMsg}
+                    </div>
+                  )}
+                  {profileError && (
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 font-bold">
+                      {profileError}
+                    </div>
+                  )}
 
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Faculty / Department
-                </label>
-                <input
-                  type="text"
-                  value={editDepartment}
-                  onChange={(e) => setEditDepartment(e.target.value)}
-                  placeholder="e.g. Department of Software Engineering"
-                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
-                />
-              </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Full Legal Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editFullName}
+                      onChange={(e) => setEditFullName(e.target.value)}
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                    />
+                  </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  Academic Title / Role
-                </label>
-                <input
-                  type="text"
-                  value={editTeachingRole}
-                  onChange={(e) => setEditTeachingRole(e.target.value)}
-                  placeholder="e.g. Senior Lecturer"
-                  className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
-                />
-              </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Institution
+                    </label>
+                    <input
+                      type="text"
+                      value={editInstitutionName}
+                      onChange={(e) => setEditInstitutionName(e.target.value)}
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                    />
+                  </div>
 
-              <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-3">
-                <span className="text-slate-500 dark:text-slate-400">Email Address:</span>
-                <span className="font-mono font-bold text-slate-900 dark:text-white">{currentUser.email}</span>
-              </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Faculty / Department
+                    </label>
+                    <input
+                      type="text"
+                      value={editDepartment}
+                      onChange={(e) => setEditDepartment(e.target.value)}
+                      placeholder="e.g. Department of Software Engineering"
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                    />
+                  </div>
 
-              <div className="flex justify-between items-center">
-                <span className="text-slate-500 dark:text-slate-400">Publisher Status:</span>
-                <span
-                  className={`font-bold px-2.5 py-0.5 rounded-full text-xs ${currentUser.verificationStatus === "verified"
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-amber-100 text-amber-900"
-                    }`}
-                >
-                  {currentUser.verificationStatus === "verified"
-                    ? "Verified Publisher"
-                    : "Pending Admin Verification"}
-                </span>
-              </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Academic Title / Role
+                    </label>
+                    <input
+                      type="text"
+                      value={editTeachingRole}
+                      onChange={(e) => setEditTeachingRole(e.target.value)}
+                      placeholder="e.g. Senior Lecturer"
+                      className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 font-semibold text-slate-900 dark:text-white focus:border-sky-500 outline-none"
+                    />
+                  </div>
 
-              <button
-                type="submit"
-                disabled={profileSaving}
-                className="w-full sm:w-auto rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-6 py-2.5 text-xs font-bold text-white transition shadow-xs"
-              >
-                {profileSaving ? "Saving Changes..." : "Save Profile Information"}
-              </button>
+                  <div className="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-3">
+                    <span className="text-slate-500 dark:text-slate-400">Email Address:</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">{currentUser.email}</span>
+                  </div>
+
+                  <div className="flex justify-between items-center">
+                    <span className="text-slate-500 dark:text-slate-400">Publisher Status:</span>
+                    <span
+                      className={`font-bold px-2.5 py-0.5 rounded-full text-xs ${currentUser.verificationStatus === "verified"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-900"
+                        }`}
+                    >
+                      {currentUser.verificationStatus === "verified"
+                        ? "Verified Publisher"
+                        : "Pending Admin Verification"}
+                    </span>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="w-full sm:w-auto rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-6 py-2.5 text-xs font-bold text-white transition shadow-xs"
+                  >
+                    {profileSaving ? "Saving Changes..." : "Save Profile Information"}
+                  </button>
+                </div>
+              </form>
             </div>
-          </form>
-        </div>
           )}
         </div>
       )}
@@ -2592,22 +2546,157 @@ function LecturerDashboardContent() {
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">
-              <div>
-                <span className="font-bold text-slate-900 dark:text-white block">
-                  Wallet Transaction PIN
-                </span>
-                <span className="text-slate-500 dark:text-slate-400">
-                  Your 4-digit withdrawal PIN is managed directly inside your Earnings &amp; Wallet page.
-                </span>
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="font-bold text-slate-900 dark:text-white block">
+                    Wallet Transaction PIN
+                  </span>
+                  <span className="text-slate-500 dark:text-slate-400">
+                    {hasWalletPin
+                      ? "Your 4-digit withdrawal PIN is configured and active."
+                      : "Set a 4-digit PIN to protect Mobile Money withdrawals."}
+                  </span>
+                </div>
+                {hasWalletPin && !showPinForm ? (
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 px-3 py-1 font-bold text-[11px]">
+                      PIN Active
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowPinForm(true)}
+                      className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 font-bold text-slate-700 dark:text-slate-200 hover:border-sky-500 transition"
+                    >
+                      Change PIN
+                    </button>
+                  </div>
+                ) : null}
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveTab("earnings")}
-                className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 font-bold transition shrink-0"
-              >
-                Open Wallet →
-              </button>
+
+              {pinMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span>{pinMsg}</span>
+                </div>
+              )}
+
+              {pinError && (
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-xs font-bold text-red-800 dark:text-red-300 flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+                  <span>{pinError}</span>
+                </div>
+              )}
+
+              {(!hasWalletPin || showPinForm) && (
+                <form onSubmit={handleSetPin} className="flex flex-wrap items-end gap-3 pt-1">
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      New 4-Digit PIN
+                    </label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      required
+                      placeholder="••••"
+                      value={newPin}
+                      onChange={(e) => setNewPin(e.target.value)}
+                      className="w-28 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      Confirm PIN
+                    </label>
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      required
+                      placeholder="••••"
+                      value={confirmPin}
+                      onChange={(e) => setConfirmPin(e.target.value)}
+                      className="w-28 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 text-center font-mono font-bold text-base text-slate-900 dark:text-white outline-none focus:border-sky-500"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 font-bold transition shadow-xs"
+                  >
+                    {hasWalletPin ? "Update PIN" : "Save PIN"}
+                  </button>
+                  {hasWalletPin && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPinForm(false)}
+                      className="h-10 rounded-xl border border-slate-300 dark:border-slate-700 px-3 font-bold text-slate-600 dark:text-slate-300"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </form>
+              )}
+            </div>
+
+            <div className="p-4 rounded-2xl bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="font-bold text-red-900 dark:text-red-300 block">
+                    Delete Account
+                  </span>
+                  <span className="text-red-700 dark:text-red-400">
+                    Permanently remove your account and sign out of all sessions.
+                  </span>
+                </div>
+                {!showDeleteConfirm && (
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteConfirm(true)}
+                    className="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 font-bold transition shrink-0"
+                  >
+                    Delete Account
+                  </button>
+                )}
+              </div>
+
+              {showDeleteConfirm && (
+                <div className="space-y-2.5 pt-2 border-t border-red-200 dark:border-red-900/50">
+                  {deleteError && (
+                    <div className="text-xs font-bold text-red-700 dark:text-red-300">
+                      {deleteError}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      type="text"
+                      value={deleteConfirmInput}
+                      onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                      placeholder='Type "DELETE" to confirm'
+                      className="h-9 rounded-xl border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 px-3 text-xs font-bold text-slate-900 dark:text-white outline-none"
+                    />
+                    <button
+                      type="button"
+                      disabled={deletingAccount}
+                      onClick={handleDeleteAccount}
+                      className="h-9 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white px-4 font-bold transition"
+                    >
+                      {deletingAccount ? "Deleting..." : "Confirm Delete"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteConfirm(false);
+                        setDeleteConfirmInput("");
+                        setDeleteError(null);
+                      }}
+                      className="h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 font-bold text-slate-700 dark:text-slate-200"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08]">

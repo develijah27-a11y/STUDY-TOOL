@@ -39,6 +39,10 @@ export default function StudentAcademicProfilePage() {
   const [customCourseInput, setCustomCourseInput] = useState("");
   const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteConfirmInput, setDeleteConfirmInput] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [profileTab, setProfileTab] = useState<"details" | "verification" | "history">("details");
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
@@ -524,6 +528,86 @@ export default function StudentAcademicProfilePage() {
             </div>
           </div>
         )}
+
+        {/* Account Settings: Delete Account */}
+        <div className="rounded-2xl bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 p-5 space-y-3 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="font-bold text-red-900 dark:text-red-300 block">
+                Delete Account
+              </span>
+              <span className="text-red-700 dark:text-red-400">
+                Permanently delete your student account and sign out.
+              </span>
+            </div>
+            {!showDeleteConfirm && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(true)}
+                className="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 font-bold transition shrink-0"
+              >
+                Delete Account
+              </button>
+            )}
+          </div>
+
+          {showDeleteConfirm && (
+            <div className="space-y-2.5 pt-2 border-t border-red-200 dark:border-red-900/50">
+              {deleteError && (
+                <div className="font-bold text-red-700 dark:text-red-300">{deleteError}</div>
+              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={deleteConfirmInput}
+                  onChange={(e) => setDeleteConfirmInput(e.target.value)}
+                  placeholder='Type "DELETE" to confirm'
+                  className="h-9 rounded-xl border border-red-300 dark:border-red-800 bg-white dark:bg-slate-900 px-3 text-xs font-bold text-slate-900 dark:text-white outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={deletingAccount}
+                  onClick={async () => {
+                    if (deleteConfirmInput.trim().toUpperCase() !== "DELETE") {
+                      setDeleteError('Type "DELETE" to confirm.');
+                      return;
+                    }
+                    setDeletingAccount(true);
+                    setDeleteError(null);
+                    try {
+                      const res = await fetch("/api/auth/account", { method: "DELETE" });
+                      const d = await res.json().catch(() => ({}));
+                      if (!res.ok || !d.success) {
+                        setDeleteError(d.error || "Failed to delete account.");
+                        return;
+                      }
+                      localStorage.removeItem("somaug_user_session");
+                      window.location.replace("/sign-in");
+                    } catch {
+                      setDeleteError("Network error while deleting account.");
+                    } finally {
+                      setDeletingAccount(false);
+                    }
+                  }}
+                  className="h-9 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white px-4 font-bold transition"
+                >
+                  {deletingAccount ? "Deleting..." : "Confirm Delete"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    setDeleteConfirmInput("");
+                    setDeleteError(null);
+                  }}
+                  className="h-9 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 font-bold text-slate-700 dark:text-slate-200"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

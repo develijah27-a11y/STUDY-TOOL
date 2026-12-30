@@ -136,16 +136,34 @@ export function LecturerVerificationCard({
 
       const nextStatus = data.verificationStatus || "pending_verification";
       setStatus(nextStatus);
+      const parsedCourses = coursesTaught
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean);
       try {
         const cached = JSON.parse(localStorage.getItem("somaug_user_session") || "{}");
         localStorage.setItem(
           "somaug_user_session",
-          JSON.stringify({ ...cached, verificationStatus: nextStatus })
+          JSON.stringify({
+            ...cached,
+            institutionId: resolvedInstitutionId,
+            faculty: faculty.trim(),
+            department: department.trim(),
+            teachingRole: teachingRole.trim(),
+            coursesTaught: parsedCourses,
+            verificationStatus: nextStatus,
+          })
         );
+        window.dispatchEvent(new Event("somaug-auth-changed"));
       } catch { }
       setSuccessMsg(
-        data.message || "Lecturer verification submitted and is now under review."
+        data.message || "Lecturer verification submitted! Taking you to your dashboard..."
       );
+      setTimeout(() => {
+        if (typeof window !== "undefined") {
+          window.location.href = "/lecturer/dashboard?tab=overview";
+        }
+      }, 900);
     } catch (err: unknown) {
       clearTimeout(timeoutId);
       if (err instanceof Error && err.name === "AbortError") {

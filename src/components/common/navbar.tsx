@@ -104,7 +104,9 @@ export function Navbar() {
           <img
             src="/images/somaug-logo.png"
             alt="SomaUG Academic"
-            className="h-9 w-9 rounded-xl object-cover shadow-xs"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl bg-white p-0.5 border border-slate-200/80 dark:border-slate-700 object-contain shadow-xs"
           />
           <div>
             <span className="block text-base font-black tracking-tight text-slate-900 dark:text-white leading-none">

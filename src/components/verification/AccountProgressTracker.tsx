@@ -154,7 +154,7 @@ export function AccountProgressTracker({
       {/* Progress Bar */}
       <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-[#0B192C] via-sky-600 to-orange-500 transition-all duration-300"
+          className="h-full rounded-full bg-sky-600 transition-all duration-300"
           style={{ width: `${percent}%` }}
         />
       </div>
