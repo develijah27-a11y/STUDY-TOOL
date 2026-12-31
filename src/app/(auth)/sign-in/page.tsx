@@ -14,11 +14,13 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { SuccessRingCheck } from "@/components/common/success-ring-check";
+import { isDataSaverActive } from "@/lib/performance/data-saver";
 
 export default function SignInPage() {
   const router = useRouter();
 
   useEffect(() => {
+    if (isDataSaverActive()) return;
     router.prefetch("/student/dashboard");
     router.prefetch("/lecturer/dashboard");
     router.prefetch("/admin/dashboard");
@@ -79,11 +81,15 @@ export default function SignInPage() {
     setErrorMsg(null);
     setResetSentMsg(null);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     try {
       const res = await fetch("/api/auth/sign-in", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),
+        signal: controller.signal,
       });
 
       const data = await res.json().catch(() => ({}));
@@ -103,15 +109,20 @@ export default function SignInPage() {
         routeByRole(data.user?.roles || []);
       }, 280);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "";
-      if (msg.toLowerCase().includes("failed to fetch")) {
-        setErrorMsg(
-          "Could not reach the authentication server. Please check your internet connection."
-        );
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setErrorMsg("Sign-in timed out due to slow network. Please try again.");
       } else {
-        setErrorMsg(msg || "Authentication request failed.");
+        const msg = err instanceof Error ? err.message : "";
+        if (msg.toLowerCase().includes("failed to fetch")) {
+          setErrorMsg(
+            "Could not reach the authentication server. Please check your internet connection."
+          );
+        } else {
+          setErrorMsg(msg || "Authentication request failed.");
+        }
       }
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   };

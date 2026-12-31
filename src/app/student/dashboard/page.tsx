@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatUGX } from "@/lib/utils";
 import { getInstitutionName, getProgrammeName } from "@/lib/constants/academic";
+import { resilientFetch } from "@/lib/performance/resilient-fetch";
+import { isDataSaverActive } from "@/lib/performance/data-saver";
 import {
   BookOpen,
   Search,
@@ -113,16 +115,21 @@ export default function StudentDashboardPage() {
 
     async function loadDashboard() {
       try {
-        // Fetch profile, wallet, catalogue, and real analytics/recommendations in parallel
+        const dataSaver = isDataSaverActive();
+        // Fetch profile, wallet, catalogue, and (unless Data Saver is active) analytics in parallel
         const [profileRes, initialWalletRes, catRes, analyticsRes] = await Promise.all([
-          fetch("/api/auth/profile").catch(() => null),
+          resilientFetch("/api/auth/profile", { timeoutMs: 10000, retries: 1 }).catch(() => null),
           currentId
-            ? fetch(`/api/wallet?targetUserId=${encodeURIComponent(currentId)}&walletType=student`, {
-                cache: "no-store",
-              }).catch(() => null)
+            ? resilientFetch(`/api/wallet?targetUserId=${encodeURIComponent(currentId)}&walletType=student`, {
+              cache: "no-store",
+              timeoutMs: 10000,
+              retries: 1,
+            }).catch(() => null)
             : Promise.resolve(null),
-          fetch("/api/catalogue"),
-          fetch("/api/analytics?scope=student", { cache: "no-store" }).catch(() => null),
+          resilientFetch("/api/catalogue", { timeoutMs: 12000, retries: 1 }).catch(() => null),
+          dataSaver
+            ? Promise.resolve(null)
+            : resilientFetch("/api/analytics?scope=student", { cache: "no-store", timeoutMs: 10000, retries: 1 }).catch(() => null),
         ]);
 
         let resolvedId = currentId;
@@ -165,13 +172,13 @@ export default function StudentDashboardPage() {
         const walletRes =
           resolvedId && resolvedId !== currentId
             ? await fetch(
-                `/api/wallet?targetUserId=${encodeURIComponent(resolvedId)}&walletType=student`,
-                { cache: "no-store" }
-              ).catch(() => null)
+              `/api/wallet?targetUserId=${encodeURIComponent(resolvedId)}&walletType=student`,
+              { cache: "no-store" }
+            ).catch(() => null)
             : initialWalletRes;
 
         const walletData = walletRes && walletRes.ok ? await walletRes.json() : {};
-        const catData = catRes.ok ? await catRes.json() : {};
+        const catData = catRes && catRes.ok ? await catRes.json() : {};
         const docs: CatalogueDocument[] = catData.documents || [];
 
         const orders = walletData.orders || [];

@@ -50,7 +50,8 @@ export async function GET(req: NextRequest) {
 
       if (!error && user) {
         const meta = user.user_metadata || {};
-        const role = meta.role || "student";
+        const appMeta = user.app_metadata || {};
+        const role = String(appMeta.role || "student");
         const instId = meta.institutionId || "inst-mak";
         const progId = meta.programmeId || "prog-bsse";
         return NextResponse.json({

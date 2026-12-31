@@ -138,7 +138,10 @@ export async function POST(req: NextRequest) {
       if (!authRes.data?.user && authRes.error?.message?.toLowerCase().includes("email not confirmed")) {
         try {
           const adminSupabase = createAdminClient();
-          const { data: userList } = await adminSupabase.auth.admin.listUsers();
+          const { data: userList } = await adminSupabase.auth.admin.listUsers({
+            page: 1,
+            perPage: 50,
+          });
           const found = userList?.users.find((u) => u.email?.toLowerCase() === email);
           if (found) {
             await adminSupabase.auth.admin.updateUserById(found.id, {

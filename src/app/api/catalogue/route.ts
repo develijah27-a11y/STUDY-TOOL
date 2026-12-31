@@ -77,7 +77,9 @@ export async function GET(req: NextRequest) {
     },
     {
       headers: {
-        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=60",
+        "Cache-Control": query
+          ? "public, s-maxage=15, stale-while-revalidate=60"
+          : "public, s-maxage=30, stale-while-revalidate=120",
       },
     }
   );

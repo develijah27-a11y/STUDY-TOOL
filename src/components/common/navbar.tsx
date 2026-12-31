@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { SITE_COPY } from "@/lib/constants/site-copy";
 import { ThemeToggle } from "@/components/common/theme-toggle";
@@ -56,19 +57,29 @@ export function Navbar() {
       return;
     }
 
+    let hasCachedSession = false;
     try {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         setAuthenticatedUser(JSON.parse(cached));
+        hasCachedSession = true;
       } else {
         setAuthenticatedUser(null);
       }
     } catch { }
 
+    // On the public landing page, skip blocking/polling /api/auth/session for unauthenticated first-time visitors
+    if (pathname === "/" && !hasCachedSession) {
+      return;
+    }
+
     let active = true;
     async function checkSession() {
       try {
-        const res = await fetch("/api/auth/session", { cache: "no-store" });
+        const res = await fetch("/api/auth/session", {
+          cache: "no-store",
+          signal: typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(4000) : undefined,
+        });
         if (!active) return;
         if (res.ok) {
           const data = await res.json();
@@ -101,7 +112,7 @@ export function Navbar() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-2.5">
-          <img
+          <Image
             src="/images/somaug-logo.png"
             alt="SomaUG Academic"
             width={36}
@@ -359,10 +370,12 @@ export function Footer() {
           {/* Brand & Mission (md:col-span-5) */}
           <div className="md:col-span-5 space-y-3">
             <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-extrabold text-base">
-              <img
+              <Image
                 src="/images/somaug-logo.png"
                 alt="SomaUG Academic"
-                className="h-8 w-8 rounded-xl object-cover shadow-xs"
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-xl bg-white p-0.5 border border-slate-200/80 dark:border-slate-700 object-contain shadow-xs"
               />
               <span>
                 Soma<span className="text-orange-500">UG</span> Academic
