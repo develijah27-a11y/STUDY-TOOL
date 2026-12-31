@@ -19,6 +19,9 @@ import {
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage, StudyAnnotation } from "@/lib/offline/offline-storage";
 import { SearchableSelect } from "@/components/common/SearchableSelect";
+import { resilientFetch } from "@/lib/performance/resilient-fetch";
+
+const COURSE_DIRECTORY_CACHE_KEY = "somaug_course_directory_cache_v1";
 
 interface InstItem {
   id: string;
@@ -122,6 +125,7 @@ export default function StudentCoursesPage() {
 
   const [unitNotes, setUnitNotes] = useState<StudyAnnotation[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [usingCachedDirectory, setUsingCachedDirectory] = useState(false);
 
   useEffect(() => {
     if (typeof navigator !== "undefined") setIsOnline(navigator.onLine);
@@ -135,6 +139,70 @@ export default function StudentCoursesPage() {
     };
   }, []);
 
+  const loadDirectory = useCallback(async () => {
+    let hasCached = false;
+    try {
+      const raw = localStorage.getItem(COURSE_DIRECTORY_CACHE_KEY);
+      if (raw) {
+        const cachedDir = JSON.parse(raw);
+        if (Array.isArray(cachedDir.courses) && cachedDir.courses.length > 0) {
+          setInstitutions(cachedDir.institutions || []);
+          setProgrammes(cachedDir.programmes || []);
+          setCourses(cachedDir.courses || []);
+          setDocuments(cachedDir.documents || []);
+          setSelectedCourseId((prev) => prev || cachedDir.courses[0].id);
+          hasCached = true;
+          setLoading(false);
+        }
+      }
+    } catch { }
+
+    if (!hasCached) setLoading(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await resilientFetch("/api/student/learning", {
+        timeoutMs: 10000,
+        retries: 1,
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setInstitutions(data.institutions || []);
+        setProgrammes(data.programmes || []);
+        setCourses(data.courses || []);
+        setDocuments(data.documents || []);
+        setUsingCachedDirectory(false);
+        if (Array.isArray(data.courses) && data.courses.length > 0) {
+          setSelectedCourseId((prev) => prev || data.courses[0].id);
+        }
+        try {
+          localStorage.setItem(
+            COURSE_DIRECTORY_CACHE_KEY,
+            JSON.stringify({
+              institutions: data.institutions || [],
+              programmes: data.programmes || [],
+              courses: data.courses || [],
+              documents: data.documents || [],
+              cachedAt: Date.now(),
+            })
+          );
+        } catch { }
+      } else if (!hasCached) {
+        setErrorMsg("Could not load the course directory right now. Please try again.");
+      } else {
+        setUsingCachedDirectory(true);
+      }
+    } catch {
+      if (hasCached) {
+        setUsingCachedDirectory(true);
+      } else {
+        setErrorMsg("Connect to the internet once to download your course-unit directory.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     try {
       const cached = localStorage.getItem("somaug_user_session");
@@ -144,28 +212,8 @@ export default function StudentCoursesPage() {
       }
     } catch { }
 
-    async function loadDirectory() {
-      setLoading(true);
-      try {
-        const res = await fetch("/api/student/learning");
-        if (res.ok) {
-          const data = await res.json();
-          setInstitutions(data.institutions || []);
-          setProgrammes(data.programmes || []);
-          setCourses(data.courses || []);
-          setDocuments(data.documents || []);
-          if (Array.isArray(data.courses) && data.courses.length > 0 && !selectedCourseId) {
-            setSelectedCourseId(data.courses[0].id);
-          }
-        }
-      } catch {
-        setErrorMsg("Unable to load course-unit directory while offline.");
-      } finally {
-        setLoading(false);
-      }
-    }
     loadDirectory();
-  }, []);
+  }, [loadDirectory]);
 
   const filteredProgrammes = useMemo(
     () => programmes.filter((p) => selectedInstitution === "all" || p.institutionId === selectedInstitution),
@@ -191,13 +239,37 @@ export default function StudentCoursesPage() {
     if (!courseId) return;
     setQuizResult(null);
     setQuizAnswers({});
+    const cacheKey = `somaug_course_learning_${courseId}`;
     try {
-      const res = await fetch(`/api/student/learning?courseUnitId=${encodeURIComponent(courseId)}`);
+      const cachedRaw = localStorage.getItem(cacheKey);
+      if (cachedRaw) {
+        const cachedData = JSON.parse(cachedRaw);
+        setQuizQuestions(cachedData.quizQuestions || []);
+        setQuizAttempts(cachedData.quizAttempts || []);
+        setFlashcards(cachedData.flashcards || []);
+      }
+    } catch { }
+
+    try {
+      const res = await resilientFetch(`/api/student/learning?courseUnitId=${encodeURIComponent(courseId)}`, {
+        timeoutMs: 10000,
+        retries: 1,
+      });
       if (res.ok) {
         const data = await res.json();
         setQuizQuestions(data.quizQuestions || []);
         setQuizAttempts(data.quizAttempts || []);
         setFlashcards(data.flashcards || []);
+        try {
+          localStorage.setItem(
+            cacheKey,
+            JSON.stringify({
+              quizQuestions: data.quizQuestions || [],
+              quizAttempts: data.quizAttempts || [],
+              flashcards: data.flashcards || [],
+            })
+          );
+        } catch { }
       }
     } catch { }
 
@@ -342,16 +414,31 @@ export default function StudentCoursesPage() {
         </Link>
       </div>
 
-      {!isOnline && (
-        <div className="rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 p-3 text-xs text-amber-800 dark:text-amber-300 flex items-center gap-2 font-semibold">
-          <WifiOff className="h-4 w-4 shrink-0" />
-          <span>You are offline. Online quiz submissions and new course lookups require internet; open Stored Notes for downloaded PDFs.</span>
+      {usingCachedDirectory && (
+        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 px-1">
+          <span>Showing saved course directory</span>
+          {isOnline && (
+            <button
+              type="button"
+              onClick={loadDirectory}
+              className="font-semibold text-sky-700 dark:text-sky-400 hover:underline"
+            >
+              Refresh
+            </button>
+          )}
         </div>
       )}
 
       {errorMsg && (
-        <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300">
-          {errorMsg}
+        <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 p-3 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center justify-between gap-3">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={loadDirectory}
+            className="rounded-lg bg-rose-700 hover:bg-rose-800 text-white px-3 py-1 text-[11px] font-bold shrink-0"
+          >
+            Retry
+          </button>
         </div>
       )}
 

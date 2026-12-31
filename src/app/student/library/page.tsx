@@ -23,6 +23,7 @@ import {
   resumableDownloadEngine,
   DownloadProgress,
 } from "@/lib/offline/download-engine";
+import { resilientFetch } from "@/lib/performance/resilient-fetch";
 
 interface EntitledOrder {
   id: string;
@@ -47,7 +48,7 @@ interface CatalogueDoc {
 }
 
 export default function StudentLibraryPage() {
-  const [studentId, setStudentId] = useState("user-student-1");
+  const [studentId, setStudentId] = useState("");
   const [studentName, setStudentName] = useState("Student");
   const [orders, setOrders] = useState<EntitledOrder[]>([]);
   const [docs, setDocs] = useState<CatalogueDoc[]>([]);
@@ -58,12 +59,13 @@ export default function StudentLibraryPage() {
   const [offlineDocIds, setOfflineDocIds] = useState<Set<string>>(new Set());
   const [downloadStates, setDownloadStates] = useState<Map<string, DownloadProgress>>(new Map());
 
-  const checkOfflineDocuments = useCallback(async () => {
+  const checkOfflineDocuments = useCallback(async (uid?: string) => {
     try {
-      const items = await offlineStorage.getAllOfflineMaterials();
+      const items = await offlineStorage.getAllOfflineMaterials(uid || undefined);
       setOfflineDocIds(new Set(items.map((i) => i.documentId)));
+      return items.length;
     } catch {
-      // ignore
+      return 0;
     }
   }, []);
 
@@ -102,22 +104,30 @@ export default function StudentLibraryPage() {
 
       setStudentId(currentId);
       setLoading(true);
+      const localCount = await checkOfflineDocuments(currentId);
       try {
         const [walRes, catRes] = await Promise.all([
-          fetch(`/api/wallet?userId=${currentId}&targetUserId=${currentId}&walletType=student`),
-          fetch("/api/catalogue"),
+          resilientFetch(
+            `/api/wallet?userId=${encodeURIComponent(currentId)}&targetUserId=${encodeURIComponent(currentId)}&walletType=student`,
+            { timeoutMs: 10000, retries: 1 }
+          ),
+          resilientFetch("/api/catalogue", { timeoutMs: 10000, retries: 1 }),
         ]);
-        const walData = await walRes.json();
-        const catData = await catRes.json();
+        const walData = walRes.ok ? await walRes.json() : {};
+        const catData = catRes.ok ? await catRes.json() : {};
         setOrders(walData.orders || []);
         setWalletBalance(walData.wallet?.spendableBalanceUGX ?? 0);
         setDocs(catData.documents || []);
+      } catch {
+        // Offline or network error: default to downloaded offline materials if available
+        if (localCount > 0) {
+          setActiveTab("offline");
+        }
       } finally {
         setLoading(false);
       }
     }
     loadLibrary();
-    checkOfflineDocuments();
   }, [checkOfflineDocuments]);
 
   // Handle Download for Offline Reading

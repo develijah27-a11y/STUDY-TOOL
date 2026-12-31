@@ -57,8 +57,8 @@ export default function HomePage() {
       description: "Data structures, programming, database systems, and networking.",
       query: "Computer Science",
       icon: Code2,
-      iconBg: "bg-gradient-to-tr from-sky-500 to-sky-600 text-white shadow-md shadow-sky-500/30",
-      accentBorder: "hover:border-sky-400 dark:hover:border-sky-500 hover:shadow-sky-500/15",
+      iconBg: "bg-sky-600 text-white",
+      accentBorder: "hover:border-sky-400 dark:hover:border-sky-500",
       linkText: "text-sky-600 dark:text-sky-400 group-hover:text-orange-500",
       codeBadge: "text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border-sky-200 dark:border-sky-800",
     },
@@ -69,8 +69,8 @@ export default function HomePage() {
       description: "Statics, structural analysis, thermodynamics, and circuits.",
       query: "Engineering",
       icon: Compass,
-      iconBg: "bg-gradient-to-tr from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30",
-      accentBorder: "hover:border-orange-400 dark:hover:border-orange-500 hover:shadow-orange-500/15",
+      iconBg: "bg-orange-600 text-white",
+      accentBorder: "hover:border-orange-400 dark:hover:border-orange-500",
       linkText: "text-orange-600 dark:text-orange-400 group-hover:text-sky-500",
       codeBadge: "text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800",
     },
@@ -81,8 +81,8 @@ export default function HomePage() {
       description: "Anatomy, physiology, pharmacology, and clinical diagnostics.",
       query: "Health",
       icon: Stethoscope,
-      iconBg: "bg-gradient-to-tr from-sky-600 to-cyan-600 text-white shadow-md shadow-sky-600/30",
-      accentBorder: "hover:border-sky-500 dark:hover:border-sky-400 hover:shadow-sky-500/15",
+      iconBg: "bg-sky-700 text-white",
+      accentBorder: "hover:border-sky-500 dark:hover:border-sky-400",
       linkText: "text-sky-600 dark:text-sky-400 group-hover:text-orange-500",
       codeBadge: "text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/60 border-sky-200 dark:border-sky-800",
     },
@@ -93,8 +93,8 @@ export default function HomePage() {
       description: "Accounting, corporate finance, taxation, and market economics.",
       query: "Accounting",
       icon: Briefcase,
-      iconBg: "bg-gradient-to-tr from-orange-600 to-amber-600 text-white shadow-md shadow-orange-600/30",
-      accentBorder: "hover:border-orange-500 dark:hover:border-orange-400 hover:shadow-orange-500/15",
+      iconBg: "bg-orange-700 text-white",
+      accentBorder: "hover:border-orange-500 dark:hover:border-orange-400",
       linkText: "text-orange-600 dark:text-orange-400 group-hover:text-sky-500",
       codeBadge: "text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800",
     },
@@ -126,10 +126,8 @@ export default function HomePage() {
 
   return (
     <div className="space-y-12 sm:space-y-16 pb-20 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-      {/* 1. Hero Section - Sky Blue & Orange Harmonies */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-sky-50 via-orange-50/40 to-slate-50 dark:from-slate-900 dark:via-sky-950/30 dark:to-slate-950 pt-10 sm:pt-16 pb-12 sm:pb-16 border-b border-sky-200/60 dark:border-slate-800">
-        {/* Sky Blue & Orange Ambient Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-72 bg-sky-500/10 dark:bg-sky-500/15 blur-3xl pointer-events-none -z-10" />
+      {/* 1. Hero Section */}
+      <section className="relative overflow-hidden bg-white dark:bg-slate-900 pt-10 sm:pt-16 pb-12 sm:pb-16 border-b border-slate-200 dark:border-slate-800">
 
         <div className="container mx-auto px-4 sm:px-6 max-w-6xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
@@ -214,43 +212,39 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Key Metrics Bar - Sky Blue & Orange Cards */}
+      {/* 2. Platform Capabilities Bar */}
       <section className="container mx-auto px-4 sm:px-6 max-w-6xl">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 reveal-element">
-          {/* Metric 1 */}
-          <div className="rounded-2xl border-2 border-sky-300 dark:border-sky-800/80 bg-gradient-to-br from-sky-50 dark:from-sky-950/50 to-white dark:to-slate-900 p-4 text-center shadow-xs hover:border-sky-500 transition">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 font-bold mb-1.5">
-              <Layers className="h-5 w-5" />
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center">
+            <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 mb-2">
+              <Layers className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-sky-700 dark:text-sky-400">400+</div>
-            <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">Verified Units</div>
+            <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Ugandan Universities</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Course-indexed notes</div>
           </div>
 
-          {/* Metric 2 */}
-          <div className="rounded-2xl border-2 border-orange-300 dark:border-orange-800/80 bg-gradient-to-br from-orange-50 dark:from-orange-950/50 to-white dark:to-slate-900 p-4 text-center shadow-xs hover:border-orange-500 transition">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300 font-bold mb-1.5">
-              <WifiOff className="h-5 w-5" />
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center">
+            <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950 text-orange-700 dark:text-orange-300 mb-2">
+              <WifiOff className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-orange-600 dark:text-orange-400">100%</div>
-            <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">Offline Reading</div>
+            <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Offline Reader</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Read saved PDFs anywhere</div>
           </div>
 
-          {/* Metric 3 */}
-          <div className="rounded-2xl border-2 border-sky-300 dark:border-sky-800/80 bg-gradient-to-br from-sky-50 dark:from-sky-950/50 to-white dark:to-slate-900 p-4 text-center shadow-xs hover:border-sky-500 transition">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-100 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 font-bold mb-1.5">
-              <Smartphone className="h-5 w-5" />
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center">
+            <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 mb-2">
+              <Smartphone className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-sky-700 dark:text-sky-400">MTN &amp; Airtel</div>
-            <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">Instant Payments</div>
+            <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">MTN &amp; Airtel</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Direct Mobile Money</div>
           </div>
 
-          {/* Metric 4 */}
-          <div className="rounded-2xl border-2 border-orange-300 dark:border-orange-800/80 bg-gradient-to-br from-orange-50 dark:from-orange-950/50 to-white dark:to-slate-900 p-4 text-center shadow-xs hover:border-orange-500 transition">
-            <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-orange-100 dark:bg-orange-900/60 text-orange-700 dark:text-orange-300 font-bold mb-1.5">
-              <Zap className="h-5 w-5" />
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-center">
+            <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-950 text-orange-700 dark:text-orange-300 mb-2">
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-orange-600 dark:text-orange-400">0 UGX</div>
-            <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">Student Platform Fee</div>
+            <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Free Previews</div>
+            <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Inspect pages before buying</div>
           </div>
         </div>
       </section>

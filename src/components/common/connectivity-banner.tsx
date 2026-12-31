@@ -2,114 +2,73 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  Wifi,
-  WifiOff,
-  Download,
-  RefreshCw,
-  BookOpen,
-  AlertCircle,
-  Zap,
-} from "lucide-react";
+import { WifiOff, RefreshCw, Download, AlertCircle } from "lucide-react";
 import {
   subscribeNetworkState,
   NetworkState,
 } from "@/lib/offline/connectivity";
-import {
-  subscribeDataSaver,
-  getDataSaverConfig,
-} from "@/lib/performance/data-saver";
 
+/**
+ * Discreet, non-intrusive connectivity indicator.
+ * Never renders a full-width top banner or duplicates Data Saver / Offline Library promotions.
+ */
 export default function ConnectivityBanner() {
   const [network, setNetwork] = useState<NetworkState>({
     status: "online",
     isOnline: true,
+    serverReachable: true,
     saveData: false,
   });
 
-  const [dataSaverActive, setDataSaverActive] = useState(false);
-
   useEffect(() => {
-    const unsubNet = subscribeNetworkState((state) => {
+    return subscribeNetworkState((state) => {
       setNetwork(state);
     });
-
-    setDataSaverActive(getDataSaverConfig().isDataSaverActive);
-    const unsubDs = subscribeDataSaver((config) => {
-      setDataSaverActive(config.isDataSaverActive);
-    });
-
-    return () => {
-      unsubNet();
-      unsubDs();
-    };
   }, []);
 
-  // When fully online and not in data saver, don't show full banner (keep minimal)
-  if (network.isOnline && network.status === "online" && !dataSaverActive) {
+  const showOffline = !network.isOnline;
+  const showUnreachable = network.isOnline && network.status === "server_unreachable";
+  const showDownloading = network.status === "downloading";
+  const showSyncing = network.status === "sync_pending";
+
+  if (!showOffline && !showUnreachable && !showDownloading && !showSyncing) {
     return null;
   }
 
   return (
-    <div className="w-full bg-slate-900 text-white border-b border-slate-800 text-xs py-2 px-4 transition-all">
-      <div className="container mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {!network.isOnline ? (
-            <span className="flex items-center gap-1.5 font-bold text-amber-400 bg-amber-950/80 border border-amber-800/80 px-2 py-0.5 rounded-full">
-              <WifiOff className="h-3.5 w-3.5" />
-              <span>Offline Mode</span>
-            </span>
-          ) : network.status === "downloading" ? (
-            <span className="flex items-center gap-1.5 font-bold text-teal-400 bg-teal-950/80 border border-teal-800/80 px-2 py-0.5 rounded-full">
-              <Download className="h-3.5 w-3.5 animate-bounce" />
-              <span>Downloading Encrypted Study Materials...</span>
-            </span>
-          ) : network.status === "sync_pending" ? (
-            <span className="flex items-center gap-1.5 font-bold text-blue-400 bg-blue-950/80 border border-blue-800/80 px-2 py-0.5 rounded-full">
-              <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-              <span>Syncing Reading Progress...</span>
-            </span>
-          ) : (
-            <span className="flex items-center gap-1.5 font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-800/80 px-2 py-0.5 rounded-full">
-              <Wifi className="h-3.5 w-3.5" />
-              <span>Online ({network.effectiveType || "Connected"})</span>
-            </span>
-          )}
-
-          {!network.isOnline ? (
-            <span className="text-slate-300 hidden sm:inline">
-              Purchases &amp; payments disabled without network. Your offline materials remain accessible.
-            </span>
-          ) : null}
-
-          {dataSaverActive && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-300 bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/30">
-              <Zap className="h-3 w-3" />
-              <span>Data Saver Active</span>
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
-          {!network.isOnline && (
-            <Link
-              href="/student/offline"
-              className="inline-flex items-center gap-1 rounded-lg bg-orange-500 hover:bg-orange-600 px-2.5 py-1 text-[11px] font-bold text-white transition shadow-xs"
-            >
-              <BookOpen className="h-3 w-3" />
-              <span>Go to Offline Library</span>
-            </Link>
-          )}
-
-          <Link
-            href="/student/profile"
-            className="text-[11px] text-slate-400 hover:text-white underline underline-offset-2"
-          >
-            Manage Data Saver
-          </Link>
-        </div>
-      </div>
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed bottom-20 right-3 sm:bottom-5 sm:right-5 z-40 pointer-events-auto"
+    >
+      {showOffline ? (
+        <Link
+          href="/student/offline"
+          className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 dark:bg-slate-800/95 text-slate-100 border border-slate-700/80 px-3 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm hover:bg-slate-800 transition"
+          title="You are offline. Downloaded materials remain available."
+        >
+          <WifiOff className="h-3 w-3 text-amber-400 shrink-0" aria-hidden="true" />
+          <span>Offline</span>
+        </Link>
+      ) : showUnreachable ? (
+        <span
+          className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 dark:bg-slate-800/95 text-slate-100 border border-slate-700/80 px-3 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm"
+          title="Connected to network, but server is currently unreachable."
+        >
+          <AlertCircle className="h-3 w-3 text-amber-400 shrink-0" aria-hidden="true" />
+          <span>Server unreachable</span>
+        </span>
+      ) : showDownloading ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 text-slate-100 border border-slate-700/80 px-3 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm">
+          <Download className="h-3 w-3 text-sky-400 shrink-0" aria-hidden="true" />
+          <span>Downloading...</span>
+        </span>
+      ) : (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/90 text-slate-100 border border-slate-700/80 px-3 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-sm">
+          <RefreshCw className="h-3 w-3 text-sky-400 animate-spin shrink-0" aria-hidden="true" />
+          <span>Syncing...</span>
+        </span>
+      )}
     </div>
   );
 }
-

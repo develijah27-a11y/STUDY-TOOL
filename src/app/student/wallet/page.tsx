@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { formatUGX, formatWalletAccountNumber } from "@/lib/utils";
 import { SuccessRingCheck } from "@/components/common/success-ring-check";
+import { resilientFetch } from "@/lib/performance/resilient-fetch";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -46,9 +47,10 @@ interface UnifiedTransaction {
 }
 
 export default function StudentWalletPage() {
-  const [selectedStudentId, setSelectedStudentId] = useState("user-student-1");
+  const [selectedStudentId, setSelectedStudentId] = useState("");
   const [studentName, setStudentName] = useState("Student");
-  const [spendableBalance, setSpendableBalance] = useState(25000);
+  const [spendableBalance, setSpendableBalance] = useState<number | null>(null);
+  const [balanceUnavailable, setBalanceUnavailable] = useState(false);
   const [deposits, setDeposits] = useState<DepositItem[]>([]);
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -135,19 +137,25 @@ export default function StudentWalletPage() {
 
   // 3. Load wallet data
   const loadWalletData = useCallback(async () => {
+    if (!selectedStudentId) return;
     setLoading(true);
     try {
-      const res = await fetch(
-        `/api/wallet?userId=${selectedStudentId}&targetUserId=${selectedStudentId}&walletType=student`
+      const res = await resilientFetch(
+        `/api/wallet?userId=${encodeURIComponent(selectedStudentId)}&targetUserId=${encodeURIComponent(selectedStudentId)}&walletType=student`,
+        { cache: "no-store", timeoutMs: 10000, retries: 1 }
       );
       if (res.ok) {
         const data = await res.json();
         setSpendableBalance(data.wallet?.spendableBalanceUGX ?? 0);
         setDeposits(data.deposits || []);
         setOrders(data.orders || []);
+        setBalanceUnavailable(false);
+      } else {
+        setBalanceUnavailable(true);
       }
     } catch (err) {
       console.error("Failed to load wallet data:", err);
+      setBalanceUnavailable(true);
     } finally {
       setLoading(false);
     }
@@ -348,8 +356,19 @@ export default function StudentWalletPage() {
             Your Balance
           </h2>
           <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight flex items-baseline gap-2">
-            <span>{formatUGX(spendableBalance)}</span>
+            <span>
+              {spendableBalance === null
+                ? balanceUnavailable
+                  ? "Balance unavailable"
+                  : "Loading..."
+                : formatUGX(spendableBalance)}
+            </span>
           </div>
+          {balanceUnavailable && (
+            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+              Could not refresh live balance. Connect to the internet to check your wallet or transact.
+            </p>
+          )}
         </div>
 
         <button
@@ -377,7 +396,11 @@ export default function StudentWalletPage() {
                 Card Balance
               </span>
               <span className="block text-xl sm:text-2xl font-black text-white mt-0.5 tracking-tight">
-                {spendableBalance.toLocaleString()} UGX
+                {spendableBalance === null
+                  ? balanceUnavailable
+                    ? "Unavailable"
+                    : "—"
+                  : `${spendableBalance.toLocaleString()} UGX`}
               </span>
             </div>
 
@@ -544,7 +567,7 @@ export default function StudentWalletPage() {
                 Withdraw to Mobile Money
               </span>
               <span className="text-[11px] font-bold text-sky-700 dark:text-sky-300">
-                Available: {formatUGX(spendableBalance)}
+                Available: {spendableBalance === null ? "Unavailable" : formatUGX(spendableBalance)}
               </span>
             </div>
 
@@ -587,7 +610,7 @@ export default function StudentWalletPage() {
                   type="number"
                   required
                   min={1000}
-                  max={spendableBalance}
+                  max={spendableBalance ?? 0}
                   value={withdrawAmount}
                   onChange={(e) => setWithdrawAmount(Number(e.target.value))}
                   className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 px-3 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500 font-mono"
@@ -614,7 +637,7 @@ export default function StudentWalletPage() {
 
             <button
               type="submit"
-              disabled={withdrawing || spendableBalance <= 0}
+              disabled={withdrawing || spendableBalance === null || spendableBalance <= 0}
               className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold transition shadow-xs"
             >
               <ArrowUpRight className="h-4 w-4" />

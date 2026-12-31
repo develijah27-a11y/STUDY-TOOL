@@ -520,24 +520,19 @@ export default function StudentLayout({
 
       {/* Main Content Pane (Independent Scrolling, no bottom nav clutter) */}
       <main className="dashboard-main-scroll overscroll-contain overflow-x-hidden pb-8">
-        {offlineSessionOnly && (
-          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold">
-              <WifiOff className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+        {offlineSessionOnly && isOnline && (
+          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-4 py-2 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-medium">
               <span>
-                {!isOnline
-                  ? "Offline Mode — Reading downloaded materials & local study notes. Purchases and new downloads require internet."
-                  : "Online session expired — You can still read your downloaded materials. Sign in to sync notes or make purchases."}
+                Session expired — downloaded materials remain readable. Sign in to sync notes or make purchases.
               </span>
             </div>
-            {isOnline && (
-              <Link
-                href={`/sign-in?redirect=${encodeURIComponent(pathname)}`}
-                className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1 font-bold text-[11px] transition shrink-0"
-              >
-                Sign In to Reconnect
-              </Link>
-            )}
+            <Link
+              href={`/sign-in?redirect=${encodeURIComponent(pathname)}`}
+              className="rounded-lg bg-amber-700 hover:bg-amber-800 text-white px-3 py-1 font-bold text-[11px] transition shrink-0"
+            >
+              Sign In
+            </Link>
           </div>
         )}
         {children}

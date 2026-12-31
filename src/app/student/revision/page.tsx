@@ -27,6 +27,9 @@ import {
 import { offlineStorage, StudyAnnotation } from "@/lib/offline/offline-storage";
 import { SuccessRingCheck } from "@/components/common/success-ring-check";
 import { SearchableSelect } from "@/components/common/SearchableSelect";
+import { resilientFetch } from "@/lib/performance/resilient-fetch";
+
+const PENDING_FLASHCARD_REVIEWS_KEY = "somaug_pending_flashcard_reviews_v1";
 
 interface CourseItem {
   id: string;
@@ -103,7 +106,7 @@ export default function PersonalRevisionPage() {
   >("flashcards");
 
   const [courses, setCourses] = useState<CourseItem[]>([]);
-  const [selectedCourseId, setSelectedCourseId] = useState("course-csc2101");
+  const [selectedCourseId, setSelectedCourseId] = useState("");
   const [accessibleDocs, setAccessibleDocs] = useState<AccessibleDoc[]>([]);
   const [selectedDocId, setSelectedDocId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -178,11 +181,35 @@ export default function PersonalRevisionPage() {
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
   const loadLearningWorkspace = useCallback(async (courseId: string) => {
-    setLoading(true);
+    const cacheKey = `somaug_revision_cache_${courseId || "default"}`;
+    let hasCached = false;
+    try {
+      const raw = localStorage.getItem(cacheKey);
+      if (raw) {
+        const cached = JSON.parse(raw);
+        setCourses(cached.courses || []);
+        const docs: AccessibleDoc[] = cached.accessibleDocuments || [];
+        setAccessibleDocs(docs);
+        setFlashcards(cached.flashcards || []);
+        setQuizQuestions(cached.quizQuestions || []);
+        setQuizAttempts(cached.quizAttempts || []);
+        setMockExams(cached.mockExams || []);
+        setWeakTopics(cached.weakTopics || []);
+        if (!courseId && Array.isArray(cached.courses) && cached.courses.length > 0) {
+          setSelectedCourseId(cached.courses[0].id);
+        }
+        hasCached = true;
+        setLoading(false);
+      }
+    } catch { }
+
+    if (!hasCached) setLoading(true);
     try {
       const [learnRes, localAnnots] = await Promise.all([
-        fetch(`/api/student/learning?courseUnitId=${encodeURIComponent(courseId)}`, {
+        resilientFetch(`/api/student/learning?courseUnitId=${encodeURIComponent(courseId)}`, {
           cache: "no-store",
+          timeoutMs: 10000,
+          retries: 1,
         }).catch(() => null),
         offlineStorage.getAllAnnotations().catch(() => []),
       ]);
@@ -198,13 +225,59 @@ export default function PersonalRevisionPage() {
         setQuizAttempts(data.quizAttempts || []);
         setMockExams(data.mockExams || []);
         setWeakTopics(data.weakTopics || []);
+        if (!courseId && Array.isArray(data.courses) && data.courses.length > 0) {
+          setSelectedCourseId(data.courses[0].id);
+        }
         setSelectedDocId((prev) =>
           docs.some((d) => d.id === prev) ? prev : docs[0]?.id || ""
         );
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch { }
       }
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const syncPendingReviews = async () => {
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      try {
+        const raw = localStorage.getItem(PENDING_FLASHCARD_REVIEWS_KEY);
+        if (!raw) return;
+        const pending: Array<{ courseUnitId: string; flashcardId: string; outcome: "known" | "need_revision" }> = JSON.parse(raw);
+        if (!Array.isArray(pending) || pending.length === 0) return;
+
+        const remaining: typeof pending = [];
+        for (const item of pending) {
+          try {
+            const res = await fetch("/api/student/learning", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                action: "review_flashcard",
+                courseUnitId: item.courseUnitId,
+                flashcardId: item.flashcardId,
+                outcome: item.outcome,
+              }),
+            });
+            if (!res.ok && res.status >= 500) remaining.push(item);
+          } catch {
+            remaining.push(item);
+          }
+        }
+        if (remaining.length === 0) {
+          localStorage.removeItem(PENDING_FLASHCARD_REVIEWS_KEY);
+        } else {
+          localStorage.setItem(PENDING_FLASHCARD_REVIEWS_KEY, JSON.stringify(remaining));
+        }
+      } catch { }
+    };
+
+    syncPendingReviews();
+    window.addEventListener("online", syncPendingReviews);
+    return () => window.removeEventListener("online", syncPendingReviews);
   }, []);
 
   useEffect(() => {
@@ -304,6 +377,37 @@ export default function PersonalRevisionPage() {
   };
 
   const handleReviewFlashcard = async (cardId: string, outcome: "known" | "need_revision") => {
+    const applyLocal = (updatedCard?: FlashcardItem) => {
+      setFlashcards((prev) =>
+        prev
+          .map((c) =>
+            c.id === cardId
+              ? updatedCard || { ...c, masteryStatus: outcome, reviewCount: (c.reviewCount || 0) + 1 }
+              : c
+          )
+          .sort((a, b) => (a.masteryStatus === "need_revision" ? 0 : 1) - (b.masteryStatus === "need_revision" ? 0 : 1))
+      );
+    };
+
+    const queueOfflineReview = () => {
+      try {
+        const raw = localStorage.getItem(PENDING_FLASHCARD_REVIEWS_KEY);
+        const list: Array<{ courseUnitId: string; flashcardId: string; outcome: "known" | "need_revision" }> = raw
+          ? JSON.parse(raw)
+          : [];
+        const deduped = list.filter((i) => i.flashcardId !== cardId);
+        deduped.push({ courseUnitId: selectedCourseId, flashcardId: cardId, outcome });
+        localStorage.setItem(PENDING_FLASHCARD_REVIEWS_KEY, JSON.stringify(deduped));
+      } catch { }
+      applyLocal();
+      setStatusBanner({ type: "success", text: "Saved locally — will sync when online." });
+    };
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      queueOfflineReview();
+      return;
+    }
+
     try {
       const res = await fetch("/api/student/learning", {
         method: "POST",
@@ -317,16 +421,16 @@ export default function PersonalRevisionPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.flashcard) {
+        if (res.status >= 500) {
+          queueOfflineReview();
+          return;
+        }
         setStatusBanner({ type: "error", text: data.error || "Could not save flashcard review." });
         return;
       }
-      setFlashcards((prev) =>
-        prev
-          .map((c) => (c.id === cardId ? data.flashcard : c))
-          .sort((a, b) => (a.masteryStatus === "need_revision" ? 0 : 1) - (b.masteryStatus === "need_revision" ? 0 : 1))
-      );
+      applyLocal(data.flashcard);
     } catch {
-      setStatusBanner({ type: "error", text: "Network error while saving flashcard progress." });
+      queueOfflineReview();
     }
   };
 

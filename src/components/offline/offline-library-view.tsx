@@ -30,6 +30,8 @@ import {
 } from "@/lib/offline/download-engine";
 import { OfflineLicenseService, OfflineLicense } from "@/lib/offline/offline-license";
 import { DeviceKeyManager } from "@/lib/crypto/device-keys";
+import { resilientFetch } from "@/lib/performance/resilient-fetch";
+import { isDataSaverActive } from "@/lib/performance/data-saver";
 
 interface OfflineItemWithLicense extends OfflineMaterialMeta {
   license?: OfflineLicense | null;
@@ -40,7 +42,7 @@ interface OfflineItemWithLicense extends OfflineMaterialMeta {
 }
 
 export default function OfflineLibraryView({
-  studentId = "user-student-1",
+  studentId = "",
 }: {
   studentId?: string;
 }) {
@@ -75,11 +77,15 @@ export default function OfflineLibraryView({
 
       const deviceId = DeviceKeyManager.getDeviceInstallationId();
 
-      // When online, check catalogue versions to flag outdated offline copies
+      // When online (and Data Saver is off), check catalogue versions to flag outdated offline copies
       const latestVersionMap = new Map<string, number>();
-      if (typeof navigator === "undefined" || navigator.onLine) {
+      if ((typeof navigator === "undefined" || navigator.onLine) && !isDataSaverActive()) {
         try {
-          const catRes = await fetch("/api/catalogue", { cache: "no-store" });
+          const catRes = await resilientFetch("/api/catalogue", {
+            cache: "no-store",
+            timeoutMs: 8000,
+            retries: 0,
+          });
           if (catRes.ok) {
             const catData = await catRes.json();
             if (Array.isArray(catData?.documents)) {
