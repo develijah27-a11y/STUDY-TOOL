@@ -1127,10 +1127,14 @@ export async function syncLearningFromSupabase(studentId?: string): Promise<void
             id: row.id,
             studentId: row.student_id,
             courseUnitId: row.course_unit_id,
+            documentId: row.document_id || undefined,
+            topic: row.topic || undefined,
             front: row.front,
             back: row.back,
+            masteryStatus: row.mastery_status === "known" ? "known" : "need_revision",
             reviewCount: row.review_count || 0,
             lastReviewedAt: row.last_reviewed_at || undefined,
+            isGenerated: Boolean(row.is_generated),
             createdAt: row.created_at,
           });
         }
@@ -1171,10 +1175,14 @@ export async function persistFlashcardToSupabase(card: {
   id: string;
   studentId: string;
   courseUnitId: string;
+  documentId?: string;
+  topic?: string;
   front: string;
   back: string;
+  masteryStatus?: "known" | "need_revision";
   reviewCount: number;
   lastReviewedAt?: string;
+  isGenerated?: boolean;
   createdAt: string;
 }): Promise<void> {
   if (!isSupabasePersistenceEnabled()) return;
@@ -1184,10 +1192,14 @@ export async function persistFlashcardToSupabase(card: {
       id: card.id,
       student_id: card.studentId,
       course_unit_id: card.courseUnitId,
+      document_id: card.documentId || null,
+      topic: card.topic || null,
       front: card.front,
       back: card.back,
+      mastery_status: card.masteryStatus || "need_revision",
       review_count: card.reviewCount,
       last_reviewed_at: card.lastReviewedAt || null,
+      is_generated: Boolean(card.isGenerated),
       created_at: card.createdAt,
     });
   } catch { }

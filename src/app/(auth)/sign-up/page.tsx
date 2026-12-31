@@ -10,6 +10,7 @@ import {
   SEEDED_PROGRAMMES,
 } from "@/lib/constants/academic";
 import { SuccessRingCheck } from "@/components/common/success-ring-check";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
 import {
   Lock,
   Mail,
@@ -250,45 +251,22 @@ export default function SignUpPage() {
                     <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5">
                       University / Vocational Institute
                     </label>
-                    <div className="relative">
-                      <Building2 className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-                      <select
-                        value={institutionId}
-                        onChange={(e) => setInstitutionId(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900 pl-10 pr-4 py-2.5 text-xs text-slate-900 dark:text-white outline-none transition font-medium"
-                      >
-                        <optgroup label="Universities">
-                          {SEEDED_INSTITUTIONS.filter(
-                            (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "university"
-                          ).map((i) => (
-                            <option key={i.id} value={i.id}>
-                              {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="Other Degree-Awarding Institutions">
-                          {SEEDED_INSTITUTIONS.filter(
-                            (i) => i.accreditationStatus !== "revoked_transitioning" && i.category === "odai"
-                          ).map((i) => (
-                            <option key={i.id} value={i.id}>
-                              {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="Colleges, Technical &amp; Vocational Institutes">
-                          {SEEDED_INSTITUTIONS.filter(
-                            (i) =>
-                              i.accreditationStatus !== "revoked_transitioning" &&
-                              i.category !== "university" &&
-                              i.category !== "odai"
-                          ).map((i) => (
-                            <option key={i.id} value={i.id}>
-                              {i.name} ({i.shortCode}){i.district ? ` — ${i.district}` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                      </select>
-                    </div>
+                    <SearchableSelect
+                      ariaLabel="Select University or Vocational Institute"
+                      value={institutionId}
+                      onChange={(val) => setInstitutionId(val)}
+                      placeholder="Select institution..."
+                      searchPlaceholder="Search university or institute..."
+                      options={SEEDED_INSTITUTIONS.filter(
+                        (i) => i.accreditationStatus !== "revoked_transitioning"
+                      ).map((i) => ({
+                        value: i.id,
+                        badge: i.shortCode,
+                        label: i.name,
+                        sublabel: i.district || i.location,
+                        keywords: `${i.name} ${i.shortCode} ${i.district || ""}`,
+                      }))}
+                    />
                   </div>
                 )}
               </div>
@@ -301,35 +279,27 @@ export default function SignUpPage() {
                       <label htmlFor="signup-programme" className="block font-bold text-slate-700 dark:text-slate-300 mb-1">
                         Programme
                       </label>
-                      <select
+                      <SearchableSelect
                         id="signup-programme"
+                        ariaLabel="Select Programme"
                         value={programmeId}
-                        onChange={(e) => setProgrammeId(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-900 dark:text-white outline-none focus:border-sky-500"
-                      >
-                        {(
-                          [
-                            { key: "bachelors", label: "Bachelors Degree Programmes" },
-                            { key: "diploma", label: "Diploma Programmes" },
-                            { key: "certificate", label: "Certificate Programmes" },
-                            { key: "postgraduate", label: "Postgraduate Programmes" },
-                            { key: "masters", label: "Masters Programmes" },
-                          ] as const
-                        ).map(({ key, label }) => {
-                          const items = SEEDED_PROGRAMMES.filter((p) => p.degreeLevel === key);
-                          if (items.length === 0) return null;
-                          return (
-                            <optgroup key={key} label={label}>
-                              {items.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.name} ({p.code})
-                                </option>
-                              ))}
-                            </optgroup>
-                          );
-                        })}
-                        <option value="__other__">Other (Type Programme Name)</option>
-                      </select>
+                        onChange={(val) => setProgrammeId(val)}
+                        placeholder="Select programme..."
+                        searchPlaceholder="Search programme by code or name..."
+                        options={[
+                          ...SEEDED_PROGRAMMES.map((p) => ({
+                            value: p.id,
+                            badge: p.code,
+                            label: p.name,
+                            sublabel: p.degreeLevel.toUpperCase(),
+                            keywords: `${p.code} ${p.name} ${p.degreeLevel}`,
+                          })),
+                          {
+                            value: "__other__",
+                            label: "Other (Type Programme Name)",
+                          },
+                        ]}
+                      />
                       {programmeId === "__other__" && (
                         <input
                           type="text"

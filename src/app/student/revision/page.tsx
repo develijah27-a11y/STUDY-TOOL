@@ -22,9 +22,11 @@ import {
   Timer,
   Layers,
   Award,
+  Edit3,
 } from "lucide-react";
 import { offlineStorage, StudyAnnotation } from "@/lib/offline/offline-storage";
 import { SuccessRingCheck } from "@/components/common/success-ring-check";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
 
 interface CourseItem {
   id: string;
@@ -112,6 +114,10 @@ export default function PersonalRevisionPage() {
   const [flippedIds, setFlippedIds] = useState<Set<string>>(new Set());
   const [newFront, setNewFront] = useState("");
   const [newBack, setNewBack] = useState("");
+  const [creatingCard, setCreatingCard] = useState(false);
+  const [editingCardId, setEditingCardId] = useState<string | null>(null);
+  const [editFront, setEditFront] = useState("");
+  const [editBack, setEditBack] = useState("");
   const [generating, setGenerating] = useState(false);
 
   // Practice Quiz state
@@ -185,20 +191,21 @@ export default function PersonalRevisionPage() {
       if (learnRes && learnRes.ok) {
         const data = await learnRes.json();
         setCourses(data.courses || []);
-        setAccessibleDocs(data.accessibleDocuments || []);
+        const docs: AccessibleDoc[] = data.accessibleDocuments || [];
+        setAccessibleDocs(docs);
         setFlashcards(data.flashcards || []);
         setQuizQuestions(data.quizQuestions || []);
         setQuizAttempts(data.quizAttempts || []);
         setMockExams(data.mockExams || []);
         setWeakTopics(data.weakTopics || []);
-        if (Array.isArray(data.accessibleDocuments) && data.accessibleDocuments.length > 0 && !selectedDocId) {
-          setSelectedDocId(data.accessibleDocuments[0].id);
-        }
+        setSelectedDocId((prev) =>
+          docs.some((d) => d.id === prev) ? prev : docs[0]?.id || ""
+        );
       }
     } finally {
       setLoading(false);
     }
-  }, [selectedDocId]);
+  }, []);
 
   useEffect(() => {
     loadLearningWorkspace(selectedCourseId);
@@ -297,46 +304,104 @@ export default function PersonalRevisionPage() {
   };
 
   const handleReviewFlashcard = async (cardId: string, outcome: "known" | "need_revision") => {
-    const res = await fetch("/api/student/learning", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "review_flashcard",
-        courseUnitId: selectedCourseId,
-        flashcardId: cardId,
-        outcome,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.flashcard) {
+    try {
+      const res = await fetch("/api/student/learning", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "review_flashcard",
+          courseUnitId: selectedCourseId,
+          flashcardId: cardId,
+          outcome,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.flashcard) {
+        setStatusBanner({ type: "error", text: data.error || "Could not save flashcard review." });
+        return;
+      }
       setFlashcards((prev) =>
         prev
           .map((c) => (c.id === cardId ? data.flashcard : c))
           .sort((a, b) => (a.masteryStatus === "need_revision" ? 0 : 1) - (b.masteryStatus === "need_revision" ? 0 : 1))
       );
+    } catch {
+      setStatusBanner({ type: "error", text: "Network error while saving flashcard progress." });
     }
   };
 
   const handleCreateFlashcard = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newFront.trim() || !newBack.trim()) return;
-    const res = await fetch("/api/student/learning", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "create_flashcard",
-        courseUnitId: selectedCourseId,
-        documentId: selectedDocId || undefined,
-        front: newFront.trim(),
-        back: newBack.trim(),
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok && data.flashcard) {
+    if (!newFront.trim() || !newBack.trim() || creatingCard) return;
+    setCreatingCard(true);
+    setStatusBanner(null);
+    try {
+      const res = await fetch("/api/student/learning", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_flashcard",
+          courseUnitId: selectedCourseId,
+          documentId: selectedDocId || undefined,
+          front: newFront.trim(),
+          back: newBack.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.flashcard) {
+        setStatusBanner({ type: "error", text: data.error || "Could not create flashcard." });
+        return;
+      }
       setFlashcards((prev) => [data.flashcard, ...prev]);
       setNewFront("");
       setNewBack("");
-      setStatusBanner({ type: "success", text: "Flashcard saved." });
+      setStatusBanner({ type: "success", text: "Flashcard saved to your deck." });
+    } catch {
+      setStatusBanner({ type: "error", text: "Network error while saving flashcard." });
+    } finally {
+      setCreatingCard(false);
+    }
+  };
+
+  const handleSaveEditFlashcard = async (cardId: string) => {
+    if (!editFront.trim() || !editBack.trim()) return;
+    try {
+      const res = await fetch("/api/student/learning", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "edit_flashcard",
+          flashcardId: cardId,
+          front: editFront.trim(),
+          back: editBack.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.flashcard) {
+        setStatusBanner({ type: "error", text: data.error || "Could not update flashcard." });
+        return;
+      }
+      setFlashcards((prev) => prev.map((c) => (c.id === cardId ? data.flashcard : c)));
+      setEditingCardId(null);
+      setStatusBanner({ type: "success", text: "Flashcard updated." });
+    } catch {
+      setStatusBanner({ type: "error", text: "Network error updating flashcard." });
+    }
+  };
+
+  const handleDeleteFlashcard = async (cardId: string) => {
+    try {
+      const res = await fetch("/api/student/learning", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "delete_flashcard", flashcardId: cardId }),
+      });
+      if (res.ok) {
+        setFlashcards((prev) => prev.filter((c) => c.id !== cardId));
+        setStatusBanner({ type: "success", text: "Flashcard deleted." });
+      }
+    } catch {
+      setStatusBanner({ type: "error", text: "Could not delete flashcard." });
     }
   };
 
@@ -483,17 +548,19 @@ export default function PersonalRevisionPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div>
             <label className="block font-bold text-sky-100 mb-1">Course Unit</label>
-            <select
+            <SearchableSelect
+              ariaLabel="Select Course Unit"
               value={selectedCourseId}
-              onChange={(e) => setSelectedCourseId(e.target.value)}
-              className="w-full rounded-xl bg-white/95 dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 font-semibold outline-none"
-            >
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} — {c.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedCourseId(val)}
+              placeholder="Search course units..."
+              searchPlaceholder="Search by code (e.g. BBA 2101) or name..."
+              options={courses.map((c) => ({
+                value: c.id,
+                badge: c.code,
+                label: c.name,
+                keywords: `${c.code} ${c.name}`,
+              }))}
+            />
           </div>
           <div>
             <label className="block font-bold text-sky-100 mb-1">Source Material (Accessible PDF)</label>
@@ -610,11 +677,21 @@ export default function PersonalRevisionPage() {
               />
               <button
                 type="submit"
-                className="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 font-bold"
+                disabled={creatingCard}
+                className="rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white px-4 py-2 font-bold"
               >
-                Add Flashcard
+                {creatingCard ? "Saving..." : "Add Flashcard"}
               </button>
             </form>
+            {accessibleDocs.length === 0 && (
+              <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2">
+                No unlocked PDF is available for this course unit yet, so automatic PDF generation is unavailable. Unlock a material in{" "}
+                <Link href="/catalogue" className="underline font-bold">
+                  Explore
+                </Link>{" "}
+                or add flashcards manually above.
+              </p>
+            )}
           </div>
 
           {loading ? (
@@ -627,10 +704,11 @@ export default function PersonalRevisionPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {flashcards.map((card) => {
                 const flipped = flippedIds.has(card.id);
+                const isEditing = editingCardId === card.id;
                 return (
                   <div key={card.id} className="rounded-2xl glass-card p-4 space-y-3 flex flex-col justify-between">
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] font-bold uppercase">
+                      <div className="flex items-center justify-between text-[10px] font-bold uppercase gap-2">
                         <span
                           className={`px-2 py-0.5 rounded-full ${
                             card.masteryStatus === "known"
@@ -640,28 +718,89 @@ export default function PersonalRevisionPage() {
                         >
                           {card.masteryStatus === "known" ? "Known" : "Needs Revision"} • {card.reviewCount}x
                         </span>
-                        {card.isGenerated && <span className="text-sky-600">PDF Grounded</span>}
+                        <div className="flex items-center gap-1.5">
+                          {card.isGenerated && <span className="text-sky-600">PDF Grounded</span>}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isEditing) {
+                                setEditingCardId(null);
+                              } else {
+                                setEditingCardId(card.id);
+                                setEditFront(card.front);
+                                setEditBack(card.back);
+                              }
+                            }}
+                            aria-label="Edit flashcard"
+                            className="p-1 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteFlashcard(card.id)}
+                            aria-label="Delete flashcard"
+                            className="p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setFlippedIds((prev) => {
-                            const next = new Set(prev);
-                            if (next.has(card.id)) next.delete(card.id);
-                            else next.add(card.id);
-                            return next;
-                          })
-                        }
-                        className="w-full text-left py-2"
-                      >
-                        <div className="text-[10px] font-bold text-slate-400 uppercase mb-1">
-                          {flipped ? "Answer (Tap to hide)" : "Prompt (Tap to reveal)"}
+                      {isEditing ? (
+                        <div className="space-y-2 pt-1 text-xs">
+                          <input
+                            type="text"
+                            value={editFront}
+                            onChange={(e) => setEditFront(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-semibold"
+                            placeholder="Front prompt"
+                          />
+                          <textarea
+                            rows={2}
+                            value={editBack}
+                            onChange={(e) => setEditBack(e.target.value)}
+                            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5"
+                            placeholder="Back answer"
+                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveEditFlashcard(card.id)}
+                              className="rounded-lg bg-sky-600 text-white px-3 py-1 font-bold"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingCardId(null)}
+                              className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 font-bold"
+                            >
+                              Cancel
+                            </button>
+                          </div>
                         </div>
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">
-                          {flipped ? card.back : card.front}
-                        </p>
-                      </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFlippedIds((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(card.id)) next.delete(card.id);
+                              else next.add(card.id);
+                              return next;
+                            })
+                          }
+                          className="w-full text-left py-2"
+                        >
+                          <div className="text-[10px] font-bold text-slate-400 uppercase mb-1">
+                            {flipped ? "Answer (Tap to hide)" : "Prompt (Tap to reveal)"}
+                          </div>
+                          <p className="text-sm font-bold text-slate-900 dark:text-white">
+                            {flipped ? card.back : card.front}
+                          </p>
+                        </button>
+                      )}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">

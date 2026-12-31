@@ -41,7 +41,7 @@ describe("Expanded Uganda Institution & Academic Programme Database", () => {
   });
 
   it("blocks duplicate institution submissions and marks new ones pending_verification", async () => {
-    const listRes = await getInstitutions();
+    const listRes = await getInstitutions(new NextRequest("http://localhost:3000/api/institutions"));
     expect(listRes.status).toBe(200);
 
     const dupReq = new NextRequest("http://localhost:3000/api/institutions", {

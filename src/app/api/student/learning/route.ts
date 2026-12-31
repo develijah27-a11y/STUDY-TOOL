@@ -256,12 +256,25 @@ export async function POST(req: NextRequest) {
       }
 
       if (mode === "flashcards") {
+        const existingFronts = new Set(
+          dbStore.flashcards
+            .filter((f) => f.studentId === sessionUser.id && f.courseUnitId === doc.courseUnitId)
+            .map((f) => f.front.trim().toLowerCase())
+        );
         const cards = buildGroundedFlashcards({
           studentId: sessionUser.id,
           doc,
           concepts: extraction.concepts,
           count,
-        });
+        }).filter((c) => !existingFronts.has(c.front.trim().toLowerCase()));
+
+        if (cards.length === 0) {
+          return NextResponse.json(
+            { error: "All extractable flashcards from this PDF are already in your deck." },
+            { status: 409 }
+          );
+        }
+
         for (const card of cards) {
           dbStore.flashcards.unshift(card);
           await persistFlashcardToSupabase(card);
@@ -414,6 +427,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, report });
     }
 
+    if (action === "edit_flashcard") {
+      const flashcardId = String(body.flashcardId || "");
+      const front = String(body.front || "").trim();
+      const back = String(body.back || "").trim();
+      if (!flashcardId || !front || !back) {
+        return NextResponse.json({ error: "flashcardId, front, and back are required" }, { status: 400 });
+      }
+      const card = dbStore.flashcards.find(
+        (f) => f.id === flashcardId && f.studentId === sessionUser.id
+      );
+      if (!card) {
+        return NextResponse.json({ error: "Flashcard not found" }, { status: 404 });
+      }
+      card.front = front;
+      card.back = back;
+      if (body.topic !== undefined) card.topic = String(body.topic).trim() || undefined;
+      await persistFlashcardToSupabase(card);
+      return NextResponse.json({ success: true, flashcard: card });
+    }
+
     if (action === "review_flashcard") {
       const flashcardId = String(body.flashcardId || "");
       const outcome = body.outcome === "known" ? "known" : "need_revision";
@@ -518,6 +551,19 @@ export async function POST(req: NextRequest) {
       const back = String(body.back || "").trim();
       if (!front || !back) {
         return NextResponse.json({ error: "Both front and back text are required" }, { status: 400 });
+      }
+      const normalizedFront = front.toLowerCase();
+      const duplicate = dbStore.flashcards.find(
+        (f) =>
+          f.studentId === sessionUser.id &&
+          f.courseUnitId === courseUnitId &&
+          f.front.trim().toLowerCase() === normalizedFront
+      );
+      if (duplicate) {
+        return NextResponse.json(
+          { error: "A flashcard with this exact prompt already exists in this course unit." },
+          { status: 409 }
+        );
       }
       const card = {
         id: `fc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,

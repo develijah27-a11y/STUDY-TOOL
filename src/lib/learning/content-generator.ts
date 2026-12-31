@@ -71,15 +71,15 @@ export async function extractConceptsFromDocument(doc: Document): Promise<{
   const topicSet = new Set<string>(doc.topics || []);
   const seenTerms = new Set<string>();
 
-  const defPattern = /^([A-Z][A-Za-z0-9\s\-/()]{2,55}?)\s+(?:is defined as|refers to|means|is a|is an|is the)\s+(.{20,220}?)[.;]/;
-  const colonPattern = /^([A-Z][A-Za-z0-9\s\-/()]{2,50}?):\s+(.{20,220}?)[.;]?$/;
+  const defPattern = /^([A-Z][A-Za-z0-9\s\-/()]{2,60}?)\s+(?:is defined as|refers to|means|is a|is an|is the|are)\s+(.{18,260}?)(?:[.;]|$)/;
+  const colonPattern = /^(?:[\u2022\-*]|\d+\.)?\s*([A-Z][A-Za-z0-9\s\-/()]{2,55}?)\s*[:\-–]\s+(.{18,260}?)(?:[.;]|$)/;
 
   parsed.pages.forEach((pageText, idx) => {
     const pageNumber = idx + 1;
     const lines = pageText
       .split(/\r?\n|(?<=\.)\s+/)
-      .map((l) => l.trim())
-      .filter((l) => l.length >= 25);
+      .map((l) => l.replace(/^[\s\u2022\-*]+/, "").trim())
+      .filter((l) => l.length >= 22);
 
     for (const line of lines) {
       const m1 = line.match(defPattern);
@@ -89,7 +89,7 @@ export async function extractConceptsFromDocument(doc: Document): Promise<{
         const term = match[1].trim();
         const definition = match[2].trim();
         const norm = term.toLowerCase();
-        if (!seenTerms.has(norm) && term.split(" ").length <= 7) {
+        if (!seenTerms.has(norm) && term.split(" ").length <= 8 && definition.length >= 18) {
           seenTerms.add(norm);
           const topic = (doc.topics && doc.topics[0]) || doc.title;
           topicSet.add(topic);

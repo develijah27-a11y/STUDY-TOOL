@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { formatUGX } from "@/lib/utils";
 import { offlineStorage, StudyAnnotation } from "@/lib/offline/offline-storage";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
 
 interface InstItem {
   id: string;
@@ -358,37 +359,45 @@ export default function StudentCoursesPage() {
       <div className="rounded-2xl glass-card p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
         <div>
           <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">Institution</label>
-          <select
+          <SearchableSelect
+            ariaLabel="Select Institution"
             value={selectedInstitution}
-            onChange={(e) => {
-              setSelectedInstitution(e.target.value);
+            onChange={(val) => {
+              setSelectedInstitution(val);
               setSelectedProgramme("all");
             }}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-slate-900 dark:text-white"
-          >
-            <option value="all">All Institutions</option>
-            {institutions.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name} ({i.shortCode})
-              </option>
-            ))}
-          </select>
+            placeholder="All Institutions"
+            searchPlaceholder="Search Ugandan universities & institutes..."
+            options={[
+              { value: "all", label: "All Institutions" },
+              ...institutions.map((i) => ({
+                value: i.id,
+                badge: i.shortCode,
+                label: i.name,
+                keywords: `${i.name} ${i.shortCode}`,
+              })),
+            ]}
+          />
         </div>
 
         <div>
           <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">Programme</label>
-          <select
+          <SearchableSelect
+            ariaLabel="Select Programme"
             value={selectedProgramme}
-            onChange={(e) => setSelectedProgramme(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-slate-900 dark:text-white"
-          >
-            <option value="all">All Programmes</option>
-            {filteredProgrammes.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.name}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => setSelectedProgramme(val)}
+            placeholder="All Programmes"
+            searchPlaceholder="Search programmes by code or name..."
+            options={[
+              { value: "all", label: "All Programmes" },
+              ...filteredProgrammes.map((p) => ({
+                value: p.id,
+                badge: p.code,
+                label: p.name,
+                keywords: `${p.code} ${p.name}`,
+              })),
+            ]}
+          />
         </div>
 
         <div>
@@ -421,21 +430,21 @@ export default function StudentCoursesPage() {
 
         <div>
           <label className="block font-bold text-slate-600 dark:text-slate-300 mb-1">Course Unit</label>
-          <select
+          <SearchableSelect
+            ariaLabel="Select Course Unit"
             value={activeCourse?.id || ""}
-            onChange={(e) => setSelectedCourseId(e.target.value)}
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-slate-900 dark:text-white font-semibold"
-          >
-            {filteredCourses.length === 0 ? (
-              <option value="">No course units match</option>
-            ) : (
-              filteredCourses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} — {c.name}
-                </option>
-              ))
-            )}
-          </select>
+            onChange={(val) => setSelectedCourseId(val)}
+            placeholder={filteredCourses.length === 0 ? "No course units match" : "Select course unit..."}
+            searchPlaceholder="Search course code (e.g. BBA 2101) or name..."
+            emptyText="No course units match your filters."
+            options={filteredCourses.map((c) => ({
+              value: c.id,
+              badge: c.code,
+              label: c.name,
+              sublabel: `Year ${c.year}, Semester ${c.semester}`,
+              keywords: `${c.code} ${c.name}`,
+            }))}
+          />
         </div>
       </div>
 

@@ -116,6 +116,9 @@ export interface CourseUnit {
   name: string;
   year: number;
   semester: number;
+  faculty?: string;
+  creditUnits?: number;
+  isActive?: boolean;
   curriculumStatus?: "verified" | "pending_verification";
   createdAt: string;
 }

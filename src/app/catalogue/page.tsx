@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { formatUGX } from "@/lib/utils";
 import { scorePublicationMatch } from "@/lib/search/publication-search";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
 import {
   Search,
   RotateCcw,
@@ -286,57 +287,46 @@ export default function CataloguePage() {
             />
           </div>
 
-          {/* Institution Filter Dropdown (Plain text filter, no logos/claims) */}
+          {/* Institution Filter Dropdown */}
           <div className="md:col-span-2">
-            <label htmlFor="catalogue-institution" className="sr-only">
-              Filter by Institution
-            </label>
-            <select
+            <SearchableSelect
               id="catalogue-institution"
+              ariaLabel="Filter by Institution"
               value={selectedInstitution}
-              onChange={(e) => setSelectedInstitution(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-sky-600"
-            >
-              <option value="all">Filter by Institution</option>
-              <optgroup label="Universities">
-                {(institutions || [])
-                  .filter((i: any) => !i.category || i.category === "university")
-                  .map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {i.shortCode} — {i.name}
-                    </option>
-                  ))}
-              </optgroup>
-              <optgroup label="Vocational &amp; Technical">
-                {(institutions || [])
-                  .filter((i: any) => i.category && i.category !== "university")
-                  .map((i) => (
-                    <option key={i.id} value={i.id}>
-                      {i.shortCode} — {i.name}
-                    </option>
-                  ))}
-              </optgroup>
-            </select>
+              onChange={(val) => setSelectedInstitution(val)}
+              placeholder="All Institutions"
+              searchPlaceholder="Search university or institute..."
+              options={[
+                { value: "all", label: "All Institutions" },
+                ...(institutions || []).map((i: any) => ({
+                  value: i.id,
+                  badge: i.shortCode,
+                  label: i.name,
+                  keywords: `${i.shortCode} ${i.name}`,
+                })),
+              ]}
+            />
           </div>
 
           {/* Course Unit Filter */}
           <div className="md:col-span-3">
-            <label htmlFor="catalogue-course" className="sr-only">
-              Filter by Course Unit
-            </label>
-            <select
+            <SearchableSelect
               id="catalogue-course"
+              ariaLabel="Filter by Course Unit"
               value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 px-3 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100 outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-sky-600"
-            >
-              <option value="all">All Course Units</option>
-              {(courses || []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSelectedCourse(val)}
+              placeholder="All Course Units"
+              searchPlaceholder="Search course code or title..."
+              options={[
+                { value: "all", label: "All Course Units" },
+                ...(courses || []).map((c: any) => ({
+                  value: c.id,
+                  badge: c.code,
+                  label: c.name,
+                  keywords: `${c.code || ""} ${c.name}`,
+                })),
+              ]}
+            />
           </div>
 
           {/* Category Filter */}

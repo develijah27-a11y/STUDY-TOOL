@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { ShieldCheck, UploadCloud, CheckCircle2, AlertCircle, Clock } from "lucide-react";
 import { SEEDED_INSTITUTIONS } from "@/lib/constants/academic";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
 
 export function LecturerVerificationCard({
   userId,
@@ -233,18 +234,28 @@ export function LecturerVerificationCard({
             <label className="block font-bold text-slate-700 dark:text-slate-200">
               University / Institution *
             </label>
-            <select
+            <SearchableSelect
+              ariaLabel="Select University or Institution"
               value={institutionId}
-              onChange={(e) => setInstitutionId(e.target.value)}
-              className="w-full h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-slate-900 dark:text-white outline-none focus:border-sky-500"
-            >
-              {SEEDED_INSTITUTIONS.filter((inst) => inst.accreditationStatus !== "revoked_transitioning").map((inst) => (
-                <option key={inst.id} value={inst.id}>
-                  {inst.name} ({inst.shortCode}) {inst.district ? `— ${inst.district}` : ""}
-                </option>
-              ))}
-              <option value="__other__">Institution not listed — Submit for verification</option>
-            </select>
+              onChange={(val) => setInstitutionId(val)}
+              placeholder="Select institution..."
+              searchPlaceholder="Search Ugandan universities & institutes..."
+              options={[
+                ...SEEDED_INSTITUTIONS.filter(
+                  (inst) => inst.accreditationStatus !== "revoked_transitioning"
+                ).map((inst) => ({
+                  value: inst.id,
+                  badge: inst.shortCode,
+                  label: inst.name,
+                  sublabel: inst.district || inst.location,
+                  keywords: `${inst.name} ${inst.shortCode} ${inst.district || ""}`,
+                })),
+                {
+                  value: "__other__",
+                  label: "Institution not listed — Submit for verification",
+                },
+              ]}
+            />
             {institutionId === "__other__" && (
               <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/30 p-3">
                 <input
