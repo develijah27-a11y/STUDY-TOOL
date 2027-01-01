@@ -257,6 +257,18 @@ export default function StudentDashboardPage() {
               </Link>
             </p>
 
+            <div className="pt-2">
+              <a
+                href="https://chat.whatsapp.com/COl0seb1LtPFnkDlmPZMX0?s=cl&p=a&iam=2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition shadow-xs"
+              >
+                <span>Join SomaUG Community</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
             {activeCourseUnits.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-2">
                 <span className="text-[11px] font-semibold text-sky-200">Enrolled Units:</span>

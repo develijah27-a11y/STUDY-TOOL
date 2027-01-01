@@ -56,13 +56,14 @@ export function LecturerVerificationCard({
     const hasEvidence =
       Boolean(staffIdFile) ||
       Boolean(appointmentLetterFile) ||
+      (verificationMethod === "staff_id" && staffId.trim().length >= 3) ||
       (verificationMethod === "institutional_email" && institutionalEmail.includes("@")) ||
       (verificationMethod === "staff_directory" && staffDirectoryUrl.trim().startsWith("http")) ||
       (verificationMethod === "manual" && manualVerificationNote.trim().length >= 10);
 
     if (!hasEvidence) {
       setErrorMsg(
-        "Please provide your selected verification method (Institutional Email, Staff ID, Appointment Letter, Staff Directory URL, or Manual Verification details)."
+        "Please provide your Staff ID number / card, Institutional Email, Appointment Letter, Staff Directory URL, or Manual Verification details."
       );
       return;
     }
@@ -466,12 +467,29 @@ export function LecturerVerificationCard({
           </label>
         </div>
 
+        {errorMsg && (
+          <div role="alert" className="rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 p-3 text-xs text-red-700 dark:text-red-300 font-medium">
+            {errorMsg}
+          </div>
+        )}
+        {successMsg && (
+          <div role="status" className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 p-3 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
+            {successMsg}
+          </div>
+        )}
+
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || status === "pending_verification" || status === "verified"}
           className="w-full sm:w-auto rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 px-6 py-2.5 text-xs font-bold text-white transition shadow-xs"
         >
-          {submitting ? "Submitting Verification..." : "Submit Lecturer Verification"}
+          {submitting
+            ? "Submitting Verification..."
+            : status === "pending_verification"
+              ? "Verification Under Review"
+              : status === "verified"
+                ? "Verified"
+                : "Submit Lecturer Verification"}
         </button>
       </form>
     </div>

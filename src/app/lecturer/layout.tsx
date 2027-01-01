@@ -382,13 +382,6 @@ function LecturerLayoutContent({
 
         <div className="flex items-center gap-1.5">
           <NotificationBell userId={lecturer.id} />
-          <Link
-            href="/lecturer/support"
-            aria-label="Help & Support"
-            className="p-2 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            <LifeBuoy className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
       </div>
 

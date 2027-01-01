@@ -204,6 +204,7 @@ export async function POST(req: NextRequest) {
     const hasEvidence =
       Boolean(staffIdCardUrl) ||
       Boolean(appointmentLetterUrl) ||
+      (verificationMethod === "staff_id" && staffId.length >= 3) ||
       (verificationMethod === "institutional_email" && institutionalEmail.includes("@")) ||
       (verificationMethod === "staff_directory" && staffDirectoryUrl.startsWith("http")) ||
       (verificationMethod === "manual" && manualVerificationNote.length >= 10);

@@ -151,12 +151,6 @@ export function Navbar() {
               >
                 Explore Materials
               </Link>
-              <Link
-                href={authenticatedUser.role === "lecturer" ? "/lecturer/support" : "/student/support"}
-                className="px-3.5 py-2 rounded-xl liquid-interactive hover:bg-sky-50 dark:hover:bg-white/[0.06] hover:text-sky-600 dark:hover:text-sky-400"
-              >
-                Support Tickets
-              </Link>
             </>
           ) : (
             <>
@@ -291,15 +285,7 @@ export function Navbar() {
             >
               Explore Materials
             </Link>
-            {authenticatedUser && !isAuthRoute && pathname !== "/" ? (
-              <Link
-                href={authenticatedUser.role === "lecturer" ? "/lecturer/support" : "/student/support"}
-                onClick={() => setMobileMenuOpen(false)}
-                className="py-2.5 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                Support Tickets
-              </Link>
-            ) : (
+            {authenticatedUser && !isAuthRoute && pathname !== "/" ? null : (
               <>
                 <Link
                   href="/#how-it-works"

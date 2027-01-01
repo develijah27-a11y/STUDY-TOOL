@@ -17,10 +17,12 @@ export default function LecturerVerifyPage() {
   }>({});
 
   useEffect(() => {
+    let hasId = false;
     try {
       const cached = localStorage.getItem("somaug_user_session");
       if (cached) {
         const u = JSON.parse(cached);
+        if (u.id) hasId = true;
         setUser({
           id: u.id,
           institutionId: u.institutionId,
@@ -32,6 +34,26 @@ export default function LecturerVerifyPage() {
         });
       }
     } catch { }
+
+    if (!hasId) {
+      fetch("/api/auth/profile")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.user?.id) {
+            const u = data.user;
+            setUser({
+              id: u.id,
+              institutionId: u.institutionId,
+              faculty: u.faculty,
+              department: u.department,
+              teachingRole: u.teachingRole,
+              coursesTaught: u.coursesTaught,
+              verificationStatus: u.verificationStatus,
+            });
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   return (
