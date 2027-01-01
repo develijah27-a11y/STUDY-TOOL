@@ -6,7 +6,7 @@
 CREATE TABLE IF NOT EXISTS quiz_questions (
     id TEXT PRIMARY KEY,
     course_unit_id TEXT NOT NULL,
-    question_text TEXT NOT NULL,
+    question_text TEXT NOT NULL, 
     options JSONB NOT NULL,
     correct_option_index INTEGER NOT NULL,
     explanation TEXT,

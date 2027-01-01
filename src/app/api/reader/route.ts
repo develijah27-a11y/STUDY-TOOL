@@ -62,20 +62,20 @@ export async function GET(req: NextRequest) {
   // Only return the calling student's own reading progress, bookmarks, and personal notes
   const progress = userId
     ? dbStore.readingProgress.find(
-        (rp) => rp.studentId === userId && rp.documentId === documentId
-      )
+      (rp) => rp.studentId === userId && rp.documentId === documentId
+    )
     : undefined;
 
   const bookmarks = userId
     ? dbStore.bookmarks.filter(
-        (b) => b.studentId === userId && b.documentId === documentId
-      )
+      (b) => b.studentId === userId && b.documentId === documentId
+    )
     : [];
 
   const notes = userId
     ? dbStore.personalNotes.filter(
-        (n) => n.studentId === userId && n.documentId === documentId
-      )
+      (n) => n.studentId === userId && n.documentId === documentId
+    )
     : [];
 
   return NextResponse.json({
